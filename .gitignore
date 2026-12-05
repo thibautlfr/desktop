@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.DS_Store
+# Photos perso et captures de sites tiers : locales seulement
+refs/
