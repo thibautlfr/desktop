@@ -283,44 +283,17 @@ function Keyboard({ x, z }: { x: number; z: number }) {
 }
 
 /**
- * Logitech MX Master 4: a sculpted shell that rises to the right, a thumb
- * rest on the left, the metal scroll wheel, the thumb wheel on the side.
+ * Logitech MX Master 4, kept to its silhouette: one smooth shell, higher
+ * at the back, and the metal scroll wheel.
  */
 function Mouse({ x, z }: { x: number; z: number }) {
   return (
-    <group position={[x, TOP + 0.004, z]} rotation={[0, -0.12, 0]}>
-      {/* Sole. */}
-      <Part shape={{ box: [0.07, 0.008, 0.118], radius: 0.0035 }} position={[0.004, 0.004, 0.002]} tint="black" plain />
-      {/* Shell. */}
+    <group position={[x, TOP, z]} rotation={[0, -0.12, 0]}>
+      <Part shape={{ dome: [1, Math.PI / 2, 32] }} scale={[0.04, 0.036, 0.062]} position={[0, 0, 0.004]} tint="mouse" />
       <Part
-        shape={{ dome: [1, Math.PI * 0.56, 40] }}
-        scale={[0.037, 0.042, 0.063]}
-        position={[0.004, 0.006, 0.008]}
-        rotation={[0, 0, -0.1]}
-        tint="mouse"
-      />
-      {/* The line between the two buttons. */}
-      <Part
-        shape={{ box: [0.0018, 0.004, 0.04], radius: 0.0008 }}
-        position={[0.006, 0.046, -0.034]}
-        rotation={[-0.42, 0, -0.1]}
-        tint="black"
-        plain
-      />
-      {/* Thumb rest. */}
-      <Part shape={{ sphere: [1, 24] }} scale={[0.022, 0.009, 0.046]} position={[-0.034, 0.012, 0.014]} tint="black" />
-      {/* Scroll wheel and thumb wheel. */}
-      <Part
-        shape={{ cylinder: [0.0095, 0.0095, 0.007, 20] }}
+        shape={{ cylinder: [0.008, 0.008, 0.007, 20] }}
         rotation={[0, 0, Math.PI / 2]}
-        position={[0.006, 0.045, -0.03]}
-        tint="metal"
-        plain
-      />
-      <Part
-        shape={{ cylinder: [0.007, 0.007, 0.012, 16] }}
-        rotation={[Math.PI / 2, 0, 0]}
-        position={[-0.03, 0.026, -0.004]}
+        position={[0, 0.031, -0.03]}
         tint="metal"
         plain
       />

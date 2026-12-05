@@ -96,12 +96,8 @@ export interface BakeInfo {
   map?: TextureKey
   glow?: boolean
   live?: boolean
-  /** No lightmap: the part keeps its flat colour (the floor's dark seams). */
-  unlit?: boolean
   /** Faces to drop because something always covers them. */
   cull?: 'up'
-  /** Brightness offset of this one piece: the floor's boards vary. */
-  shade?: number
 }
 
 export function useTint(tint: Tint): string {
@@ -143,9 +139,7 @@ export interface PartProps extends MeshProps {
   tint: Tint
   map?: TextureKey
   glow?: boolean
-  unlit?: boolean
   cull?: 'up'
-  shade?: number
   /** No cartoon outline: tiny or busy parts. */
   plain?: boolean
   children?: ReactNode
@@ -153,19 +147,15 @@ export interface PartProps extends MeshProps {
 
 /** One smooth low-poly piece of the room, dressed by the current style. */
 export const Part = forwardRef<THREE.Mesh, PartProps>(function Part(
-  { shape, tint, map, glow, unlit, cull, shade, plain, children, ...props },
+  { shape, tint, map, glow, cull, plain, children, ...props },
   ref,
 ) {
   const { theme } = useTheme()
   const live = useContext(LiveContext)
-  const tinted = useTint(tint)
-  const color = useMemo(
-    () => (shade ? `#${new THREE.Color(tinted).multiplyScalar(1 + shade).getHexString()}` : tinted),
-    [tinted, shade],
-  )
+  const color = useTint(tint)
   const geometry = useMemo(() => geometryFor(shape), [shape])
   const texture = map ? sceneTexture(map, theme.palette) : null
-  const bake: BakeInfo = { tint, map, glow, live, unlit, cull, shade }
+  const bake: BakeInfo = { tint, map, glow, live, cull }
 
   const outlineThickness = useMemo(() => {
     if (!theme.outline || plain) return 0

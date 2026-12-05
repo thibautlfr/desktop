@@ -4,7 +4,7 @@ Bakes the room's light in Blender (run by scripts/bake.mjs).
     Blender -b --factory-startup -P scripts/bake.py -- bake/scene.glb public/bake
 
 In: the room exported by the page, one mesh per part, each with its glTF
-extras (tint, albedo, glow, live, unlit, cull, map).
+extras (tint, albedo, glow, live, cull, map).
 Out: room.glb (the parts with a second UV set, the lightmap's) and
 lightmap.webp (light only, no colour: the page multiplies it with the
 palette, so palettes keep working on the baked room).
@@ -34,8 +34,9 @@ LIGHT_RANGE = 2.0
 # Overall brightness of the bake: lit white wall near 1.
 EXPOSURE = 1.0
 
-# Room surfaces get fewer texels than objects: their light is smooth.
-BIG = {"wallBack", "wallRight", "floor", "slab", "wallCap"}
+# Walls get fewer texels than objects: their light is smooth. The floor
+# keeps its full share, for the contact shadows under the furniture.
+BIG = {"wallBack", "wallRight", "slab", "wallCap"}
 BIG_SCALE = 0.5
 # Gap between UV islands, as a fraction of the map: light never bleeds
 # from one part onto another.
@@ -89,7 +90,7 @@ scene.cycles.caustics_refractive = False
 
 
 def is_baked(o):
-    return not (o.get("glow") or o.get("live") or o.get("unlit"))
+    return not (o.get("glow") or o.get("live"))
 
 
 baked = [o for o in parts if is_baked(o)]

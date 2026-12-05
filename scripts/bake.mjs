@@ -54,9 +54,12 @@ async function exportScene() {
     // Let the write finish.
     await new Promise((resolve) => setTimeout(resolve, 500))
   } finally {
+    // Chrome writes to its profile until it has quit: wait before removing it.
+    const exited = chrome.exitCode === null ? new Promise((resolve) => chrome.once('exit', resolve)) : null
     chrome.kill()
+    await exited
     await server.close()
-    rmSync(profile, { recursive: true, force: true })
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
   }
   console.log(`Exported ${SCENE} (${Math.round(statSync(SCENE).size / 1024)} KB)`)
 }

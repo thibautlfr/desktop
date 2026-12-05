@@ -46,9 +46,7 @@ export function BakeExporter() {
           ...(bake.map && { map: bake.map }),
           ...(bake.glow && { glow: 1 }),
           ...(bake.live && { live: 1 }),
-          ...(bake.unlit && { unlit: 1 }),
           ...(bake.cull && { cull: bake.cull }),
-          ...(bake.shade && { shade: bake.shade }),
         }
         room.add(part)
       })

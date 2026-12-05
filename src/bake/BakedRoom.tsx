@@ -19,8 +19,6 @@ interface Extras {
   tint: Tint
   map?: TextureKey
   glow?: number
-  unlit?: number
-  shade?: number
 }
 
 interface Batch {
@@ -43,13 +41,9 @@ function batch(scene: THREE.Object3D): Batch[] {
     const mesh = object as THREE.Mesh
     if (!mesh.isMesh) return
     const extras = mesh.userData as Extras
-    const key = [extras.tint, extras.map, extras.glow, extras.unlit].join('|')
+    const key = [extras.tint, extras.map, extras.glow].join('|')
     const group = groups.get(key) ?? { extras, geometries: [] }
     const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld)
-    // The shade of each piece rides along as a vertex colour.
-    const shade = 1 + (extras.shade ?? 0)
-    const count = geometry.attributes.position.count
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(count * 3).fill(shade), 3))
     group.geometries.push(geometry)
     groups.set(key, group)
   })
@@ -89,13 +83,12 @@ export function BakedRoom() {
         const color = map ? '#ffffff' : colorOf(extras.tint, theme.palette)
         return (
           <mesh key={i} geometry={geometry}>
-            {extras.glow || extras.unlit ? (
-              <meshBasicMaterial color={color} map={map} vertexColors toneMapped={false} />
+            {extras.glow ? (
+              <meshBasicMaterial color={color} map={map} toneMapped={false} />
             ) : (
               <meshBasicMaterial
                 color={color}
                 map={map}
-                vertexColors
                 lightMap={lightMap}
                 lightMapIntensity={Math.PI * LIGHT_RANGE}
               />
