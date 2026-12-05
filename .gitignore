@@ -3,3 +3,11 @@ dist/
 .DS_Store
 # Photos perso et captures de sites tiers : locales seulement
 refs/
+
+# Vite
+dist-ssr
+*.local
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea
