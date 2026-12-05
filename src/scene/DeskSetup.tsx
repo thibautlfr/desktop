@@ -6,50 +6,66 @@ import { Part } from './Part'
 
 const TOP = DESK.top
 
-/** The PC tower, a small round webcam on top. */
+/**
+ * The PC tower: black, a mesh front over three fans, stickers on the
+ * solid band at the bottom, the round webcam clipped on top.
+ */
 function Tower() {
   const w = 0.21
   const h = 0.46
-  const d = 0.44
-  const x = DESK.left + 0.19
-  const z = BACK + 0.04 + d / 2
+  const d = 0.42
+  const band = 0.1
+  const x = DESK.left + 0.16
+  const z = BACK + 0.05 + d / 2
+  const front = d / 2
   return (
     <group position={[x, TOP, z]}>
-      <Part shape={{ box: [w, h, d], radius: 0.012 }} position={[0, h / 2, 0]} tint="black" />
-      {/* Front panel, mesh. */}
+      <Part shape={{ box: [w, h, d], radius: 0.01 }} position={[0, h / 2, 0]} tint="black" />
+      {/* Mesh front, the fans behind it. */}
       <Part
-        shape={{ box: [w - 0.03, h - 0.05, 0.006], radius: 0.003 }}
-        position={[0, h / 2 + 0.01, d / 2 + 0.002]}
-        tint="blackSoft"
+        shape={{ box: [w - 0.016, h - band - 0.01, 0.004], radius: 0.002 }}
+        position={[0, band + (h - band) / 2, front + 0.001]}
+        tint="#363240"
+        plain
+      />
+      {[0.2, 0.33].map((y) => (
+        <Part key={y} shape={{ circle: [0.062, 28] }} position={[0, y, front + 0.0035]} tint="#2c2933" plain />
+      ))}
+      {/* Stickers on the bottom band. */}
+      <Part
+        shape={{ box: [0.05, 0.034, 0.002], radius: 0.006 }}
+        position={[-0.05, 0.072, front + 0.001]}
+        tint="#f4f1ea"
         plain
       />
       <Part
-        shape={{ cylinder: [0.008, 0.008, 0.006, 12] }}
-        rotation={[Math.PI / 2, 0, 0]}
-        position={[0.06, h - 0.035, d / 2 + 0.006]}
-        tint="screenGlow"
-        glow
+        shape={{ box: [0.07, 0.022, 0.002], radius: 0.008 }}
+        position={[-0.045, 0.032, front + 0.001]}
+        tint="#f07cb4"
         plain
       />
-      {/* Webcam. */}
-      <group position={[0.04, h, -0.12]}>
-        <Part shape={{ cylinder: [0.022, 0.026, 0.02, 16] }} position={[0, 0.01, 0]} tint="black" />
-        <Part shape={{ sphere: [0.034, 20] }} position={[0, 0.052, 0]} tint="black" />
-        <Part
-          shape={{ cylinder: [0.016, 0.016, 0.01, 16] }}
-          rotation={[Math.PI / 2, 0, 0]}
-          position={[0, 0.054, 0.03]}
-          tint="blackSoft"
-          plain
-        />
+      <Part shape={{ circle: [0.026, 20] }} position={[0.045, 0.05, front + 0.0025]} tint="#b8a6d9" plain />
+      <Part
+        shape={{ box: [0.012, 0.05, 0.002], radius: 0.004 }}
+        position={[w / 2 - 0.01, 0.05, front + 0.001]}
+        tint="#5aa8e6"
+        plain
+      />
+      {/* Webcam: a round body facing the room, clipped on the back edge. */}
+      <group position={[w / 2 - 0.05, h, -d / 2 + 0.06]}>
+        <Part shape={{ box: [0.03, 0.03, 0.05], radius: 0.006 }} position={[0, 0.015, 0]} tint="black" />
+        <group position={[0, 0.062, 0.01]} rotation={[Math.PI / 2, 0, 0]}>
+          <Part shape={{ cylinder: [0.036, 0.036, 0.03, 24] }} tint="black" />
+          <Part shape={{ cylinder: [0.016, 0.016, 0.004, 20] }} position={[0, -0.016, 0]} tint="blackSoft" plain />
+        </group>
       </group>
     </group>
   )
 }
 
-/** The black bottle in its holder, clamped on the front left edge. */
+/** The black bottle in its holder, clamped on the front edge. */
 function Bottle() {
-  const x = DESK.left + 0.11
+  const x = DESK.left + 0.5
   const z = DESK.front + 0.045
   return (
     <group position={[x, 0, z]}>
@@ -66,48 +82,137 @@ function Bottle() {
   )
 }
 
-/** The round knob of the lightbar and the WH-1000XM5 lying flat. */
-function KnobAndHeadset() {
-  const knobX = DESK.left + 0.34
-  const headsetX = DESK.left + 0.5
-  const z = DESK.front - 0.2
+/** The round knob of the lightbar, behind the mat under the monitor. */
+function Knob({ x }: { x: number }) {
+  const z = BACK + 0.2
   return (
-    <group>
-      <Part shape={{ cylinder: [0.034, 0.036, 0.032, 24] }} position={[knobX, TOP + 0.016, z - 0.04]} tint="black" />
+    <group position={[x, TOP, z]}>
+      <Part shape={{ cylinder: [0.034, 0.036, 0.032, 24] }} position={[0, 0.016, 0]} tint="black" />
+      <Part shape={{ cylinder: [0.03, 0.03, 0.004, 24] }} position={[0, 0.033, 0]} tint="blackSoft" plain />
+    </group>
+  )
+}
+
+/** The WH-1000XM5 lying flat on the right of the desk. */
+function Headset() {
+  return (
+    <group position={[DESK.right - 0.2, TOP, DESK.front - 0.16]} rotation={[0, -0.5, 0]}>
+      {/* Ear cups, cushions down. */}
+      {[-1, 1].map((side) => (
+        <group key={side} position={[side * 0.075, 0, 0]}>
+          <Part
+            shape={{ cylinder: [0.042, 0.046, 0.034, 24] }}
+            scale={[0.85, 1, 1.1]}
+            position={[0, 0.017, 0]}
+            tint="black"
+          />
+          <Part
+            shape={{ cylinder: [0.036, 0.036, 0.004, 24] }}
+            scale={[0.85, 1, 1.1]}
+            position={[0, 0.036, 0]}
+            tint="blackSoft"
+            plain
+          />
+        </group>
+      ))}
+      {/* Headband lying flat between them. */}
       <Part
-        shape={{ cylinder: [0.012, 0.012, 0.004, 16] }}
-        position={[knobX, TOP + 0.033, z - 0.04]}
-        tint="screenGlow"
-        glow
-        plain
+        shape={{ torus: [0.075, 0.011, Math.PI, 8, 24] }}
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 0.012, -0.045]}
+        tint="black"
       />
-      <group position={[headsetX, TOP, z]} rotation={[0, 0.35, 0]}>
-        {/* Ear cups, cushions down. */}
-        {[-1, 1].map((side) => (
-          <group key={side} position={[side * 0.075, 0, 0]}>
-            <Part
-              shape={{ cylinder: [0.042, 0.046, 0.034, 24] }}
-              scale={[0.85, 1, 1.1]}
-              position={[0, 0.017, 0]}
-              tint="black"
-            />
-            <Part
-              shape={{ cylinder: [0.036, 0.036, 0.004, 24] }}
-              scale={[0.85, 1, 1.1]}
-              position={[0, 0.036, 0]}
-              tint="blackSoft"
-              plain
-            />
-          </group>
-        ))}
-        {/* Headband lying flat between them. */}
+    </group>
+  )
+}
+
+/** iPad in landscape on its folio, leaning back, the Pencil on top. */
+function IPad({ x, z }: { x: number; z: number }) {
+  return (
+    <group position={[x, TOP, z]} rotation={[0, -0.2, 0]}>
+      <group rotation={[-0.32, 0, 0]}>
+        <Part shape={{ box: [0.25, 0.18, 0.008], radius: 0.006 }} position={[0, 0.09, 0]} tint="laptop" />
+        <Part shape={{ plane: [0.236, 0.166] }} position={[0, 0.09, 0.0045]} tint="#121117" plain />
         <Part
-          shape={{ torus: [0.075, 0.011, Math.PI, 8, 24] }}
-          rotation={[-Math.PI / 2, 0, 0]}
-          position={[0, 0.012, -0.045]}
-          tint="black"
+          shape={{ cylinder: [0.0045, 0.0045, 0.165, 10] }}
+          rotation={[0, 0, Math.PI / 2]}
+          position={[0, 0.185, 0]}
+          tint="#f4f2ee"
+          plain
         />
       </group>
+      {/* The folio's fold behind it. */}
+      <Part
+        shape={{ box: [0.22, 0.12, 0.004], radius: 0.002 }}
+        position={[0, 0.05, -0.08]}
+        rotation={[0.62, 0, 0]}
+        tint="black"
+        plain
+      />
+    </group>
+  )
+}
+
+/** The lilac work notebook, spiral bound. */
+function Notebook({ x, z }: { x: number; z: number }) {
+  return (
+    <group position={[x, TOP, z]} rotation={[0, 0.25, 0]}>
+      <Part shape={{ box: [0.15, 0.012, 0.21], radius: 0.003 }} position={[0, 0.006, 0]} tint="#b9b1e6" />
+      <Part
+        shape={{ plane: [0.146, 0.206] }}
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 0.0122, 0]}
+        tint="#ffffff"
+        map="notebook"
+        plain
+      />
+    </group>
+  )
+}
+
+/** A New 3DS, closed: the black lid on its cyan body. */
+function ThreeDS({ x, z }: { x: number; z: number }) {
+  return (
+    <group position={[x, TOP, z]} rotation={[0, -0.12, 0]}>
+      <Part shape={{ box: [0.093, 0.011, 0.16], radius: 0.005 }} position={[0, 0.0055, 0]} tint="#22b4d4" />
+      <Part shape={{ box: [0.088, 0.01, 0.154], radius: 0.005 }} position={[0, 0.015, -0.001]} tint="black" />
+    </group>
+  )
+}
+
+/** The Xbox controller, grips towards the chair. */
+function Controller({ x, z }: { x: number; z: number }) {
+  return (
+    <group position={[x, TOP, z]} rotation={[0, -0.3, 0]}>
+      <Part shape={{ box: [0.11, 0.03, 0.06], radius: 0.014 }} position={[0, 0.02, 0]} tint="black" />
+      {[-1, 1].map((side) => (
+        <Part
+          key={side}
+          shape={{ sphere: [0.03, 16] }}
+          scale={[0.9, 0.7, 1.4]}
+          position={[side * 0.042, 0.02, 0.028]}
+          rotation={[0, side * 0.4, 0]}
+          tint="black"
+        />
+      ))}
+      <Part shape={{ cylinder: [0.008, 0.009, 0.012, 14] }} position={[-0.03, 0.039, -0.004]} tint="blackSoft" plain />
+      <Part shape={{ cylinder: [0.008, 0.009, 0.012, 14] }} position={[0.014, 0.039, 0.016]} tint="blackSoft" plain />
+      {(
+        [
+          ['#3fb84a', 0, 0.01],
+          ['#e0392f', 0.009, 0],
+          ['#3a7fe0', -0.009, 0],
+          ['#f2c230', 0, -0.01],
+        ] as const
+      ).map(([color, dx, dz]) => (
+        <Part
+          key={color}
+          shape={{ sphere: [0.0045, 8] }}
+          position={[0.034 + dx, 0.036, -0.004 + dz]}
+          tint={color}
+          plain
+        />
+      ))}
     </group>
   )
 }
@@ -320,18 +425,24 @@ function Mat({ x, z }: { x: number; z: number }) {
 }
 
 export function DeskSetup() {
-  const poleX = DESK.centerX - 0.33
+  const c = DESK.centerX
+  const poleX = c - 0.33
   return (
     <group>
       <Tower />
       <Bottle />
-      <KnobAndHeadset />
       <MonitorArm poleX={poleX} />
       <MacBook x={poleX - 0.26} />
       <Monitor x={poleX + 0.31} />
-      <Mat x={DESK.centerX - 0.12} z={DESK.front - 0.22} />
-      <Keyboard x={DESK.centerX - 0.1} z={DESK.front - 0.25} />
-      <Mouse x={DESK.centerX + 0.22} z={DESK.front - 0.22} />
+      <Knob x={poleX + 0.13} />
+      <Mat x={c - 0.12} z={DESK.front - 0.22} />
+      <Keyboard x={c - 0.1} z={DESK.front - 0.25} />
+      <Mouse x={c + 0.22} z={DESK.front - 0.22} />
+      <IPad x={c + 0.5} z={BACK + 0.17} />
+      <Notebook x={c + 0.77} z={BACK + 0.17} />
+      <ThreeDS x={c + 0.96} z={BACK + 0.24} />
+      <Controller x={c + 0.72} z={BACK + 0.42} />
+      <Headset />
     </group>
   )
 }

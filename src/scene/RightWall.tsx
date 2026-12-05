@@ -64,22 +64,23 @@ function Radiator() {
   )
 }
 
-/** Three framed album covers above the radiator. */
+/** Three album covers printed on acrylic, square, above the radiator. */
 function Prints() {
-  const x = RIGHT - 0.004
-  const layout: { z: number; y: number; w: number; h: number }[] = [
-    { z: BACK + 0.62, y: 1.68, w: 0.3, h: 0.24 },
-    { z: BACK + 0.66, y: 1.34, w: 0.3, h: 0.24 },
-    { z: BACK + 1.02, y: 1.55, w: 0.22, h: 0.26 },
+  const x = RIGHT - 0.005
+  const size = 0.31
+  const layout: { z: number; y: number }[] = [
+    { z: BACK + 0.6, y: 1.74 },
+    { z: BACK + 0.57, y: 1.33 },
+    { z: BACK + 1.0, y: 1.52 },
   ]
   return (
     <group>
       {layout.map((p, i) => (
         <group key={i} position={[x, p.y, p.z]} rotation={[0, -Math.PI / 2, 0]}>
-          <Part shape={{ box: [p.w, p.h, 0.006], radius: 0.002 }} tint="black" />
+          <Part shape={{ box: [size, size, 0.008], radius: 0.002 }} tint="black" />
           <Part
-            shape={{ plane: [p.w - 0.004, p.h - 0.004] }}
-            position={[0, 0, 0.0035]}
+            shape={{ plane: [size - 0.002, size - 0.002] }}
+            position={[0, 0, 0.0042]}
             tint="#ffffff"
             map={`print${i}`}
             plain
@@ -165,14 +166,15 @@ function Cat() {
           <Part shape={{ cone: [0.026, 0.055, 14] }} position={[0, 0.026, 0]} tint="catFur" />
           <Part shape={{ cone: [0.014, 0.034, 10] }} position={[0, 0.022, -0.012]} tint="catNose" plain />
         </group>
-        {/* Eyes: yellow-green almonds, slit pupils. */}
+        {/* Eyes: round, amber, wide black pupils. */}
         <group ref={eyes} position={[0, 0.008, -0.052]}>
           {[-1, 1].map((side) => (
-            <group key={side} position={[side * 0.025, 0, 0]} rotation={[0, side * -0.35, side * 0.12]}>
-              <Part shape={{ sphere: [0.0135, 16] }} scale={[1.25, 0.9, 0.55]} tint="catEye" glow plain />
+            <group key={side} position={[side * 0.025, 0, 0]} rotation={[0, side * -0.35, 0]}>
+              <Part shape={{ sphere: [0.0135, 16] }} scale={[1, 1, 0.55]} tint="catEye" glow plain />
               <Part
-                shape={{ box: [0.004, 0.018, 0.004], radius: 0.0015 }}
-                position={[0, 0, -0.007]}
+                shape={{ sphere: [0.0085, 12] }}
+                scale={[1, 1, 0.5]}
+                position={[0, 0, -0.005]}
                 tint="#0b0a0d"
                 glow
                 plain
@@ -192,47 +194,85 @@ function Cat() {
   )
 }
 
-/** The grey cat tree in the corner, the cat on its top bed. */
+/** A sisal-wrapped post. */
+function Post({ position, height, radius = 0.04 }: { position: [number, number]; height: number; radius?: number }) {
+  return (
+    <Part
+      shape={{ cylinder: [radius, radius, height, 16] }}
+      position={[position[0], height / 2, position[1]]}
+      tint="sisal"
+    />
+  )
+}
+
+/**
+ * The grey cat tree in the corner: a house with an arched door raised
+ * on posts, a step on the room side, the round bed on top with the cat
+ * in it, toys hanging. The fluffy round bed lies on the floor in front.
+ */
 function CatTree() {
-  const x = RIGHT - 0.3
-  const z = DEPTH / 2 - 0.34
+  const x = RIGHT - 0.28
+  const z = DEPTH / 2 - 0.36
+  const houseY = 0.2
+  const bedY = 1.0
   return (
     <group position={[x, 0, z]}>
-      <Part shape={{ box: [0.46, 0.04, 0.5], radius: 0.015 }} position={[0, 0.02, 0]} tint="catTree" />
-      {/* The house: a cube with a round door. */}
-      <group position={[0.02, 0.04, -0.07]}>
-        <Part shape={{ box: [0.32, 0.3, 0.3], radius: 0.03 }} position={[0, 0.15, 0]} tint="catTree" />
+      <Part shape={{ box: [0.42, 0.03, 0.56], radius: 0.012 }} position={[0, 0.015, 0]} tint="catTree" />
+      {/* House on two legs, its arched door to the room. */}
+      <Post position={[0.08, -0.2]} height={houseY} radius={0.035} />
+      <Post position={[-0.1, -0.2]} height={houseY} radius={0.035} />
+      <group position={[0, houseY, -0.12]}>
+        <Part shape={{ box: [0.34, 0.28, 0.3], radius: 0.03 }} position={[0, 0.14, 0]} tint="catTree" />
+        <group position={[-0.171, 0.11, 0]} rotation={[0, -Math.PI / 2, 0]}>
+          <Part shape={{ circle: [0.07, 24] }} position={[0, 0.03, 0]} tint="#3d3a44" plain />
+          <Part shape={{ plane: [0.14, 0.09] }} position={[0, -0.02, 0]} tint="#3d3a44" plain />
+        </group>
+      </group>
+      {/* The tall post from the floor to the bed, the short one on the house. */}
+      <Post position={[-0.02, 0.1]} height={bedY} />
+      <group position={[0, houseY + 0.28, 0]}>
         <Part
-          shape={{ circle: [0.075, 24] }}
-          position={[-0.161, 0.14, 0]}
-          rotation={[0, -Math.PI / 2, 0]}
-          tint="#3d3a44"
-          plain
+          shape={{ cylinder: [0.04, 0.04, bedY - houseY - 0.28, 16] }}
+          position={[0.06, (bedY - houseY - 0.28) / 2, -0.12]}
+          tint="sisal"
         />
       </group>
-      {/* Sisal posts. */}
-      <Part shape={{ cylinder: [0.04, 0.04, 0.6, 16] }} position={[0.04, 0.64, -0.07]} tint="sisal" />
-      <Part shape={{ cylinder: [0.035, 0.035, 0.48, 16] }} position={[-0.1, 0.28, 0.16]} tint="sisal" />
-      {/* The step. */}
-      <Part shape={{ box: [0.24, 0.035, 0.22], radius: 0.015 }} position={[-0.1, 0.53, 0.16]} tint="catTree" />
+      {/* The step on the room side. */}
+      <Part shape={{ box: [0.04, 0.34, 0.04], radius: 0.012 }} position={[-0.12, 0.17, 0.24]} tint="catTree" />
+      <Part shape={{ box: [0.24, 0.03, 0.17], radius: 0.012 }} position={[-0.07, 0.35, 0.22]} tint="catTree" />
       {/* Top bed. */}
-      <group position={[0.02, 0.95, -0.07]}>
-        <Part shape={{ cylinder: [0.2, 0.19, 0.05, 32] }} tint="catTree" />
+      <group position={[0.02, bedY, -0.02]}>
+        <Part shape={{ cylinder: [0.2, 0.19, 0.04, 32] }} tint="catTree" />
         <Part
-          shape={{ torus: [0.18, 0.035, Math.PI * 2, 10, 36] }}
+          shape={{ torus: [0.18, 0.04, Math.PI * 2, 10, 36] }}
           rotation={[-Math.PI / 2, 0, 0]}
           position={[0, 0.035, 0]}
           tint="catTree"
         />
-        <group position={[0, 0.026, 0.02]} rotation={[0, 2.25, 0]}>
+        <group position={[0, 0.022, 0.02]} rotation={[0, 2.25, 0]}>
           <Live>
             <Cat />
           </Live>
         </group>
+        {/* A sisal wand standing out of the bed, a pompom at its tip. */}
+        <group position={[0.12, 0.02, -0.1]} rotation={[0.15, 0, 0.12]}>
+          <Part shape={{ cylinder: [0.012, 0.012, 0.36, 10] }} position={[0, 0.18, 0]} tint="sisal" plain />
+          <Part shape={{ sphere: [0.025, 12] }} position={[-0.02, 0.3, 0]} tint="sisal" />
+        </group>
+        {/* A grey pompom hanging on a string. */}
+        <Part shape={{ cylinder: [0.002, 0.002, 0.16, 6] }} position={[-0.05, -0.08, 0.2]} tint="sisal" plain />
+        <Part shape={{ sphere: [0.03, 12] }} position={[-0.05, -0.17, 0.2]} tint="catTree" />
       </group>
-      {/* A dangling toy. */}
-      <Part shape={{ cylinder: [0.003, 0.003, 0.18, 6] }} position={[-0.17, 0.84, -0.07]} tint="catTree" plain />
-      <Part shape={{ sphere: [0.02, 10] }} position={[-0.17, 0.74, -0.07]} tint="catNose" />
+      {/* The fluffy round bed on the floor. */}
+      <group position={[-0.56, 0, 0.0]}>
+        <Part shape={{ cylinder: [0.27, 0.25, 0.05, 36] }} position={[0, 0.025, 0]} tint="#a8999b" />
+        <Part
+          shape={{ torus: [0.21, 0.065, Math.PI * 2, 12, 40] }}
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[0, 0.07, 0]}
+          tint="#a8999b"
+        />
+      </group>
     </group>
   )
 }

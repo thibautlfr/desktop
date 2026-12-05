@@ -51,9 +51,6 @@ export interface Palette {
   plush: string
   plushPale: string
   pinkCan: string
-  cans: string[]
-  cars: string[]
-  prints: [string, string, string][]
 }
 
 export interface PaletteOption {
@@ -89,10 +86,10 @@ const base: Palette = {
   lightbarGlow: '#fff1a8',
   laptop: '#d8d4df',
   mat: '#1d1b22',
-  matLogo: '#ff3d8b',
+  matLogo: '#e8467f',
   keyboardRim: '#c8662f',
   keycap: '#3a3542',
-  keycapAccent: '#ff3d8b',
+  keycapAccent: '#ee7d3b',
   mouse: '#3a3542',
   shelf: '#5e2f17',
   bracket: INK,
@@ -104,20 +101,13 @@ const base: Palette = {
   catTree: '#b7b3c0',
   sisal: '#f3d28b',
   catFur: '#1f1d24',
-  catEye: '#e8d23a',
+  catEye: '#d9b13b',
   catNose: '#ff7aa2',
   rose: '#ff2e4c',
   stem: '#1fae5b',
-  plush: '#d8d4df',
+  plush: '#8f8c96',
   plushPale: '#ffffff',
-  pinkCan: '#ff3d8b',
-  cans: ['#36e0a5', '#ff5a36', '#ffd23f', '#1fae5b', '#2d5bff', '#36e0a5', '#ff2e4c', '#ff8fb8'],
-  cars: ['#16141a', '#ff2e4c', '#ffd23f'],
-  prints: [
-    [INK, '#fff3d6', '#ffd23f'],
-    [INK, '#1fae5b', '#36e0a5'],
-    [INK, '#ff2e4c', '#ff8fb8'],
-  ],
+  pinkCan: '#ef5fae',
 }
 
 export const palettes: Record<PaletteName, PaletteOption> = {
@@ -144,8 +134,6 @@ export const palettes: Record<PaletteName, PaletteOption> = {
       slab: '#0d3d38',
       lightbarGlow: '#f5ede0',
       screenGlow: '#12a594',
-      matLogo: '#f2785c',
-      keycapAccent: '#f2785c',
       sisal: '#f5ede0',
     },
     sky: '#f5ede0',

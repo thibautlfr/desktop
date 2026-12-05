@@ -27,7 +27,7 @@ export type Shape =
   | { circle: [radius: number, segments?: number] }
 
 /** A palette role, or a raw colour for the few one-off cases. */
-export type Tint = keyof Omit<Palette, 'cans' | 'cars' | 'prints'> | `#${string}`
+export type Tint = keyof Palette | `#${string}`
 
 const geometryCache = new Map<string, THREE.BufferGeometry>()
 

@@ -26,25 +26,29 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
 ### Mur du bureau (priorité de la V0)
 
 - **Le bureau** : 2 caissons IKEA Alex noirs à 5 tiroirs, un à chaque bout, et dessus un plan de travail de cuisine IKEA effet noyer.
-- **Sur le bureau, de gauche à droite** :
-  - la tour du PC fixe, noire, avec une petite webcam ronde posée dessus ;
-  - une gourde noire dans un porte-gobelet fixé au bord gauche du plateau ;
-  - la molette ronde qui commande la lightbar, et le casque Sony WH-1000XM5 noir, posé à plat ;
-  - un bras d'écran avec un plateau qui tient le MacBook Pro M1 Pro en l'air, à gauche de l'écran ;
-  - l'écran principal au centre, TCL 24G645 (24 pouces), avec la lightbar Xiaomi posée dessus ;
-  - un grand tapis de souris Gentle Mates noir avec le logo en rose ;
-  - le clavier Keychron K3 HE, aux rebords effet noyer, avec un repose-poignets noir ;
-  - la souris Logitech MX Master 4.
-  - Le MacBook est tourné vers la chaise ; seul l'écran principal fait face à la place de Thibaut.
+- **Sur le bureau, de gauche à droite** (photo de dessus : `06-bureau-dessus.jpg`) :
+  - la tour du PC fixe, noire, façade en grille sur trois ventilateurs, des stickers sur le bandeau du bas (`07-tour.jpg`), et une webcam ronde pincée à l'arrière du dessus ;
+  - une gourde noire dans un porte-gobelet fixé au bord avant du plateau ;
+  - un bras d'écran à un seul mât : un plateau qui tient le MacBook Pro M1 Pro en l'air, à gauche de l'écran, tourné vers la chaise (`08-ecrans.jpg`) ;
+  - l'écran principal TCL 24G645 (24 pouces), avec la lightbar Xiaomi posée dessus ; seul lui fait face à la place de Thibaut ;
+  - la molette ronde de la lightbar, derrière le tapis, sous l'écran ;
+  - le tapis Gentle Mates (Razer Gigantus) : tissu noir, ornement gris foncé, le nom en grand en rose au milieu (`11-tapis.jpg`) ;
+  - dessus, le clavier Keychron K3 HE (rebords noyer, touche Échap orange) avec son repose-poignets noir, et la souris Logitech MX Master 4 ;
+  - à droite du tapis : l'iPad sur son étui, le cahier de travail lilas (thème Pokopia Métamorph du Nintendo Store), une New 3DS noire et cyan, une manette Xbox noire ;
+  - le casque Sony WH-1000XM5 noir posé à plat, à l'avant droit.
   - Le dessous-de-verre en crochet n'est pas représenté (décidé le 2026-12-05).
-- **Au mur, au-dessus du bureau** : des étagères flottantes en bois foncé sur équerres noires. Une au centre avec de petites voitures LEGO, une à droite avec des roses LEGO, une canette et une peluche. L'étagère des 8 canettes Pokémon (dans la vraie pièce sur le mur de gauche) passe sur ce mur.
+- **Au mur, au-dessus du bureau** : trois étagères en bois foncé, tenues par des sangles en métal noir (une platine vissée au mur au-dessus, une bande qui descend jusqu'au bord avant et passe dessous).
+  - À gauche, les 8 canettes QDOL Pokémon empilées sur deux rangs (`15-canettes.jpg`). En haut : Carapuce, Salamèche, Pikachu (canette verte), Carapuce. En bas : Psykokwak, Bulbizarre, Pikachu (canette rouge), Rondoudou. Dans la vraie pièce elles sont sur le mur de gauche.
+  - Au centre, la LEGO Speed Champions Porsche 963 (24 h du Mans), nez à gauche (`09-porsche.jpg`).
+  - À droite (`12-etagere-roses.jpg`) : une grande canette rose (Squid Game), deux roses LEGO dans un verre Coca-Cola fumé, une peluche Lapin Crétin en costume gris.
+  - Les personnages des canettes et les pochettes sont évoqués (couleurs, formes simples), pas reproduits : le dépôt est public.
 - **La chaise** : chaise ergonomique en maille blanche et grise, appuie-tête, accoudoirs gris, piètement chromé (`02-chaise.jpg`).
 
 ### Mur de droite
 
 - Un radiateur blanc en fonte, à lamelles.
-- Au-dessus, trois cadres : des pochettes d'albums (tons sombres).
-- Dans le coin, l'arbre à chat gris, **avec le chat de Thibaut dessus** : un souhait fort. C'est un chat de gouttière noir.
+- Au-dessus, trois pochettes d'albums carrées imprimées sur plexiglas (`13-cadres.jpg`) : Trinity de Laylow, Mobius de Rounhaa et un album de Josman (à confirmer avec Thibaut lequel est lequel).
+- Dans le coin, l'arbre à chat gris (`14-arbre-a-chat.jpg`) : une maisonnette à porte en arche sur pieds, des poteaux en sisal, une marche, un panier rond en haut, des pompons ; un coussin rond moelleux au sol devant. **Le chat de Thibaut est dessus** : un souhait fort. C'est un chat de gouttière noir, yeux ronds ambrés (`16-chat.jpg`).
 - L'étagère industrielle (métal noir et bois) est sur le mur suivant dans la vraie pièce (`03-…jpg`). Elle pourra servir aux collections plus tard.
 
 ## Direction retenue (2026-12-05)
@@ -52,7 +56,6 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
 - **La 3D est pop**, l'**interface est identity** (cellules blanches, filets gris, Stack Sans). Le style identity de la scène (pièce blanche à filets) est abandonné.
 - Retenus pour l'instant (2026-12-05) : la palette **Shader** et le rendu doux, désormais **précalculé dans Blender** (`pnpm bake`, rendu par défaut). Les autres palettes et rendus restent dans le panneau.
 - Le niveau de finition visé est celui de Three.js Journey. L'écart venait surtout de la lumière : d'où le précalcul. Il se relance à chaque changement d'objet, inutile d'attendre d'avoir tous les objets.
-- Thibaut peut fournir (à lui redemander) : une photo du tapis Gentle Mates, des photos des voitures LEGO, la liste des Pokémon des canettes, les albums des trois cadres.
 
 ## Versions
 
