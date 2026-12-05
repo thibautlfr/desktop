@@ -50,9 +50,9 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
 ## Direction retenue (2026-12-05)
 
 - **La 3D est pop**, l'**interface est identity** (cellules blanches, filets gris, Stack Sans). Le style identity de la scène (pièce blanche à filets) est abandonné.
-- Encore ouverts, à choisir sur la scène : la **palette** (`?palette=tomate|shader|framboise|sapin`) et le **rendu** (`?finish=soft|toon`, doux avec occlusion ambiante, ou cartoon avec contours).
-- Le niveau de finition visé est celui de Three.js Journey. L'écart vient surtout de la lumière (précalculée dans Blender chez eux), puis des formes. Le précalcul Blender reste prévu.
-- Thibaut peut fournir : une photo du tapis Gentle Mates, des photos des voitures LEGO, la liste des Pokémon des canettes, les albums des trois cadres.
+- Retenus pour l'instant (2026-12-05) : la palette **Shader** et le rendu doux, désormais **précalculé dans Blender** (`pnpm bake`, rendu par défaut). Les autres palettes et rendus restent dans le panneau.
+- Le niveau de finition visé est celui de Three.js Journey. L'écart venait surtout de la lumière : d'où le précalcul. Il se relance à chaque changement d'objet, inutile d'attendre d'avoir tous les objets.
+- Thibaut peut fournir (à lui redemander) : une photo du tapis Gentle Mates, des photos des voitures LEGO, la liste des Pokémon des canettes, les albums des trois cadres.
 
 ## Versions
 
@@ -71,6 +71,7 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
 - Thibaut a suivi Three.js Journey : voir `~/Documents/Github/r3f-journey` et `threejs-journey` pour ses habitudes.
 - Gestionnaire de paquets : pnpm (installé).
 - Blender 5.1.1 est installé : `/Applications/Blender.app/Contents/MacOS/Blender -b -P script.py` pour le lancer sans fenêtre (modélisation par script, précalcul de l'éclairage). Thibaut ne sait pas utiliser Blender.
+- Précalcul (`pnpm bake`, voir le README) : sur cette machine, Metal fait planter Blender 5.1 quand il met ses noyaux en cache, d'où `CYCLES_METAL_DISABLE_BINARY_ARCHIVES=1` dans `scripts/bake.mjs`. Les pièces sont cuites sur une copie fusionnée : objet par objet, Cycles reprend toute l'image à chaque pièce (12 min au lieu de 30 s).
 - Le portfolio (`thibaut-lefrancois.com`, servi par GitHub Pages) n'envoie ni `X-Frame-Options` ni `frame-ancestors` (vérifié le 2026-12-05) : on peut l'afficher en direct dans une iframe (drei `<Html transform>`).
 - Hébergement : un VPS OVH en cours d'installation, pour un proxy d'APIs et les données en direct plus tard. Le site lui-même peut rester statique.
 

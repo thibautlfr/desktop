@@ -3,6 +3,7 @@ import { EffectComposer, N8AO, SMAA } from '@react-three/postprocessing'
 import { useThree } from '@react-three/fiber'
 import { useEffect, useRef, type ComponentRef } from 'react'
 import * as THREE from 'three'
+import { BakedRoom } from '../bake/BakedRoom'
 import { useTheme } from '../theme/ThemeContext'
 import { Chair } from './Chair'
 import { Desk } from './Desk'
@@ -25,7 +26,7 @@ function Lights() {
         color={l.sun.color}
         intensity={l.sun.intensity}
         position={l.sun.position}
-        castShadow
+        castShadow={theme.finish !== 'baked'}
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
@@ -94,6 +95,13 @@ function SoftEnvironment() {
  */
 function Effects() {
   const { theme } = useTheme()
+  // Baked: the shadows and occlusion are already in the lightmap.
+  if (theme.finish === 'baked')
+    return (
+      <EffectComposer multisampling={0}>
+        <SMAA />
+      </EffectComposer>
+    )
   if (theme.finish !== 'soft') return null
   return (
     <EffectComposer multisampling={0}>
@@ -141,10 +149,13 @@ function CameraRig() {
 }
 
 export function Experience() {
+  const { theme } = useTheme()
   return (
     <>
       <Lights />
       <CameraRig />
+      {theme.finish === 'baked' && <BakedRoom />}
+      {/* Baked, these only draw what moves: the cat, the live screen. */}
       <Room />
       <Desk />
       <DeskSetup />

@@ -1,8 +1,6 @@
-import { useMemo } from 'react'
 import { useTheme } from '../theme/ThemeContext'
 import { BACK, DESK } from './dims'
 import { Part } from './Part'
-import { canTexture } from './textures'
 
 const DEPTH = 0.15
 const THICK = 0.026
@@ -53,12 +51,11 @@ function Shelf({
 /** The eight Pokémon cans, two rows of four. */
 function Cans() {
   const { theme } = useTheme()
-  const textures = useMemo(() => theme.palette.cans.map((c) => canTexture(c, '#16141a')), [theme.palette.cans])
   const r = 0.033
   const h = 0.115
   return (
     <group>
-      {textures.map((map, i) => {
+      {theme.palette.cans.map((_, i) => {
         const row = Math.floor(i / 4)
         const col = i % 4
         return (
@@ -67,7 +64,7 @@ function Cans() {
             position={[-0.11 + col * 0.072, h / 2 + row * (h + 0.004), 0.005 - row * 0.01]}
             rotation={[0, -0.4, 0]}
           >
-            <Part shape={{ cylinder: [r, r, h, 20] }} tint="#ffffff" map={map} />
+            <Part shape={{ cylinder: [r, r, h, 20] }} tint="#ffffff" map={`can${i}`} />
             <Part shape={{ cylinder: [r * 0.8, r, 0.008, 20] }} position={[0, h / 2 + 0.004, 0]} tint="chrome" plain />
           </group>
         )

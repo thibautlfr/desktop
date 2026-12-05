@@ -11,3 +11,6 @@ dist-ssr
 .vscode/*
 !.vscode/extensions.json
 .idea
+
+# Bake: the room exported for Blender (public/bake/ holds the result)
+/bake/

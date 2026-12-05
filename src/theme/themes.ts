@@ -7,7 +7,7 @@
  */
 
 export type PaletteName = 'tomate' | 'shader' | 'framboise' | 'sapin'
-export type Finish = 'soft' | 'toon'
+export type Finish = 'baked' | 'soft' | 'toon'
 
 /** Every colour the scene uses, by role. Objects ask for a role, never a hex. */
 export interface Palette {
@@ -201,6 +201,14 @@ export interface Lighting {
 }
 
 export const lighting: Record<Finish, Lighting> = {
+  // Baked: the room's light comes from Blender. These lights only touch
+  // what moves (the cat), so it sits in the same light as the room.
+  baked: {
+    hemisphere: 1.6,
+    sun: { color: '#fff0dc', intensity: 1.6, position: [-3, 6.5, 3.5] },
+    fill: { color: '#ffe6f0', intensity: 0.3, position: [4, 2.5, 5] },
+    lightbar: { color: '#fff4d6', intensity: 0 },
+  },
   soft: {
     hemisphere: 1.25,
     sun: { color: '#fff0dc', intensity: 1.9, position: [-3, 6.5, 3.5] },
@@ -216,6 +224,7 @@ export const lighting: Record<Finish, Lighting> = {
 }
 
 export const finishes: Record<Finish, { label: string }> = {
+  baked: { label: 'Précalculé' },
   soft: { label: 'Doux' },
   toon: { label: 'Cartoon' },
 }
@@ -249,5 +258,5 @@ export function isPaletteName(value: string | null): value is PaletteName {
 }
 
 export function isFinish(value: string | null): value is Finish {
-  return value === 'soft' || value === 'toon'
+  return value === 'baked' || value === 'soft' || value === 'toon'
 }

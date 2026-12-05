@@ -1,10 +1,11 @@
 import { Outlines } from '@react-three/drei'
-import { forwardRef, useMemo, type ReactNode } from 'react'
+import { createContext, forwardRef, useContext, useMemo, type ReactNode } from 'react'
 import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { ThreeElements } from '@react-three/fiber'
 import { useTheme } from '../theme/ThemeContext'
 import type { Palette } from '../theme/themes'
+import { roundedBox } from './roundedBox'
+import { sceneTexture, type TextureKey } from './textures'
 
 type Vec3 = [number, number, number]
 
@@ -21,6 +22,9 @@ export type Shape =
   | {
       torus: [radius: number, tube: number, arc?: number, radialSegments?: number, tubularSegments?: number]
     }
+  /** Flat faces facing +z: screens, prints, the mat's cloth. */
+  | { plane: [width: number, height: number] }
+  | { circle: [radius: number, segments?: number] }
 
 /** A palette role, or a raw colour for the few one-off cases. */
 export type Tint = keyof Omit<Palette, 'cans' | 'cars' | 'prints'> | `#${string}`
@@ -35,7 +39,8 @@ function geometryFor(shape: Shape): THREE.BufferGeometry {
   if ('box' in shape) {
     const [w, h, d] = shape.box
     const r = Math.min(shape.radius ?? 0.012, w / 2.01, h / 2.01, d / 2.01)
-    geometry = r > 0.0005 ? new RoundedBoxGeometry(w, h, d, 4, r) : new THREE.BoxGeometry(w, h, d)
+    const segments = r < 0.004 ? 2 : r < 0.02 ? 3 : 4
+    geometry = r > 0.0005 ? roundedBox(w, h, d, r, segments) : new THREE.BoxGeometry(w, h, d)
   } else if ('cylinder' in shape) {
     const [rt, rb, h, s = 24] = shape.cylinder
     geometry = new THREE.CylinderGeometry(rt, rb, h, s)
@@ -51,6 +56,11 @@ function geometryFor(shape: Shape): THREE.BufferGeometry {
   } else if ('cone' in shape) {
     const [r, h, s = 16] = shape.cone
     geometry = new THREE.ConeGeometry(r, h, s)
+  } else if ('plane' in shape) {
+    geometry = new THREE.PlaneGeometry(...shape.plane)
+  } else if ('circle' in shape) {
+    const [r, s = 24] = shape.circle
+    geometry = new THREE.CircleGeometry(r, s)
   } else {
     const [r, tube, arc = Math.PI * 2, rs = 12, ts = 32] = shape.torus
     geometry = new THREE.TorusGeometry(r, tube, rs, ts, arc)
@@ -68,6 +78,30 @@ function getToonRamp() {
   toonRamp.magFilter = THREE.NearestFilter
   toonRamp.needsUpdate = true
   return toonRamp
+}
+
+/**
+ * Parts inside <Live> move: they stay drawn live when the rest of the
+ * room comes from the bake, and only cast shadows into it.
+ */
+const LiveContext = createContext(false)
+
+export function Live({ children }: { children: ReactNode }) {
+  return <LiveContext.Provider value>{children}</LiveContext.Provider>
+}
+
+/** What the bake needs to know about a part, kept on its mesh. */
+export interface BakeInfo {
+  tint: Tint
+  map?: TextureKey
+  glow?: boolean
+  live?: boolean
+  /** No lightmap: the part keeps its flat colour (the floor's dark seams). */
+  unlit?: boolean
+  /** Faces to drop because something always covers them. */
+  cull?: 'up'
+  /** Brightness offset of this one piece: the floor's boards vary. */
+  shade?: number
 }
 
 export function useTint(tint: Tint): string {
@@ -107,8 +141,11 @@ type MeshProps = Omit<ThreeElements['mesh'], 'geometry' | 'material' | 'children
 export interface PartProps extends MeshProps {
   shape: Shape
   tint: Tint
-  map?: THREE.Texture | null
+  map?: TextureKey
   glow?: boolean
+  unlit?: boolean
+  cull?: 'up'
+  shade?: number
   /** No cartoon outline: tiny or busy parts. */
   plain?: boolean
   children?: ReactNode
@@ -116,12 +153,19 @@ export interface PartProps extends MeshProps {
 
 /** One smooth low-poly piece of the room, dressed by the current style. */
 export const Part = forwardRef<THREE.Mesh, PartProps>(function Part(
-  { shape, tint, map, glow, plain, children, ...props },
+  { shape, tint, map, glow, unlit, cull, shade, plain, children, ...props },
   ref,
 ) {
   const { theme } = useTheme()
-  const color = useTint(tint)
+  const live = useContext(LiveContext)
+  const tinted = useTint(tint)
+  const color = useMemo(
+    () => (shade ? `#${new THREE.Color(tinted).multiplyScalar(1 + shade).getHexString()}` : tinted),
+    [tinted, shade],
+  )
   const geometry = useMemo(() => geometryFor(shape), [shape])
+  const texture = map ? sceneTexture(map, theme.palette) : null
+  const bake: BakeInfo = { tint, map, glow, live, unlit, cull, shade }
 
   const outlineThickness = useMemo(() => {
     if (!theme.outline || plain) return 0
@@ -132,13 +176,17 @@ export const Part = forwardRef<THREE.Mesh, PartProps>(function Part(
     else if ('dome' in shape) size = shape.dome[0]
     else if ('ico' in shape) size = shape.ico[0] * 2
     else if ('cone' in shape) size = shape.cone[0] * 2
-    else size = shape.torus[1] * 2
+    else if ('torus' in shape) size = shape.torus[1] * 2
+    else return 0
     return Math.min(theme.outline.thickness, Math.max(0.003, size * 0.35))
   }, [shape, theme.outline, plain])
 
+  // Baked: the room is drawn from the bake file, only what moves stays.
+  if (theme.finish === 'baked' && !live) return null
+
   return (
-    <mesh ref={ref} geometry={geometry} castShadow={!glow} receiveShadow {...props}>
-      <Surface color={color} map={map} glow={glow} />
+    <mesh ref={ref} geometry={geometry} castShadow={!glow} receiveShadow userData={{ bake }} {...props}>
+      <Surface color={color} map={texture} glow={glow} />
       {theme.outline && outlineThickness > 0 && (
         <Outlines thickness={outlineThickness} color={theme.outline.color} angle={Math.PI} />
       )}

@@ -1,6 +1,4 @@
 import { useMemo } from 'react'
-import * as THREE from 'three'
-import { useTheme } from '../theme/ThemeContext'
 import { BACK, DEPTH, HEIGHT, RIGHT, SLAB, WALL, WIDTH } from './dims'
 import { Part } from './Part'
 
@@ -21,7 +19,6 @@ function seeded(seed: number) {
  * its own rounded piece with a hairline gap, a shade lighter or darker.
  */
 function Floor() {
-  const { theme } = useTheme()
   const boards = useMemo(() => {
     const random = seeded(7)
     const result: {
@@ -55,25 +52,23 @@ function Floor() {
     return result
   }, [])
 
-  const base = theme.palette.floor
-  const colors = useMemo(() => {
-    const c = new THREE.Color(base)
-    return boards.map((b) => {
-      const k = new THREE.Color(c).offsetHSL(0, 0, (b.shade - 0.5) * 0.06)
-      return `#${k.getHexString()}` as `#${string}`
-    })
-  }, [boards, base])
-
   return (
     <group>
       {/* The gaps between boards show this darker underlay. */}
-      <Part shape={{ box: [WIDTH, 0.01, DEPTH], radius: 0.002 }} position={[0, -0.005, 0]} tint="floorSeam" plain />
+      <Part
+        shape={{ box: [WIDTH, 0.01, DEPTH], radius: 0.002 }}
+        position={[0, -0.005, 0]}
+        tint="floorSeam"
+        unlit
+        plain
+      />
       {boards.map((b, i) => (
         <Part
           key={i}
           shape={{ box: [b.width - GAP, 0.014, b.length - GAP], radius: 0.005 }}
           position={[b.x, 0.002, b.z]}
-          tint={colors[i]}
+          tint="floor"
+          shade={(b.shade - 0.5) * 0.14}
           plain
         />
       ))}
@@ -90,6 +85,7 @@ export function Room() {
         shape={{ box: [WIDTH + WALL, SLAB, DEPTH + WALL], radius: r }}
         position={[WALL / 2 - 0.0005, -SLAB / 2 - 0.006, -WALL / 2]}
         tint="slab"
+        cull="up"
       />
       <Floor />
 

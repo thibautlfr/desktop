@@ -21,8 +21,8 @@ function writeParam(name: string, value: string) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [palette, setPaletteState] = useState<PaletteName>(() => readParam('palette', isPaletteName, 'tomate'))
-  const [finish, setFinishState] = useState<Finish>(() => readParam('finish', isFinish, 'soft'))
+  const [palette, setPaletteState] = useState<PaletteName>(() => readParam('palette', isPaletteName, 'shader'))
+  const [finish, setFinishState] = useState<Finish>(() => readParam('finish', isFinish, 'baked'))
   const theme = useMemo(() => makeTheme(palette, finish), [palette, finish])
 
   const setPalette = useCallback((next: PaletteName) => {

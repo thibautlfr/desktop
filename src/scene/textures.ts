@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import type { Palette } from '../theme/themes'
 
 /**
  * Small canvas textures, drawn at load: no image files to ship, and each
@@ -262,4 +263,37 @@ export function canTexture(color: string, dark: string) {
     ctx.fillRect(0, 0, 128, 10)
     ctx.fillRect(0, 118, 128, 10)
   })
+}
+
+/**
+ * Textures by name, so a part can say which one it wears and the baked
+ * room, loaded from a file, can dress the same part again.
+ */
+export type TextureKey = 'mat' | 'laptop' | `print${number}` | `can${number}`
+
+const cache = new Map<string, THREE.Texture>()
+
+export function sceneTexture(key: TextureKey, palette: Palette): THREE.Texture {
+  let id: string = key
+  let make: () => THREE.Texture
+  if (key === 'mat') {
+    id = `mat:${palette.mat}:${palette.matLogo}`
+    make = () => matTexture(palette.mat, palette.matLogo)
+  } else if (key === 'laptop') {
+    make = laptopTexture
+  } else if (key.startsWith('print')) {
+    const i = Number(key.slice(5))
+    id = `${key}:${palette.prints[i].join()}`
+    make = () => printTexture(palette.prints[i], i)
+  } else {
+    const i = Number(key.slice(3))
+    id = `${key}:${palette.cans[i]}`
+    make = () => canTexture(palette.cans[i], '#16141a')
+  }
+  let texture = cache.get(id)
+  if (!texture) {
+    texture = make()
+    cache.set(id, texture)
+  }
+  return texture
 }

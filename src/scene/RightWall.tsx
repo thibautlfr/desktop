@@ -1,10 +1,8 @@
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useRef } from 'react'
 import * as THREE from 'three'
-import { useTheme } from '../theme/ThemeContext'
 import { BACK, DEPTH, RIGHT } from './dims'
-import { Part, Surface } from './Part'
-import { printTexture } from './textures'
+import { Live, Part } from './Part'
 
 /** Cast-iron radiator: a row of columns between two rails, a valve. */
 function Radiator() {
@@ -66,13 +64,8 @@ function Radiator() {
   )
 }
 
-/** Three dark photo prints above the radiator. */
+/** Three framed album covers above the radiator. */
 function Prints() {
-  const { theme } = useTheme()
-  const textures = useMemo(
-    () => theme.palette.prints.map((colors, i) => printTexture(colors, i)),
-    [theme.palette.prints],
-  )
   const x = RIGHT - 0.004
   const layout: { z: number; y: number; w: number; h: number }[] = [
     { z: BACK + 0.62, y: 1.68, w: 0.3, h: 0.24 },
@@ -84,10 +77,13 @@ function Prints() {
       {layout.map((p, i) => (
         <group key={i} position={[x, p.y, p.z]} rotation={[0, -Math.PI / 2, 0]}>
           <Part shape={{ box: [p.w, p.h, 0.006], radius: 0.002 }} tint="black" />
-          <mesh position={[0, 0, 0.0035]}>
-            <planeGeometry args={[p.w - 0.004, p.h - 0.004]} />
-            <Surface color="#ffffff" map={textures[i]} />
-          </mesh>
+          <Part
+            shape={{ plane: [p.w - 0.004, p.h - 0.004] }}
+            position={[0, 0, 0.0035]}
+            tint="#ffffff"
+            map={`print${i}`}
+            plain
+          />
         </group>
       ))}
     </group>
@@ -206,10 +202,13 @@ function CatTree() {
       {/* The house: a cube with a round door. */}
       <group position={[0.02, 0.04, -0.07]}>
         <Part shape={{ box: [0.32, 0.3, 0.3], radius: 0.03 }} position={[0, 0.15, 0]} tint="catTree" />
-        <mesh position={[-0.161, 0.14, 0]} rotation={[0, -Math.PI / 2, 0]}>
-          <circleGeometry args={[0.075, 24]} />
-          <Surface color="#3d3a44" />
-        </mesh>
+        <Part
+          shape={{ circle: [0.075, 24] }}
+          position={[-0.161, 0.14, 0]}
+          rotation={[0, -Math.PI / 2, 0]}
+          tint="#3d3a44"
+          plain
+        />
       </group>
       {/* Sisal posts. */}
       <Part shape={{ cylinder: [0.04, 0.04, 0.6, 16] }} position={[0.04, 0.64, -0.07]} tint="sisal" />
@@ -226,7 +225,9 @@ function CatTree() {
           tint="catTree"
         />
         <group position={[0, 0.026, 0.02]} rotation={[0, 2.25, 0]}>
-          <Cat />
+          <Live>
+            <Cat />
+          </Live>
         </group>
       </group>
       {/* A dangling toy. */}

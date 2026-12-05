@@ -6,9 +6,9 @@ The scene follows the real room: when the setup changes in real life, it changes
 
 ## V0
 
-The desk wall and the right wall of the room, seen in isometric view: the desk and everything on it, the floating shelves, the chair, the radiator, three prints and the cat tree with the cat on top. Every object is a smooth low-poly volume built in code with React Three Fiber.
+The desk wall and the right wall of the room, seen in isometric view: the desk and everything on it, the floating shelves, the chair, the radiator, three framed album covers and the cat tree with the cat on top. Every object is a smooth low-poly volume built in code with React Three Fiber.
 
-The room is a colourful cartoon; the interface around it wears the art direction of [thibaut-lefrancois.com](https://thibaut-lefrancois.com). While the palette and the finish are being chosen, both can be switched from the panel at the bottom right, or with `?palette=tomate|shader|framboise|sapin` and `?finish=soft|toon`.
+The room is a colourful cartoon; the interface around it wears the art direction of [thibaut-lefrancois.com](https://thibaut-lefrancois.com). The default is the Shader palette with the baked light. The panel at the bottom right still switches palettes and finishes, as do `?palette=tomate|shader|framboise|sapin` and `?finish=baked|soft|toon`.
 
 ## Run it
 
@@ -17,9 +17,23 @@ pnpm install
 pnpm dev
 ```
 
+## Baked light
+
+The room's light is computed in Blender (Cycles) and stored in a lightmap, as in [Three.js Journey](https://threejs-journey.com/): soft shadows, contact shadows, light bouncing off the coloured walls. The lightmap holds light only, no colour, so the palettes still work on the baked room.
+
+```bash
+pnpm bake
+```
+
+1. Vite and headless Chrome open the page with `?bake=export`, which sends every static part, with its transform applied and its role (tint, texture, glow…) as glTF extras, to `bake/scene.glb`.
+2. Blender runs `scripts/bake.py`: it drops the faces the camera can never see, unwraps a second UV set, sets the sun, the sky and the lightbar, bakes direct and indirect diffuse light, denoises it and writes `public/bake/room.glb` (Draco) and `public/bake/lightmap.webp`.
+3. The page draws the baked room from those files, merged by look into a few dozen meshes, and keeps live only what moves (the cat) and the portfolio on the monitor.
+
+Run it again after any change to an object. It needs Blender 5.1 (`BLENDER` to point elsewhere) and Chrome (`CHROME`); `BAKE_SIZE` and `BAKE_SAMPLES` trade quality for time (4096 px and 512 samples by default, under three minutes on an M1 Pro GPU).
+
 ## Stack
 
-Vite, React, TypeScript, [React Three Fiber](https://r3f.docs.pmnd.rs/) and [drei](https://drei.docs.pmnd.rs/). An orthographic camera for the isometric view, `RoundedBoxGeometry` for the rounded corners, drei `<Html transform>` with an iframe for the live portfolio on the monitor.
+Vite, React, TypeScript, [React Three Fiber](https://r3f.docs.pmnd.rs/) and [drei](https://drei.docs.pmnd.rs/). An orthographic camera for the isometric view, a light rounded box of its own for the rounded corners, drei `<Html transform>` with an iframe for the live portfolio on the monitor.
 
 | Path                    | What                                                                  |
 | ----------------------- | --------------------------------------------------------------------- |
@@ -28,3 +42,6 @@ Vite, React, TypeScript, [React Three Fiber](https://r3f.docs.pmnd.rs/) and [dre
 | `src/scene/dims.ts`     | The room's measurements, in metres                                    |
 | `src/scene/*.tsx`       | The room, the desk, the setup, the shelves, the chair, the right wall |
 | `src/scene/textures.ts` | Canvas textures drawn at load (the mat, the prints, the cans)         |
+| `src/bake/`             | The export to Blender and the baked room                              |
+| `scripts/bake.mjs`      | `pnpm bake`: export from the browser, then Blender                    |
+| `scripts/bake.py`       | The Blender side: unwrap, light, bake, denoise, export                |

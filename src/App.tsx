@@ -1,8 +1,12 @@
 import { Canvas } from '@react-three/fiber'
 import { Suspense } from 'react'
+import { BakeExporter } from './bake/BakeExporter'
 import { Experience } from './scene/Experience'
 import { ThemeProvider, useTheme } from './theme/ThemeContext'
 import { finishes, palettes, type Finish, type PaletteName } from './theme/themes'
+
+/** `pnpm bake` opens the page with ?bake=export to hand the room to Blender. */
+const exporting = new URLSearchParams(window.location.search).get('bake') === 'export'
 
 function Settings() {
   const { theme, setPalette, setFinish } = useTheme()
@@ -80,6 +84,7 @@ export default function App() {
         >
           <Suspense fallback={null}>
             <Experience />
+            {exporting && <BakeExporter />}
           </Suspense>
         </Canvas>
       </div>

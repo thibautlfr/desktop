@@ -1,11 +1,8 @@
 import { Html } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import { useMemo } from 'react'
-import * as THREE from 'three'
-import { useTheme } from '../theme/ThemeContext'
 import { BACK, DESK } from './dims'
-import { Part, Surface, useTint } from './Part'
-import { laptopTexture, matTexture } from './textures'
+import { Part } from './Part'
 
 const TOP = DESK.top
 
@@ -142,7 +139,6 @@ function MonitorArm({ poleX }: { poleX: number }) {
 
 /** MacBook Pro 14" open on its tray. */
 function MacBook({ x }: { x: number }) {
-  const screen = useMemo(() => laptopTexture(), [])
   const trayY = TOP + 0.16
   const z = BACK + 0.26
   const w = 0.31
@@ -160,10 +156,14 @@ function MacBook({ x }: { x: number }) {
         {/* Lid, open a little past upright. */}
         <group position={[0, 0.02, -d / 2]} rotation={[-0.22, 0, 0]}>
           <Part shape={{ box: [w, 0.205, 0.008], radius: 0.005 }} position={[0, 0.1025, -0.002]} tint="laptop" />
-          <mesh position={[0, 0.104, 0.0025]}>
-            <planeGeometry args={[w - 0.016, 0.19]} />
-            <Surface color="#ffffff" map={screen} glow />
-          </mesh>
+          <Part
+            shape={{ plane: [w - 0.016, 0.19] }}
+            position={[0, 0.104, 0.0025]}
+            tint="#ffffff"
+            map="laptop"
+            glow
+            plain
+          />
         </group>
       </group>
     </group>
@@ -172,7 +172,6 @@ function MacBook({ x }: { x: number }) {
 
 /** TCL 24G645 with the Xiaomi lightbar, the live portfolio on it. */
 function Monitor({ x }: { x: number }) {
-  const { theme } = useTheme()
   const w = 0.545
   const h = 0.322
   const bottom = TOP + 0.2
@@ -182,7 +181,6 @@ function Monitor({ x }: { x: number }) {
   const panelWidth = w - 0.016
   const pagePx = 1280
   const distanceFactor = (panelWidth * 400) / pagePx
-  const glow = useTint('lightbarGlow')
   // drei's <Html> builds its React root on the element events attach to.
   // Mounted before R3F connects them, it rebuilds the root and stays empty.
   const connected = useThree((state) => state.events.connected)
@@ -194,10 +192,7 @@ function Monitor({ x }: { x: number }) {
       {/* Back housing. */}
       <Part shape={{ box: [w * 0.6, h * 0.6, 0.035], radius: 0.012 }} position={[0, -0.02, -0.022]} tint="black" />
       {/* The page. Blending lets the scene in front occlude it. */}
-      <mesh position={[0, 0.004, 0.0095]}>
-        <planeGeometry args={[panelWidth, h - 0.024]} />
-        <meshBasicMaterial color={theme.palette.screenOff} toneMapped={false} />
-      </mesh>
+      <Part shape={{ plane: [panelWidth, h - 0.024] }} position={[0, 0.004, 0.0095]} tint="screenOff" glow plain />
       {connected && (
         <Html
           transform
@@ -223,22 +218,23 @@ function Monitor({ x }: { x: number }) {
       {/* Lightbar resting on the top edge. */}
       <group position={[0, h / 2 + 0.018, 0.004]}>
         <Part shape={{ cylinder: [0.014, 0.014, 0.46, 20] }} rotation={[0, 0, Math.PI / 2]} tint="black" />
-        <mesh position={[0, -0.006, 0.0125]} rotation={[0, 0, 0]}>
-          <boxGeometry args={[0.42, 0.006, 0.002]} />
-          <meshBasicMaterial color={glow} toneMapped={false} />
-        </mesh>
+        <Part
+          shape={{ box: [0.42, 0.006, 0.002], radius: 0 }}
+          position={[0, -0.006, 0.0125]}
+          tint="lightbarGlow"
+          glow
+          plain
+        />
         <Part shape={{ box: [0.04, 0.04, 0.02], radius: 0.006 }} position={[0, -0.02, -0.02]} tint="black" />
       </group>
     </group>
   )
 }
 
-/** Keychron K3 HE: walnut sides, low-profile keys. One instanced mesh. */
+/** Keychron K3 HE: walnut sides, low-profile keys. */
 function Keyboard({ x, z }: { x: number; z: number }) {
   const w = 0.318
   const d = 0.118
-  const keyColor = useTint('keycap')
-  const accentColor = useTint('keycapAccent')
   const keys = useMemo(() => {
     const result: { x: number; z: number; w: number; accent: boolean }[] = []
     const u = 0.0195
@@ -267,31 +263,19 @@ function Keyboard({ x, z }: { x: number; z: number }) {
     return result
   }, [])
 
-  const mesh = useMemo(() => {
-    const geometry = new THREE.BoxGeometry(1, 0.008, 0.0165)
-    return geometry
-  }, [])
-
-  const instanced = useMemo(() => {
-    const m = new THREE.InstancedMesh(mesh, undefined, keys.length)
-    const matrix = new THREE.Matrix4()
-    keys.forEach((k, i) => {
-      matrix.compose(new THREE.Vector3(k.x, 0.019, k.z), new THREE.Quaternion(), new THREE.Vector3(k.w, 1, 1))
-      m.setMatrixAt(i, matrix)
-      m.setColorAt(i, new THREE.Color(k.accent ? accentColor : keyColor))
-    })
-    m.castShadow = true
-    m.receiveShadow = true
-    return m
-  }, [keys, mesh, keyColor, accentColor])
-
   return (
     <group position={[x, TOP + 0.004, z]} rotation={[0, 0.02, 0]}>
       <Part shape={{ box: [w, 0.016, d], radius: 0.005 }} position={[0, 0.008, 0]} tint="keyboardRim" />
       <Part shape={{ box: [w - 0.012, 0.004, d - 0.01], radius: 0.002 }} position={[0, 0.016, 0]} tint="black" plain />
-      <primitive object={instanced}>
-        <Surface color="#ffffff" />
-      </primitive>
+      {keys.map((k, i) => (
+        <Part
+          key={i}
+          shape={{ box: [k.w, 0.008, 0.0165], radius: 0.0015 }}
+          position={[k.x, 0.019, k.z]}
+          tint={k.accent ? 'keycapAccent' : 'keycap'}
+          plain
+        />
+      ))}
       {/* Wrist rest. */}
       <Part shape={{ box: [w, 0.016, 0.07], radius: 0.007 }} position={[0, 0.004, d / 2 + 0.05]} tint="black" />
     </group>
@@ -345,20 +329,19 @@ function Mouse({ x, z }: { x: number; z: number }) {
 }
 
 function Mat({ x, z }: { x: number; z: number }) {
-  const { theme } = useTheme()
-  const texture = useMemo(
-    () => matTexture(theme.palette.mat, theme.palette.matLogo),
-    [theme.palette.mat, theme.palette.matLogo],
-  )
   const w = 0.9
   const d = 0.4
   return (
     <group position={[x, TOP + 0.002, z]}>
       <Part shape={{ box: [w, 0.004, d], radius: 0.0015 }} tint="mat" />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0021, 0]} receiveShadow>
-        <planeGeometry args={[w - 0.006, d - 0.006]} />
-        <Surface color="#ffffff" map={texture} />
-      </mesh>
+      <Part
+        shape={{ plane: [w - 0.006, d - 0.006] }}
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 0.0021, 0]}
+        tint="#ffffff"
+        map="mat"
+        plain
+      />
     </group>
   )
 }
