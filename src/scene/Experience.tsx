@@ -1,4 +1,5 @@
-import { OrbitControls } from '@react-three/drei'
+import { Environment, Lightformer, OrbitControls } from '@react-three/drei'
+import { EffectComposer, N8AO, SMAA } from '@react-three/postprocessing'
 import { useThree } from '@react-three/fiber'
 import { useEffect, useRef, type ComponentRef } from 'react'
 import * as THREE from 'three'
@@ -12,14 +13,14 @@ import { Room } from './Room'
 import { Shelves } from './Shelves'
 
 const BASE_AZIMUTH = -Math.PI / 4
-const TARGET = new THREE.Vector3(0.05, 0.92, -0.05)
+const TARGET = new THREE.Vector3(0.05, 0.98, -0.05)
 
 function Lights() {
   const { theme } = useTheme()
   const l = theme.lighting
   return (
     <>
-      <hemisphereLight args={[l.hemisphere.sky, l.hemisphere.ground, l.hemisphere.intensity]} />
+      <hemisphereLight args={[theme.sky, theme.ground, l.hemisphere]} />
       <directionalLight
         color={l.sun.color}
         intensity={l.sun.intensity}
@@ -34,7 +35,8 @@ function Lights() {
         shadow-camera-bottom={-2.6}
         shadow-camera-near={0.5}
         shadow-camera-far={14}
-        shadow-radius={theme.material === 'toon' ? 1 : 4}
+        shadow-radius={theme.finish === 'toon' ? 1 : 7}
+        shadow-blurSamples={16}
       />
       <directionalLight color={l.fill.color} intensity={l.fill.intensity} position={l.fill.position} />
       {/* The lightbar washes the desk under the monitor. */}
@@ -45,7 +47,59 @@ function Lights() {
         decay={2}
         position={[DESK.centerX - 0.2, DESK.top + 0.5, BACK + 0.32]}
       />
+      {theme.finish === 'soft' && <SoftEnvironment />}
     </>
+  )
+}
+
+/**
+ * A few soft panels around the room, rendered once into an environment
+ * map: light that wraps the volumes instead of hitting them from one side.
+ */
+function SoftEnvironment() {
+  const { theme } = useTheme()
+  return (
+    <Environment resolution={128} frames={1} environmentIntensity={0.55}>
+      <Lightformer
+        form="rect"
+        intensity={2.2}
+        color="#fff3e0"
+        position={[-4, 5, 4]}
+        scale={[6, 6, 1]}
+        target={[0, 0, 0]}
+      />
+      <Lightformer
+        form="rect"
+        intensity={0.9}
+        color={theme.ground}
+        position={[0, -3, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+        scale={[8, 8, 1]}
+      />
+      <Lightformer
+        form="rect"
+        intensity={0.7}
+        color={theme.sky}
+        position={[4, 3, 4]}
+        scale={[5, 4, 1]}
+        target={[0, 0, 0]}
+      />
+    </Environment>
+  )
+}
+
+/**
+ * Ambient occlusion: the soft darkening where two volumes meet (the corner,
+ * under the desk, around each object), which baked scenes get for free.
+ */
+function Effects() {
+  const { theme } = useTheme()
+  if (theme.finish !== 'soft') return null
+  return (
+    <EffectComposer multisampling={0}>
+      <N8AO aoRadius={0.35} distanceFalloff={0.6} intensity={2.4} color="#2b1708" quality="high" />
+      <SMAA />
+    </EffectComposer>
   )
 }
 
@@ -58,7 +112,7 @@ function CameraRig() {
   const { camera, size } = useThree()
 
   useEffect(() => {
-    const fit = Math.min(size.width / 4.6, size.height / 3.9)
+    const fit = Math.min(size.width / 5, size.height / 4.6)
     const ortho = camera as THREE.OrthographicCamera
     ortho.zoom = fit
     ortho.updateProjectionMatrix()
@@ -97,6 +151,7 @@ export function Experience() {
       <Shelves />
       <Chair />
       <RightWall />
+      <Effects />
     </>
   )
 }

@@ -14,7 +14,12 @@ export function Chair() {
         const a = (i / 5) * Math.PI * 2 + 0.3
         return (
           <group key={i} rotation={[0, a, 0]}>
-            <Part shape={{ box: [0.3, 0.03, 0.04], radius: 0.012 }} position={[0.15, 0.075, 0]} rotation={[0, 0, 0.12]} tint="chrome" />
+            <Part
+              shape={{ box: [0.3, 0.03, 0.04], radius: 0.012 }}
+              position={[0.15, 0.075, 0]}
+              rotation={[0, 0, 0.12]}
+              tint="chrome"
+            />
             <Part shape={{ sphere: [0.03, 14] }} scale={[1, 1, 0.7]} position={[0.29, 0.03, 0]} tint="black" />
           </group>
         )

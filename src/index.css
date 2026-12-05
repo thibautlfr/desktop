@@ -1,5 +1,17 @@
+/*
+ * The interface wears the portfolio's art direction (thibaut-lefrancois.com):
+ * white cells, 1px gray-7 hairlines, Stack Sans, teal for the state.
+ * The scene behind it is the pop room.
+ */
 :root {
-  --scene-background: #f9f9f9;
+  --scene-background: #ffc93c;
+  --ui-text: #202020;
+  --ui-muted: #646464;
+  --ui-line: #cecece;
+  --ui-surface: #ffffff;
+  --ui-accent: #12a594;
+  --ui-focus: #008573;
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1);
   color-scheme: light;
 }
 
@@ -19,6 +31,8 @@ body,
 
 body {
   background: var(--scene-background);
+  color: var(--ui-text);
+  font-family: 'Stack Sans Text', system-ui, sans-serif;
   transition: background-color 400ms cubic-bezier(0.16, 1, 0.3, 1);
   -webkit-font-smoothing: antialiased;
 }
@@ -39,113 +53,31 @@ body {
   background: #ffffff;
 }
 
-/* ---------- Identity: the portfolio's sheet ---------- */
+/* ---------- Cells ---------- */
 
-[data-style='identity'] {
-  --ui-text: #202020;
-  --ui-muted: #646464;
-  --ui-line: #cecece;
-  --ui-surface: #ffffff;
-  --ui-accent: #12a594;
-  --ui-focus: #008573;
-}
-
-[data-style='identity'] .title {
-  font-family: 'Stack Sans Text', system-ui, sans-serif;
+.title,
+.settings {
+  position: fixed;
+  margin: 0;
   background: var(--ui-surface);
   border: 1px solid var(--ui-line);
 }
-
-[data-style='identity'] .title__name {
-  font-family: 'Stack Sans Headline', 'Stack Sans Text', system-ui, sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-}
-
-[data-style='identity'] .switch {
-  font-family: 'Stack Sans Text', system-ui, sans-serif;
-  border: 1px solid var(--ui-line);
-  background: var(--ui-line);
-  gap: 1px;
-}
-
-[data-style='identity'] .switch__option {
-  background: var(--ui-surface);
-  color: var(--ui-muted);
-  font-weight: 500;
-}
-
-[data-style='identity'] .switch__option[aria-pressed='true'] {
-  color: var(--ui-text);
-  box-shadow: inset 0 -2px 0 var(--ui-accent);
-}
-
-/* ---------- Pop: a printed sticker ---------- */
-
-[data-style='pop'] {
-  --ui-text: #16141a;
-  --ui-muted: #16141a;
-  --ui-line: #16141a;
-  --ui-surface: #fff3d6;
-  --ui-accent: #ff3d8b;
-  --ui-focus: #16141a;
-}
-
-[data-style='pop'] .title {
-  font-family: 'Bungee', system-ui, sans-serif;
-  background: var(--ui-surface);
-  border: 3px solid var(--ui-line);
-  border-radius: 14px;
-  transform: rotate(-2deg);
-}
-
-[data-style='pop'] .title__name {
-  font-family: 'Bungee Shade', 'Bungee', system-ui, sans-serif;
-  font-weight: 400;
-  color: #ff5a36;
-}
-
-[data-style='pop'] .title__line {
-  font-family: 'Bungee', system-ui, sans-serif;
-  font-size: 0.75rem;
-}
-
-[data-style='pop'] .switch {
-  font-family: 'Bungee', system-ui, sans-serif;
-  border: 3px solid var(--ui-line);
-  border-radius: 999px;
-  background: var(--ui-line);
-  gap: 3px;
-  overflow: hidden;
-}
-
-[data-style='pop'] .switch__option {
-  background: var(--ui-surface);
-  color: var(--ui-text);
-}
-
-[data-style='pop'] .switch__option[aria-pressed='true'] {
-  background: var(--ui-accent);
-  color: #ffffff;
-}
-
-/* ---------- Shared layout ---------- */
 
 .title {
-  position: fixed;
   top: 16px;
   left: 16px;
-  margin: 0;
   padding: 12px 16px 14px;
-  color: var(--ui-text);
   max-width: calc(100vw - 32px);
   pointer-events: none;
 }
 
 .title__name {
   margin: 0;
+  font-family: 'Stack Sans Headline', 'Stack Sans Text', system-ui, sans-serif;
+  font-weight: 700;
   font-size: 1.75rem;
   line-height: 1;
+  letter-spacing: -0.015em;
 }
 
 .title__line {
@@ -154,28 +86,101 @@ body {
   color: var(--ui-muted);
 }
 
-.switch {
-  position: fixed;
+.settings {
   right: 16px;
   bottom: 16px;
+  max-width: calc(100vw - 32px);
+  display: grid;
+  gap: 1px;
+  background: var(--ui-line);
+}
+
+.settings__row {
   display: flex;
+  align-items: stretch;
+  background: var(--ui-surface);
+}
+
+.settings__label {
+  display: flex;
+  align-items: center;
+  min-width: 72px;
+  padding: 0 12px;
+  font-size: 0.8125rem;
+  color: var(--ui-muted);
+  border-right: 1px solid var(--ui-line);
+}
+
+.switch {
+  display: flex;
+  flex-wrap: wrap;
 }
 
 .switch__option {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   border: 0;
   margin: 0;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 14px;
+  background: var(--ui-surface);
+  color: var(--ui-muted);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: color 140ms cubic-bezier(0.2, 0, 0, 1), background-color 140ms cubic-bezier(0.2, 0, 0, 1);
+  transition:
+    color 140ms var(--ease-snap),
+    box-shadow 140ms var(--ease-snap);
+}
+
+.switch__option:hover {
+  color: var(--ui-text);
+}
+
+.switch__option[aria-pressed='true'] {
+  color: var(--ui-text);
+  box-shadow: inset 0 -2px 0 var(--ui-accent);
 }
 
 .switch__option:focus-visible {
   outline: 2px solid var(--ui-focus);
-  outline-offset: 2px;
+  outline-offset: -2px;
+}
+
+.switch__swatch {
+  display: inline-flex;
+  border: 1px solid var(--ui-line);
+}
+
+.switch__swatch i {
+  display: block;
+  width: 8px;
+  height: 14px;
+}
+
+@media (max-width: 40rem) {
+  .settings {
+    left: 16px;
+  }
+
+  .settings__row {
+    flex-direction: column;
+  }
+
+  .settings__label {
+    min-height: 28px;
+    border-right: 0;
+    border-bottom: 1px solid var(--ui-line);
+  }
+
+  .switch__option {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 10px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

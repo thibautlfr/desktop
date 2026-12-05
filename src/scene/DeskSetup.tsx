@@ -20,13 +20,31 @@ function Tower() {
     <group position={[x, TOP, z]}>
       <Part shape={{ box: [w, h, d], radius: 0.012 }} position={[0, h / 2, 0]} tint="black" />
       {/* Front panel, mesh. */}
-      <Part shape={{ box: [w - 0.03, h - 0.05, 0.006], radius: 0.003 }} position={[0, h / 2 + 0.01, d / 2 + 0.002]} tint="blackSoft" plain />
-      <Part shape={{ cylinder: [0.008, 0.008, 0.006, 12] }} rotation={[Math.PI / 2, 0, 0]} position={[0.06, h - 0.035, d / 2 + 0.006]} tint="screenGlow" glow plain />
+      <Part
+        shape={{ box: [w - 0.03, h - 0.05, 0.006], radius: 0.003 }}
+        position={[0, h / 2 + 0.01, d / 2 + 0.002]}
+        tint="blackSoft"
+        plain
+      />
+      <Part
+        shape={{ cylinder: [0.008, 0.008, 0.006, 12] }}
+        rotation={[Math.PI / 2, 0, 0]}
+        position={[0.06, h - 0.035, d / 2 + 0.006]}
+        tint="screenGlow"
+        glow
+        plain
+      />
       {/* Webcam. */}
       <group position={[0.04, h, -0.12]}>
         <Part shape={{ cylinder: [0.022, 0.026, 0.02, 16] }} position={[0, 0.01, 0]} tint="black" />
         <Part shape={{ sphere: [0.034, 20] }} position={[0, 0.052, 0]} tint="black" />
-        <Part shape={{ cylinder: [0.016, 0.016, 0.01, 16] }} rotation={[Math.PI / 2, 0, 0]} position={[0, 0.054, 0.03]} tint="blackSoft" plain />
+        <Part
+          shape={{ cylinder: [0.016, 0.016, 0.01, 16] }}
+          rotation={[Math.PI / 2, 0, 0]}
+          position={[0, 0.054, 0.03]}
+          tint="blackSoft"
+          plain
+        />
       </group>
     </group>
   )
@@ -59,17 +77,39 @@ function KnobAndHeadset() {
   return (
     <group>
       <Part shape={{ cylinder: [0.034, 0.036, 0.032, 24] }} position={[knobX, TOP + 0.016, z - 0.04]} tint="black" />
-      <Part shape={{ cylinder: [0.012, 0.012, 0.004, 16] }} position={[knobX, TOP + 0.033, z - 0.04]} tint="screenGlow" glow plain />
+      <Part
+        shape={{ cylinder: [0.012, 0.012, 0.004, 16] }}
+        position={[knobX, TOP + 0.033, z - 0.04]}
+        tint="screenGlow"
+        glow
+        plain
+      />
       <group position={[headsetX, TOP, z]} rotation={[0, 0.35, 0]}>
         {/* Ear cups, cushions down. */}
         {[-1, 1].map((side) => (
           <group key={side} position={[side * 0.075, 0, 0]}>
-            <Part shape={{ cylinder: [0.042, 0.046, 0.034, 24] }} scale={[0.85, 1, 1.1]} position={[0, 0.017, 0]} tint="black" />
-            <Part shape={{ cylinder: [0.036, 0.036, 0.004, 24] }} scale={[0.85, 1, 1.1]} position={[0, 0.036, 0]} tint="blackSoft" plain />
+            <Part
+              shape={{ cylinder: [0.042, 0.046, 0.034, 24] }}
+              scale={[0.85, 1, 1.1]}
+              position={[0, 0.017, 0]}
+              tint="black"
+            />
+            <Part
+              shape={{ cylinder: [0.036, 0.036, 0.004, 24] }}
+              scale={[0.85, 1, 1.1]}
+              position={[0, 0.036, 0]}
+              tint="blackSoft"
+              plain
+            />
           </group>
         ))}
         {/* Headband lying flat between them. */}
-        <Part shape={{ torus: [0.075, 0.011, Math.PI, 8, 24] }} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, -0.045]} tint="black" />
+        <Part
+          shape={{ torus: [0.075, 0.011, Math.PI, 8, 24] }}
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[0, 0.012, -0.045]}
+          tint="black"
+        />
       </group>
     </group>
   )
@@ -84,38 +124,47 @@ function MonitorArm({ poleX }: { poleX: number }) {
       <Part shape={{ cylinder: [0.018, 0.018, 0.42, 16] }} position={[poleX, TOP + 0.21, z]} tint="black" />
       <Part shape={{ cylinder: [0.02, 0.02, 0.02, 16] }} position={[poleX, TOP + 0.42, z]} tint="black" />
       {/* To the monitor. */}
-      <Part shape={{ box: [0.2, 0.03, 0.04], radius: 0.01 }} position={[poleX + 0.11, TOP + 0.36, z + 0.03]} tint="black" />
+      <Part
+        shape={{ box: [0.2, 0.03, 0.04], radius: 0.01 }}
+        position={[poleX + 0.11, TOP + 0.36, z + 0.03]}
+        tint="black"
+      />
       {/* To the tray. */}
-      <Part shape={{ box: [0.22, 0.03, 0.04], radius: 0.01 }} position={[poleX - 0.11, TOP + 0.15, z + 0.05]} rotation={[0, -0.25, 0]} tint="black" />
+      <Part
+        shape={{ box: [0.22, 0.03, 0.04], radius: 0.01 }}
+        position={[poleX - 0.11, TOP + 0.15, z + 0.05]}
+        rotation={[0, -0.25, 0]}
+        tint="black"
+      />
     </group>
   )
 }
 
 /** MacBook Pro 14" open on its tray. */
 function MacBook({ x }: { x: number }) {
-  const { theme } = useTheme()
-  const p = theme.palette
-  const line = theme.name === 'identity' ? '#cecece' : '#fff3d6'
-  const screen = useMemo(() => laptopTexture(p.screenOff, p.screenGlow, line), [p.screenOff, p.screenGlow, line])
+  const screen = useMemo(() => laptopTexture(), [])
   const trayY = TOP + 0.16
-  const z = BACK + 0.25
+  const z = BACK + 0.26
   const w = 0.31
   const d = 0.22
+  // Turned towards the chair: only the main monitor faces the seat.
   return (
-    <group position={[x, trayY, z]} rotation={[0.08, 0, 0]}>
-      {/* Tray. */}
-      <Part shape={{ box: [0.33, 0.01, 0.25], radius: 0.004 }} tint="black" />
-      <Part shape={{ box: [0.33, 0.025, 0.008], radius: 0.003 }} position={[0, 0.012, 0.125]} tint="black" />
-      {/* Base. */}
-      <Part shape={{ box: [w, 0.014, d], radius: 0.006 }} position={[0, 0.012, 0]} tint="laptop" />
-      <Part shape={{ box: [w - 0.04, 0.002, 0.09], radius: 0.001 }} position={[0, 0.02, -0.035]} tint="black" plain />
-      {/* Lid, open a little past upright. */}
-      <group position={[0, 0.02, -d / 2]} rotation={[-0.22, 0, 0]}>
-        <Part shape={{ box: [w, 0.205, 0.008], radius: 0.005 }} position={[0, 0.1025, -0.002]} tint="laptop" />
-        <mesh position={[0, 0.104, 0.0025]}>
-          <planeGeometry args={[w - 0.016, 0.19]} />
-          <Surface color="#ffffff" map={screen} glow />
-        </mesh>
+    <group position={[x, trayY, z]} rotation={[0, 0.42, 0]}>
+      <group rotation={[0.08, 0, 0]}>
+        {/* Tray. */}
+        <Part shape={{ box: [0.33, 0.01, 0.25], radius: 0.004 }} tint="black" />
+        <Part shape={{ box: [0.33, 0.025, 0.008], radius: 0.003 }} position={[0, 0.012, 0.125]} tint="black" />
+        {/* Base. */}
+        <Part shape={{ box: [w, 0.014, d], radius: 0.006 }} position={[0, 0.012, 0]} tint="laptop" />
+        <Part shape={{ box: [w - 0.04, 0.002, 0.09], radius: 0.001 }} position={[0, 0.02, -0.035]} tint="black" plain />
+        {/* Lid, open a little past upright. */}
+        <group position={[0, 0.02, -d / 2]} rotation={[-0.22, 0, 0]}>
+          <Part shape={{ box: [w, 0.205, 0.008], radius: 0.005 }} position={[0, 0.1025, -0.002]} tint="laptop" />
+          <mesh position={[0, 0.104, 0.0025]}>
+            <planeGeometry args={[w - 0.016, 0.19]} />
+            <Surface color="#ffffff" map={screen} glow />
+          </mesh>
+        </group>
       </group>
     </group>
   )
@@ -150,26 +199,26 @@ function Monitor({ x }: { x: number }) {
         <meshBasicMaterial color={theme.palette.screenOff} toneMapped={false} />
       </mesh>
       {connected && (
-      <Html
-        transform
-        occlude="blending"
-        distanceFactor={distanceFactor}
-        position={[0, 0.004, 0.0101]}
-        zIndexRange={[10, 0]}
-        className="screen"
-        // With an orthographic camera drei leaves its occlusion plane at
-        // 1 x 1 unit: give it the panel's size.
-        geometry={<planeGeometry args={[panelWidth, h - 0.024]} />}
-      >
-        <iframe
-          className="screen__frame"
-          src="https://thibaut-lefrancois.com"
-          title="Portfolio de Thibaut Lefrançois"
-          width={pagePx}
-          height={Math.round((pagePx * (h - 0.024)) / panelWidth)}
-          loading="eager"
-        />
-      </Html>
+        <Html
+          transform
+          occlude="blending"
+          distanceFactor={distanceFactor}
+          position={[0, 0.004, 0.0101]}
+          zIndexRange={[10, 0]}
+          className="screen"
+          // With an orthographic camera drei leaves its occlusion plane at
+          // 1 x 1 unit: give it the panel's size.
+          geometry={<planeGeometry args={[panelWidth, h - 0.024]} />}
+        >
+          <iframe
+            className="screen__frame"
+            src="https://thibaut-lefrancois.com"
+            title="Portfolio de Thibaut Lefrançois"
+            width={pagePx}
+            height={Math.round((pagePx * (h - 0.024)) / panelWidth)}
+            loading="eager"
+          />
+        </Html>
       )}
       {/* Lightbar resting on the top edge. */}
       <group position={[0, h / 2 + 0.018, 0.004]}>
@@ -249,38 +298,58 @@ function Keyboard({ x, z }: { x: number; z: number }) {
   )
 }
 
-/** MX Master: a sculpted shell, a thumb rest, the scroll wheel. */
+/**
+ * Logitech MX Master 4: a sculpted shell that rises to the right, a thumb
+ * rest on the left, the metal scroll wheel, the thumb wheel on the side.
+ */
 function Mouse({ x, z }: { x: number; z: number }) {
   return (
-    <group position={[x, TOP + 0.004, z]} rotation={[0, -0.15, 0]}>
-      <Part shape={{ sphere: [0.05, 24] }} scale={[0.85, 0.48, 1.45]} position={[0.003, 0.012, 0]} tint="mouse" />
-      <Part shape={{ sphere: [0.03, 16] }} scale={[1, 0.5, 1.6]} position={[-0.035, 0.008, 0.012]} tint="black" />
-      <Part shape={{ cylinder: [0.01, 0.01, 0.008, 16] }} rotation={[0, 0, Math.PI / 2]} position={[0.003, 0.037, -0.03]} tint="metal" plain />
-    </group>
-  )
-}
-
-/** The crochet coaster: concentric rings and a scalloped edge. */
-function Coaster({ x, z }: { x: number; z: number }) {
-  return (
-    <group position={[x, TOP, z]}>
-      <Part shape={{ cylinder: [0.065, 0.065, 0.004, 24] }} position={[0, 0.002, 0]} tint="coaster" />
-      {[0.022, 0.042, 0.06].map((r) => (
-        <Part key={r} shape={{ torus: [r, 0.0035, Math.PI * 2, 6, 28] }} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0045, 0]} tint="coaster" plain />
-      ))}
-      {Array.from({ length: 14 }, (_, i) => {
-        const a = (i / 14) * Math.PI * 2
-        return (
-          <Part key={i} shape={{ sphere: [0.011, 8] }} scale={[1, 0.35, 1]} position={[Math.cos(a) * 0.07, 0.003, Math.sin(a) * 0.07]} tint="coaster" plain />
-        )
-      })}
+    <group position={[x, TOP + 0.004, z]} rotation={[0, -0.12, 0]}>
+      {/* Sole. */}
+      <Part shape={{ box: [0.07, 0.008, 0.118], radius: 0.0035 }} position={[0.004, 0.004, 0.002]} tint="black" plain />
+      {/* Shell. */}
+      <Part
+        shape={{ dome: [1, Math.PI * 0.56, 40] }}
+        scale={[0.037, 0.042, 0.063]}
+        position={[0.004, 0.006, 0.008]}
+        rotation={[0, 0, -0.1]}
+        tint="mouse"
+      />
+      {/* The line between the two buttons. */}
+      <Part
+        shape={{ box: [0.0018, 0.004, 0.04], radius: 0.0008 }}
+        position={[0.006, 0.046, -0.034]}
+        rotation={[-0.42, 0, -0.1]}
+        tint="black"
+        plain
+      />
+      {/* Thumb rest. */}
+      <Part shape={{ sphere: [1, 24] }} scale={[0.022, 0.009, 0.046]} position={[-0.034, 0.012, 0.014]} tint="black" />
+      {/* Scroll wheel and thumb wheel. */}
+      <Part
+        shape={{ cylinder: [0.0095, 0.0095, 0.007, 20] }}
+        rotation={[0, 0, Math.PI / 2]}
+        position={[0.006, 0.045, -0.03]}
+        tint="metal"
+        plain
+      />
+      <Part
+        shape={{ cylinder: [0.007, 0.007, 0.012, 16] }}
+        rotation={[Math.PI / 2, 0, 0]}
+        position={[-0.03, 0.026, -0.004]}
+        tint="metal"
+        plain
+      />
     </group>
   )
 }
 
 function Mat({ x, z }: { x: number; z: number }) {
   const { theme } = useTheme()
-  const texture = useMemo(() => matTexture(theme.palette.mat, theme.palette.matLogo), [theme.palette.mat, theme.palette.matLogo])
+  const texture = useMemo(
+    () => matTexture(theme.palette.mat, theme.palette.matLogo),
+    [theme.palette.mat, theme.palette.matLogo],
+  )
   const w = 0.9
   const d = 0.4
   return (
@@ -307,7 +376,6 @@ export function DeskSetup() {
       <Mat x={DESK.centerX - 0.12} z={DESK.front - 0.22} />
       <Keyboard x={DESK.centerX - 0.1} z={DESK.front - 0.25} />
       <Mouse x={DESK.centerX + 0.22} z={DESK.front - 0.22} />
-      <Coaster x={DESK.right - 0.5} z={DESK.front - 0.17} />
     </group>
   )
 }

@@ -18,7 +18,11 @@ function Alex({ x }: { x: number }) {
         y += h + 0.006
         return (
           <group key={i} position={[0, centre, front]}>
-            <Part shape={{ box: [width - 0.02, h - 0.004, 0.012], radius: 0.004 }} position={[0, 0, 0.004]} tint="alex" />
+            <Part
+              shape={{ box: [width - 0.02, h - 0.004, 0.012], radius: 0.004 }}
+              position={[0, 0, 0.004]}
+              tint="alex"
+            />
             <Part
               shape={{ box: [width * 0.55, 0.014, 0.004], radius: 0.002 }}
               position={[0, h / 2 - 0.026, 0.011]}
@@ -36,7 +40,10 @@ export function Desk() {
   return (
     <group>
       <Part
-        shape={{ box: [DESK.length, DESK.thickness, DESK.depth], radius: 0.008 }}
+        shape={{
+          box: [DESK.length, DESK.thickness, DESK.depth],
+          radius: 0.008,
+        }}
         position={[DESK.centerX, DESK.top - DESK.thickness / 2, DESK.centerZ]}
         tint="worktop"
       />

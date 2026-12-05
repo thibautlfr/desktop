@@ -2,24 +2,55 @@ import { Canvas } from '@react-three/fiber'
 import { Suspense } from 'react'
 import { Experience } from './scene/Experience'
 import { ThemeProvider, useTheme } from './theme/ThemeContext'
-import { themes, type StyleName } from './theme/themes'
+import { finishes, palettes, type Finish, type PaletteName } from './theme/themes'
 
-function StyleSwitch() {
-  const { theme, setStyle } = useTheme()
+function Settings() {
+  const { theme, setPalette, setFinish } = useTheme()
   return (
-    <div className="switch" role="group" aria-label="Style">
-      {(Object.keys(themes) as StyleName[]).map((name) => (
-        <button
-          key={name}
-          type="button"
-          className="switch__option"
-          aria-pressed={theme.name === name}
-          onClick={() => setStyle(name)}
-        >
-          {themes[name].label}
-        </button>
-      ))}
-    </div>
+    <section className="settings" aria-label="Réglages de la scène">
+      <div className="settings__row">
+        <span className="settings__label" id="palette-label">
+          Palette
+        </span>
+        <div className="switch" role="group" aria-labelledby="palette-label">
+          {(Object.keys(palettes) as PaletteName[]).map((name) => (
+            <button
+              key={name}
+              type="button"
+              className="switch__option"
+              aria-pressed={theme.paletteName === name}
+              title={palettes[name].note}
+              onClick={() => setPalette(name)}
+            >
+              <span className="switch__swatch" aria-hidden="true">
+                <i style={{ background: palettes[name].palette.wallBack }} />
+                <i style={{ background: palettes[name].palette.wallRight }} />
+                <i style={{ background: palettes[name].palette.background }} />
+              </span>
+              {palettes[name].label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="settings__row">
+        <span className="settings__label" id="finish-label">
+          Rendu
+        </span>
+        <div className="switch" role="group" aria-labelledby="finish-label">
+          {(Object.keys(finishes) as Finish[]).map((name) => (
+            <button
+              key={name}
+              type="button"
+              className="switch__option"
+              aria-pressed={theme.finish === name}
+              onClick={() => setFinish(name)}
+            >
+              {finishes[name].label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -30,7 +61,7 @@ function Overlay() {
         <h1 className="title__name">desktop</h1>
         <p className="title__line">Le bureau de Thibaut Lefrançois, en 3D</p>
       </header>
-      <StyleSwitch />
+      <Settings />
     </>
   )
 }
@@ -45,7 +76,7 @@ export default function App() {
           flat
           dpr={[1, 2]}
           camera={{ position: [-6, 5.4, 6], zoom: 150, near: 0.1, far: 40 }}
-          gl={{ antialias: true, alpha: true }}
+          gl={{ antialias: false, alpha: true, stencil: false }}
         >
           <Suspense fallback={null}>
             <Experience />

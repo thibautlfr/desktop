@@ -34,17 +34,25 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
   - l'écran principal au centre, TCL 24G645 (24 pouces), avec la lightbar Xiaomi posée dessus ;
   - un grand tapis de souris Gentle Mates noir avec le logo en rose ;
   - le clavier Keychron K3 HE, aux rebords effet noyer, avec un repose-poignets noir ;
-  - la souris Logitech MX Master 4 ;
-  - un dessous-de-verre blanc en crochet, à droite.
-- **Au mur, au-dessus du bureau** : des étagères flottantes en bois foncé sur équerres noires. Une au centre avec de petites voitures, une à droite avec des roses LEGO, une canette et une peluche. L'étagère des 8 canettes Pokémon (dans la vraie pièce sur le mur de gauche) passe sur ce mur.
+  - la souris Logitech MX Master 4.
+  - Le MacBook est tourné vers la chaise ; seul l'écran principal fait face à la place de Thibaut.
+  - Le dessous-de-verre en crochet n'est pas représenté (décidé le 2026-12-05).
+- **Au mur, au-dessus du bureau** : des étagères flottantes en bois foncé sur équerres noires. Une au centre avec de petites voitures LEGO, une à droite avec des roses LEGO, une canette et une peluche. L'étagère des 8 canettes Pokémon (dans la vraie pièce sur le mur de gauche) passe sur ce mur.
 - **La chaise** : chaise ergonomique en maille blanche et grise, appuie-tête, accoudoirs gris, piètement chromé (`02-chaise.jpg`).
 
 ### Mur de droite
 
 - Un radiateur blanc en fonte, à lamelles.
-- Au-dessus, trois petits tirages photo (tons sombres).
-- Dans le coin, l'arbre à chat gris, **avec le chat de Thibaut dessus** : un souhait fort.
+- Au-dessus, trois cadres : des pochettes d'albums (tons sombres).
+- Dans le coin, l'arbre à chat gris, **avec le chat de Thibaut dessus** : un souhait fort. C'est un chat de gouttière noir.
 - L'étagère industrielle (métal noir et bois) est sur le mur suivant dans la vraie pièce (`03-…jpg`). Elle pourra servir aux collections plus tard.
+
+## Direction retenue (2026-12-05)
+
+- **La 3D est pop**, l'**interface est identity** (cellules blanches, filets gris, Stack Sans). Le style identity de la scène (pièce blanche à filets) est abandonné.
+- Encore ouverts, à choisir sur la scène : la **palette** (`?palette=tomate|shader|framboise|sapin`) et le **rendu** (`?finish=soft|toon`, doux avec occlusion ambiante, ou cartoon avec contours).
+- Le niveau de finition visé est celui de Three.js Journey. L'écart vient surtout de la lumière (précalculée dans Blender chez eux), puis des formes. Le précalcul Blender reste prévu.
+- Thibaut peut fournir : une photo du tapis Gentle Mates, des photos des voitures LEGO, la liste des Pokémon des canettes, les albums des trois cadres.
 
 ## Versions
 

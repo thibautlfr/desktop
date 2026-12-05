@@ -8,12 +8,7 @@ The scene follows the real room: when the setup changes in real life, it changes
 
 The desk wall and the right wall of the room, seen in isometric view: the desk and everything on it, the floating shelves, the chair, the radiator, three prints and the cat tree with the cat on top. Every object is a smooth low-poly volume built in code with React Three Fiber.
 
-The same scene comes in two styles:
-
-- **identity**: the art direction of [thibaut-lefrancois.com](https://thibaut-lefrancois.com), a specification sheet in 3D (white surfaces, 1px hairlines, colour only in the works);
-- **pop**: a colourful cartoon version, with banded shading and ink outlines.
-
-Switch with the buttons at the bottom right, or with `?style=identity` and `?style=pop`.
+The room is a colourful cartoon; the interface around it wears the art direction of [thibaut-lefrancois.com](https://thibaut-lefrancois.com). While the palette and the finish are being chosen, both can be switched from the panel at the bottom right, or with `?palette=tomate|shader|framboise|sapin` and `?finish=soft|toon`.
 
 ## Run it
 
@@ -28,7 +23,7 @@ Vite, React, TypeScript, [React Three Fiber](https://r3f.docs.pmnd.rs/) and [dre
 
 | Path                    | What                                                                  |
 | ----------------------- | --------------------------------------------------------------------- |
-| `src/theme/themes.ts`   | The two styles: palette by role, materials, lighting                  |
+| `src/theme/themes.ts`   | The palettes (colour by role), the two finishes and their lighting    |
 | `src/scene/Part.tsx`    | One piece of the room, dressed by the current style                   |
 | `src/scene/dims.ts`     | The room's measurements, in metres                                    |
 | `src/scene/*.tsx`       | The room, the desk, the setup, the shelves, the chair, the right wall |
