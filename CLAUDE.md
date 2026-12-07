@@ -2,7 +2,7 @@
 
 Le bureau de Thibaut Lefrançois recréé en 3D dans le navigateur : une pièce flottante à 2 murs, vue isométrique du dessus, coins arrondis, rendu lisse. Le nom joue sur les deux sens de « desktop » : le meuble et l'écran d'ordinateur, puisque l'écran de la scène affiche son vrai portfolio, utilisable.
 
-- Futur sous-domaine : `desktop.thibaut-lefrancois.com`. Dépôt GitHub public, pas encore créé.
+- Futur sous-domaine : `desktop.thibaut-lefrancois.com`. Dépôt GitHub public : [thibautlfr/desktop](https://github.com/thibautlfr/desktop), créé le 2026-12-07. Les commits sont signés de l'adresse masquée de GitHub, pas du gmail.
 - Public visé : la communauté dev d'abord, et le plaisir de Thibaut ; les recruteurs en second.
 - Le site suit le vrai bureau : quand le setup change dans la vraie vie, il change ici.
 - Ne jamais noter de budget de temps ni de planning en heures. On découpe en versions publiables.
