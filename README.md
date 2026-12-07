@@ -33,14 +33,14 @@ Run it again after any change to an object. It needs Blender 5.1 (`BLENDER` to p
 
 ## Modelled objects
 
-Most of the room is built from rounded boxes, spheres and cylinders in code. Objects too curved for that are modelled in Blender, by script: a cage smoothed with a subdivision surface, details sat on the curved surface by casting onto it.
+Most of the room is built from rounded boxes, spheres and cylinders in code. Objects too curved for that are modelled in Blender, by script: a cage smoothed with a subdivision surface, details sat on the curved surface by casting onto it, or a profile turned on a lathe for round objects like the bottle.
 
 ```bash
 pnpm model controller             # writes public/models/controller.glb
 pnpm model controller --preview   # also renders three close-ups to check it
 ```
 
-Each material is named after a palette role or a hex colour, so `<Model>` dresses it like any other part and the bake lights it with the rest. Run `pnpm bake` after changing one.
+Each material is named after a palette role or a hex colour, so `<Model>` dresses it like any other part and the bake lights it with the rest. The baked render shows the new model after the next `pnpm bake`; until then, check it in the soft render (`?finish=soft`).
 
 ## Stack
 

@@ -113,6 +113,22 @@ def cylinder(name, radius, depth, tint, location=(0, 0, 0), rotation=(0, 0, 0), 
     return obj
 
 
+def lathe(name, profile, tint, segments=48, location=(0, 0, 0), sharp=40):
+    """Spins a profile of (radius, z) points round the z axis, like a lathe."""
+    bm = bmesh.new()
+    verts = [bm.verts.new((r, 0, z)) for r, z in profile]
+    for a, b in zip(verts, verts[1:]):
+        bm.edges.new((a, b))
+    bmesh.ops.spin(
+        bm, geom=bm.verts[:] + bm.edges[:], angle=math.tau, steps=segments, axis=(0, 0, 1), cent=(0, 0, 0)
+    )
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-4)
+    obj = object_from_bmesh(name, bm, tint)
+    _smooth_by_angle(obj, sharp)
+    obj.data.transform(Matrix.Translation(Vector(location)))
+    return obj
+
+
 def sphere(name, radius, tint, location=(0, 0, 0), scale=(1, 1, 1)):
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=radius)
@@ -207,13 +223,12 @@ def render_previews(name, folder, views):
     sun.data.angle = math.radians(10)
     sun.rotation_euler = (math.radians(40), 0, math.radians(-30))
     scene.collection.objects.link(sun)
-    # Ground, to see the object sit.
-    bpy.ops.mesh.primitive_plane_add(size=2)
-    bpy.context.object.data.materials.append(material("#b98a5e"))
-
-    meshes = [o for o in scene.objects if o.type == "MESH" and o.name != "Plane"]
+    meshes = [o for o in scene.objects if o.type == "MESH"]
     lo = Vector((min(v[i] for o in meshes for v in o.bound_box) for i in range(3)))
     hi = Vector((max(v[i] for o in meshes for v in o.bound_box) for i in range(3)))
+    # Ground under the lowest point, to see the object sit.
+    bpy.ops.mesh.primitive_plane_add(size=2, location=(0, 0, lo.z))
+    bpy.context.object.data.materials.append(material("#b98a5e"))
     center = (lo + hi) / 2
     radius = (hi - lo).length / 2
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))

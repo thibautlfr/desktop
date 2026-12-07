@@ -2,6 +2,7 @@ import { Html } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import { useMemo } from 'react'
 import { BACK, DESK } from './dims'
+import { Model } from './Model'
 import { Part } from './Part'
 
 const TOP = DESK.top
@@ -63,23 +64,9 @@ function Tower() {
   )
 }
 
-/** The black bottle in its holder, clamped on the front edge. */
+/** The insulated bottle in its cup holder, clamped to the front edge (scripts/models/bottle.py). */
 function Bottle() {
-  const x = DESK.left + 0.5
-  const z = DESK.front + 0.045
-  return (
-    <group position={[x, 0, z]}>
-      {/* Clamp over the worktop edge. */}
-      <Part shape={{ box: [0.05, 0.012, 0.06], radius: 0.003 }} position={[0, TOP + 0.006, -0.03]} tint="black" />
-      <Part shape={{ box: [0.05, 0.09, 0.012], radius: 0.003 }} position={[0, TOP - 0.04, -0.044]} tint="black" />
-      {/* Cup. */}
-      <Part shape={{ cylinder: [0.044, 0.04, 0.13, 20] }} position={[0, TOP - 0.11, 0]} tint="black" />
-      {/* Bottle. */}
-      <Part shape={{ cylinder: [0.034, 0.034, 0.24, 20] }} position={[0, TOP - 0.03, 0]} tint="blackSoft" />
-      <Part shape={{ cylinder: [0.02, 0.034, 0.04, 20] }} position={[0, TOP + 0.11, 0]} tint="blackSoft" />
-      <Part shape={{ cylinder: [0.02, 0.02, 0.03, 16] }} position={[0, TOP + 0.145, 0]} tint="metal" />
-    </group>
-  )
+  return <Model name="bottle" position={[DESK.left + 0.28, TOP, DESK.front + 0.045]} />
 }
 
 /** The round knob of the lightbar, behind the mat under the monitor. */
