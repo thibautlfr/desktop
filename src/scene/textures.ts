@@ -392,179 +392,6 @@ export function canTexture([can, dots, figure]: [string, string, string]) {
 }
 
 /** Thibaut's work notebook: a lilac cover with a soft pale blob on it. */
-/**
- * The stickers on the tower's bottom band, as they sit on it
- * (refs/piece/07-tour.jpg), from the Three.js conference in Paris
- * (refs/piece/19-stickers-threejs-conf.webp): evoked, not copied. The
- * agency's "hv", "Born to code" with its pink face, a small black shield,
- * the disco ball wearing sunglasses. The band's own colour is the ground.
- */
-export function stickersTexture(band: string) {
-  const W = 1728
-  const H = 800
-  return canvasTexture(W, H, (ctx) => {
-    ctx.fillStyle = band
-    ctx.fillRect(0, 0, W, H)
-    const heavy = (size: number) => `900 ${size}px "Arial Black", "Helvetica Neue", Impact, sans-serif`
-    const shadow = () => {
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.35)'
-      ctx.shadowBlur = 10
-      ctx.shadowOffsetY = 4
-    }
-    const plain = () => {
-      ctx.shadowColor = 'transparent'
-    }
-    const rounded = (x: number, y: number, w: number, h: number, r: number) => {
-      ctx.beginPath()
-      ctx.roundRect(x, y, w, h, r)
-    }
-
-    // "hv": thick lowercase letters, a wide white border cut round them.
-    ctx.save()
-    ctx.font = heavy(250)
-    ctx.textBaseline = 'alphabetic'
-    ctx.lineJoin = 'round'
-    shadow()
-    ctx.strokeStyle = '#f6f4ef'
-    ctx.lineWidth = 64
-    ctx.strokeText('hv', 120, 330)
-    plain()
-    ctx.fillStyle = '#f6f4ef'
-    ctx.fillText('hv', 120, 330)
-    ctx.strokeStyle = '#1a1820'
-    ctx.lineWidth = 22
-    ctx.strokeText('hv', 120, 330)
-    ctx.fillStyle = '#e9e6ef'
-    ctx.fillText('hv', 120, 330)
-    ctx.restore()
-
-    // "Born to code": a pale pink label, a round pink face over its left end.
-    ctx.save()
-    shadow()
-    ctx.fillStyle = '#ffffff'
-    rounded(84, 470, 560, 180, 40)
-    ctx.fill()
-    plain()
-    ctx.fillStyle = '#ffc9e4'
-    rounded(98, 484, 532, 152, 30)
-    ctx.fill()
-    ctx.fillStyle = '#ffffff'
-    ctx.beginPath()
-    ctx.arc(190, 560, 104, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = '#ff5fae'
-    ctx.beginPath()
-    ctx.arc(190, 560, 88, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = '#7a0f4c'
-    for (const dx of [-24, 24]) {
-      ctx.beginPath()
-      ctx.arc(190 + dx, 566, 9, 0, Math.PI * 2)
-      ctx.fill()
-    }
-    ctx.fillStyle = '#c4127e'
-    ctx.font = heavy(64)
-    ctx.textBaseline = 'middle'
-    ctx.fillText('BORN', 300, 524)
-    ctx.fillText('TO CODE', 300, 596)
-    ctx.restore()
-
-    // A small black shield with a white edge.
-    ctx.save()
-    const shield = () => {
-      ctx.beginPath()
-      ctx.moveTo(640, 330)
-      ctx.lineTo(800, 330)
-      ctx.lineTo(800, 430)
-      ctx.quadraticCurveTo(800, 500, 720, 540)
-      ctx.quadraticCurveTo(640, 500, 640, 430)
-      ctx.closePath()
-    }
-    shadow()
-    shield()
-    ctx.lineWidth = 26
-    ctx.lineJoin = 'round'
-    ctx.strokeStyle = '#f6f4ef'
-    ctx.stroke()
-    plain()
-    ctx.fillStyle = '#121116'
-    ctx.fill()
-    ctx.strokeStyle = '#f6f4ef'
-    ctx.lineWidth = 9
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    ctx.moveTo(672, 470)
-    ctx.quadraticCurveTo(700, 380, 770, 372)
-    ctx.moveTo(700, 486)
-    ctx.quadraticCurveTo(730, 430, 772, 420)
-    ctx.stroke()
-    ctx.restore()
-
-    // The disco ball in sunglasses: pastel mirror tiles, rounder at the edge.
-    ctx.save()
-    const cx = 1180
-    const cy = 470
-    const r = 250
-    shadow()
-    ctx.fillStyle = '#ffffff'
-    ctx.beginPath()
-    ctx.arc(cx, cy, r + 20, 0, Math.PI * 2)
-    ctx.fill()
-    plain()
-    ctx.beginPath()
-    ctx.arc(cx, cy, r, 0, Math.PI * 2)
-    ctx.clip()
-    const tiles = ['#c9b8f0', '#9fe0c8', '#f6b8d8', '#f5e39a', '#a9c9f5', '#d9d6df', '#b5a0e8', '#e9a7c9']
-    const rows = 12
-    for (let row = 0; row < rows; row++) {
-      // Rows of tiles on a sphere: narrower and shorter towards the poles.
-      const a0 = -Math.PI / 2 + (Math.PI * row) / rows
-      const a1 = a0 + Math.PI / rows
-      const y0 = cy + Math.sin(a0) * r
-      const y1 = cy + Math.sin(a1) * r
-      const half = Math.cos((a0 + a1) / 2) * r
-      const columns = Math.max(3, Math.round((half * 2) / 44))
-      for (let col = 0; col < columns; col++) {
-        const u0 = -1 + (2 * col) / columns
-        const u1 = u0 + 2 / columns
-        const x0 = cx + Math.sin((u0 * Math.PI) / 2) * half
-        const x1 = cx + Math.sin((u1 * Math.PI) / 2) * half
-        ctx.fillStyle = tiles[(row * 7 + col * 3) % tiles.length]
-        ctx.fillRect(x0 + 2, y0 + 2, x1 - x0 - 4, y1 - y0 - 4)
-      }
-    }
-    const light = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r * 1.05)
-    light.addColorStop(0, 'rgba(255, 255, 255, 0.35)')
-    light.addColorStop(0.6, 'rgba(255, 255, 255, 0)')
-    light.addColorStop(1, 'rgba(40, 30, 60, 0.35)')
-    ctx.fillStyle = light
-    ctx.fillRect(cx - r, cy - r, r * 2, r * 2)
-    // Sunglasses, a nose and a small mouth.
-    ctx.fillStyle = '#141318'
-    rounded(cx - 150, cy - 70, 130, 70, 26)
-    ctx.fill()
-    rounded(cx + 20, cy - 70, 130, 70, 26)
-    ctx.fill()
-    ctx.fillRect(cx - 30, cy - 62, 60, 16)
-    ctx.beginPath()
-    ctx.moveTo(cx - 26, cy + 50)
-    ctx.lineTo(cx + 26, cy + 50)
-    ctx.quadraticCurveTo(cx, cy + 92, cx - 26, cy + 50)
-    ctx.fill()
-    ctx.strokeStyle = '#141318'
-    ctx.lineWidth = 9
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    ctx.moveTo(cx, cy + 76)
-    ctx.lineTo(cx, cy + 98)
-    ctx.moveTo(cx - 30, cy + 104)
-    ctx.quadraticCurveTo(cx - 14, cy + 116, cx, cy + 98)
-    ctx.quadraticCurveTo(cx + 14, cy + 116, cx + 30, cy + 104)
-    ctx.stroke()
-    ctx.restore()
-  })
-}
-
 export function notebookTexture() {
   return canvasTexture(256, 360, (ctx) => {
     ctx.fillStyle = '#b9b1e6'
@@ -600,7 +427,7 @@ export function notebookTexture() {
  * Textures by name, so a part can say which one it wears and the baked
  * room, loaded from a file, can dress the same part again.
  */
-export type TextureKey = 'floor' | 'mat' | 'laptop' | 'notebook' | 'stickers' | `print${number}` | `can${number}`
+export type TextureKey = 'floor' | 'mat' | 'laptop' | 'notebook' | `print${number}` | `can${number}`
 
 const cache = new Map<string, THREE.Texture>()
 
@@ -617,9 +444,6 @@ export function sceneTexture(key: TextureKey, palette: Palette): THREE.Texture {
     make = laptopTexture
   } else if (key === 'notebook') {
     make = notebookTexture
-  } else if (key === 'stickers') {
-    id = `stickers:${palette.black}`
-    make = () => stickersTexture(palette.black)
   } else if (key.startsWith('print')) {
     make = () => coverTexture(WALL_COVERS[Number(key.slice(5))])
   } else {

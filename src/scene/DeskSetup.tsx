@@ -10,8 +10,9 @@ import { PORTFOLIO_ORIGIN, useView } from './view'
 const TOP = DESK.top
 
 /**
- * The PC tower: black, a mesh front over three fans, stickers on the
- * solid band at the bottom, the round webcam clipped on top.
+ * The PC tower: black, a mesh front over three fans above a plain band,
+ * the round webcam clipped on top. Its Three.js conference stickers are
+ * left off for now.
  */
 function Tower() {
   const w = 0.21
@@ -29,13 +30,6 @@ function Tower() {
         shape={{ box: [w - 0.016, h - band - 0.01, 0.004], radius: 0.002 }}
         position={[0, band + (h - band) / 2, front + 0.001]}
         tint="#363240"
-      />
-      {/* Stickers on the bottom band, from the Three.js conference. */}
-      <Part
-        shape={{ plane: [w - 0.02, band - 0.012] }}
-        position={[0, band / 2 + 0.002, front + 0.0006]}
-        tint="#ffffff"
-        map="stickers"
       />
       {/* Webcam: a round body facing the room, clipped on the back edge. */}
       <group position={[w / 2 - 0.05, h, -d / 2 + 0.06]}>
