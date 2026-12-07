@@ -9,15 +9,106 @@
       content="Le bureau de Thibaut Lefrançois recréé en 3D, son portfolio en direct à l'écran."
     />
     <title>desktop · Thibaut Lefrançois</title>
+    <link rel="canonical" href="https://desktop.thibaut-lefrancois.com/" />
+    <meta name="theme-color" content="#091213" />
+
+    <!-- Link previews: public/og.jpg is rendered from the scene by `pnpm og`. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content="Thibaut Lefrançois" />
+    <meta property="og:url" content="https://desktop.thibaut-lefrancois.com/" />
+    <meta property="og:title" content="desktop · Thibaut Lefrançois" />
+    <meta
+      property="og:description"
+      content="Le bureau de Thibaut Lefrançois recréé en 3D, son portfolio en direct à l'écran."
+    />
+    <meta property="og:image" content="https://desktop.thibaut-lefrancois.com/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Une pièce en 3D vue du dessus, murs orange et vert : un bureau avec ordinateur et écran, une chaise blanche, des étagères, un radiateur, trois pochettes d'albums et un arbre à chat avec un chat noir."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@thibautlfr" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@700&family=Stack+Sans+Text:wght@400;500&display=swap"
     />
+    <style>
+      /* Read by search engines and screen readers, never drawn over the scene. */
+      .about {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    </style>
+    <noscript>
+      <style>
+        /* Without JavaScript there is no scene: show the text instead.
+           !important: the app's stylesheet is linked after this block. */
+        html,
+        body {
+          height: auto !important;
+          overflow: auto !important;
+          background: #091213 !important;
+        }
+        #root {
+          display: none;
+        }
+        .about {
+          position: static;
+          width: auto;
+          height: auto;
+          margin: 0 auto;
+          padding: 32px 16px;
+          max-width: 40rem;
+          overflow: visible;
+          clip-path: none;
+          white-space: normal;
+          color: #fcfcfc;
+          line-height: 1.5;
+        }
+        .about a {
+          color: inherit;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <div id="root"></div>
+    <section class="about" aria-labelledby="about-title">
+      <h2 id="about-title">desktop, le bureau de Thibaut Lefrançois en 3D</h2>
+      <p>
+        Thibaut Lefrançois est développeur full-stack freelance à La Rochelle. Il construit des
+        plateformes web qui tournent en production, et soigne ce que les gens voient : Java/Kotlin
+        côté serveur, TypeScript, Vue et React côté navigateur.
+      </p>
+      <p>
+        desktop recrée son vrai bureau en 3D dans le navigateur, vu du dessus : le bureau et son
+        setup, les étagères au mur, la chaise, le radiateur, trois pochettes d'albums et l'arbre à
+        chat, avec son chat noir dessus. Le nom joue sur les deux sens du mot : le meuble et l'écran
+        d'ordinateur, puisque l'écran de la scène affiche son vrai portfolio, en direct. Quand le
+        setup change dans la vraie vie, il change ici.
+      </p>
+      <p>
+        La scène est construite avec React Three Fiber, son éclairage précalculé dans Blender.
+      </p>
+      <noscript><p>La scène 3D demande JavaScript et WebGL.</p></noscript>
+      <p>
+        <a href="https://thibaut-lefrancois.com">Le portfolio de Thibaut Lefrançois</a> ·
+        <a href="https://github.com/thibautlfr/desktop">Le code source sur GitHub</a>
+      </p>
+    </section>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

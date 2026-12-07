@@ -21,6 +21,16 @@ pnpm dev
 
 Every push to `main` builds the site and publishes it to GitHub Pages, at [desktop.thibaut-lefrancois.com](https://desktop.thibaut-lefrancois.com) (`.github/workflows/deploy.yml`). The baked light and the models are committed, so the deploy needs no Blender: bake and model locally, commit, push.
 
+## Link preview
+
+`index.html` carries the Open Graph and Twitter tags, and a short text about the room for search engines, screen readers and browsers without JavaScript (visually hidden, never drawn over the scene). The preview image, `public/og.jpg` (1200 × 630), is rendered from the scene itself:
+
+```bash
+pnpm og
+```
+
+It starts Vite, opens the default view (Shader palette, baked light) in headless Chrome, hides the settings panel and writes the screenshot, scaled down with macOS `sips`. Run it again when the room changes visibly. `CHROME` points elsewhere; `OG_WAIT` (ms, default 10000) gives the portfolio on the monitor more time to load.
+
 ## Baked light
 
 The room's light is computed in Blender (Cycles) and stored in a lightmap, as in [Three.js Journey](https://threejs-journey.com/): soft shadows, contact shadows, light bouncing off the coloured walls. The lightmap holds light only, no colour, so the palettes still work on the baked room.
