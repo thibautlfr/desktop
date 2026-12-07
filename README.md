@@ -29,7 +29,7 @@ pnpm bake
 2. Blender runs `scripts/bake.py`: it drops the faces the camera can never see, unwraps a second UV set, sets the sun, the sky and the lightbar, bakes direct and indirect diffuse light, denoises it and writes `public/bake/room.glb` (Draco) and `public/bake/lightmap.webp`.
 3. The page draws the baked room from those files, merged by look into a few dozen meshes, and keeps live only what moves (the cat) and the portfolio on the monitor.
 
-Run it again after any change to an object. It needs Blender 5.1 (`BLENDER` to point elsewhere) and Chrome (`CHROME`); `BAKE_SIZE` and `BAKE_SAMPLES` trade quality for time (4096 px and 512 samples by default, under three minutes on an M1 Pro GPU).
+Run it now and then, once several objects have changed. `pnpm bake --draft` bakes at 2048 px and 128 samples in under a minute, to check the light while working; `pnpm bake` bakes at full quality (4096 px, 512 samples, about four minutes on an M1 Pro), before publishing. It bakes on the GPU only, so the Mac stays usable. It needs Blender 5.1 (`BLENDER` to point elsewhere) and Chrome (`CHROME`); `BAKE_SIZE` and `BAKE_SAMPLES` override the quality.
 
 ## Modelled objects
 
