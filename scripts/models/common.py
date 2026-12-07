@@ -123,6 +123,8 @@ def lathe(name, profile, tint, segments=48, location=(0, 0, 0), sharp=40):
         bm, geom=bm.verts[:] + bm.edges[:], angle=math.tau, steps=segments, axis=(0, 0, 1), cent=(0, 0, 0)
     )
     bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-4)
+    # The spin leaves the faces looking inward: the bake would light the inside.
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     obj = object_from_bmesh(name, bm, tint)
     _smooth_by_angle(obj, sharp)
     obj.data.transform(Matrix.Translation(Vector(location)))
