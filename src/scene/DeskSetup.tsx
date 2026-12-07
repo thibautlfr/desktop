@@ -24,15 +24,12 @@ function Tower() {
   return (
     <group position={[x, TOP, z]}>
       <Part shape={{ box: [w, h, d], radius: 0.01 }} position={[0, h / 2, 0]} tint="black" />
-      {/* Mesh front, the fans behind it. */}
+      {/* Mesh front. */}
       <Part
         shape={{ box: [w - 0.016, h - band - 0.01, 0.004], radius: 0.002 }}
         position={[0, band + (h - band) / 2, front + 0.001]}
         tint="#363240"
       />
-      {[0.2, 0.33].map((y) => (
-        <Part key={y} shape={{ circle: [0.062, 28] }} position={[0, y, front + 0.0035]} tint="#2c2933" />
-      ))}
       {/* Stickers on the bottom band, from the Three.js conference. */}
       <Part
         shape={{ plane: [w - 0.02, band - 0.012] }}

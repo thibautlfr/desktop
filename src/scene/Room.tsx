@@ -26,6 +26,29 @@ const R = 0.048
 /** The trim on top of the walls, where the cut shows: a round bar. */
 const TRIM = 2 * R + 0.004
 
+/**
+ * The trim's footprint seen from above, an L over both walls with a hair
+ * of overhang, shrunk by R for the rounding to grow back.
+ */
+function trimOutline(): [number, number][] {
+  const o = 0.002
+  const left = -WIDTH / 2 - o + R
+  const outer = RIGHT + WALL + o - R
+  const inner = RIGHT - o + R
+  const back = BACK - WALL - o + R
+  const front = BACK + o - R
+  const end = DEPTH / 2 + o - R
+  // Counter-clockwise from above.
+  return [
+    [left, back],
+    [left, front],
+    [inner, front],
+    [inner, end],
+    [outer, end],
+    [outer, back],
+  ]
+}
+
 export function Room() {
   return (
     <group>
@@ -50,20 +73,26 @@ export function Room() {
         position={[RIGHT + WALL / 2, HEIGHT / 2 - 0.01, -WALL / 2]}
         tint="wallRight"
       />
-      {/* Trims on top of the walls, as wide as the walls plus a hair. */}
+      {/* The trim on top of the walls, where the cut shows: one round L. */}
       <Part
-        shape={{ box: [WIDTH + WALL + 0.004, TRIM, WALL + 0.004], radius: R }}
-        position={[WALL / 2, HEIGHT + 0.012 - TRIM / 2, BACK - WALL / 2]}
+        shape={{ outline: trimOutline(), height: TRIM, radius: R }}
+        position={[0, HEIGHT + 0.012 - TRIM / 2, 0]}
+        tint="wallCap"
+      />
+      {/*
+        Skirting boards, stopping where the walls' open ends start to curve,
+        sunk into the wall by their radius: their back edge never shows.
+      */}
+      <Part
+        shape={{ box: [WIDTH - R, 0.07, 0.019], radius: 0.005 }}
+        position={[R / 2, 0.045, BACK + 0.0045]}
         tint="wallCap"
       />
       <Part
-        shape={{ box: [WALL + 0.004, TRIM, DEPTH + WALL + 0.004], radius: R }}
-        position={[RIGHT + WALL / 2, HEIGHT + 0.012 - TRIM / 2, -WALL / 2]}
+        shape={{ box: [0.019, 0.07, DEPTH - R], radius: 0.005 }}
+        position={[RIGHT - 0.0045, 0.045, -R / 2]}
         tint="wallCap"
       />
-      {/* Skirting boards. */}
-      <Part shape={{ box: [WIDTH, 0.07, 0.014], radius: 0.005 }} position={[0, 0.045, BACK + 0.007]} tint="wallCap" />
-      <Part shape={{ box: [0.014, 0.07, DEPTH], radius: 0.005 }} position={[RIGHT - 0.007, 0.045, 0]} tint="wallCap" />
     </group>
   )
 }

@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import type { ThreeElements } from '@react-three/fiber'
 import { useTheme } from '../theme/ThemeContext'
 import type { Palette } from '../theme/themes'
+import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { roundedBox } from './roundedBox'
 import { sceneTexture, type TextureKey } from './textures'
 
@@ -24,11 +25,48 @@ export type Shape =
   /** Flat faces facing +z: screens, prints, the mat's cloth. */
   | { plane: [width: number, height: number] }
   | { circle: [radius: number, segments?: number] }
+  /**
+   * A flat outline in the floor's plane (x, z), stood up to a height with
+   * every edge rounded: pieces no box can make in one, like the L of the
+   * trim on top of the walls. The outline is the footprint shrunk by the
+   * radius on every side; the rounding grows it back.
+   */
+  | { outline: [x: number, z: number][]; height: number; radius: number }
 
 /** A palette role, or a raw colour for the few one-off cases. */
 export type Tint = keyof Palette | `#${string}`
 
 const geometryCache = new Map<string, THREE.BufferGeometry>()
+
+/**
+ * The outline as a shape, drawn in (x, -z) since the extrusion is stood
+ * up along +y. The bevel offsets the outline without rounding its corners,
+ * so each outward corner gets a small fillet here, which the bevel grows
+ * into a round corner; inward corners stay sharp, or the offset would
+ * fold over itself.
+ */
+function roundedFootprint(outline: [number, number][], fillet = 0.004) {
+  const points = outline.map(([x, z]) => new THREE.Vector2(x, -z))
+  const clockwise = THREE.ShapeUtils.isClockWise(points)
+  const footprint = new THREE.Shape()
+  points.forEach((point, i) => {
+    const previous = points[(i + points.length - 1) % points.length]
+    const next = points[(i + 1) % points.length]
+    const toPrevious = previous.clone().sub(point).normalize()
+    const toNext = next.clone().sub(point).normalize()
+    const turn = toPrevious.x * toNext.y - toPrevious.y * toNext.x
+    const outward = clockwise ? turn > 0 : turn < 0
+    const start = outward ? point.clone().addScaledVector(toPrevious, fillet) : point
+    if (i === 0) footprint.moveTo(start.x, start.y)
+    else footprint.lineTo(start.x, start.y)
+    if (outward) {
+      const end = point.clone().addScaledVector(toNext, fillet)
+      footprint.quadraticCurveTo(point.x, point.y, end.x, end.y)
+    }
+  })
+  footprint.closePath()
+  return footprint
+}
 
 function geometryFor(shape: Shape): THREE.BufferGeometry {
   const key = JSON.stringify(shape)
@@ -55,6 +93,23 @@ function geometryFor(shape: Shape): THREE.BufferGeometry {
   } else if ('cone' in shape) {
     const [r, h, s = 16] = shape.cone
     geometry = new THREE.ConeGeometry(r, h, s)
+  } else if ('outline' in shape) {
+    const { outline, height, radius } = shape
+    geometry = new THREE.ExtrudeGeometry(roundedFootprint(outline), {
+      depth: Math.max(height - 2 * radius, 0.0005),
+      bevelEnabled: true,
+      bevelThickness: radius,
+      bevelSize: radius,
+      bevelSegments: 12,
+      curveSegments: 6,
+    })
+    geometry.rotateX(-Math.PI / 2)
+    geometry.translate(0, -height / 2 + radius, 0)
+    // The extrusion comes as loose, flat-shaded triangles. Smooth it except
+    // at real creases, then weld it: the bake unwraps connected faces as one
+    // island, and loose slivers each got an island thinner than a texel.
+    geometry.deleteAttribute('uv')
+    geometry = mergeVertices(toCreasedNormals(geometry, Math.PI / 5))
   } else if ('plane' in shape) {
     geometry = new THREE.PlaneGeometry(...shape.plane)
   } else if ('circle' in shape) {
