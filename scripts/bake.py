@@ -74,8 +74,10 @@ try:
     prefs = bpy.context.preferences.addons["cycles"].preferences
     prefs.compute_device_type = "METAL"
     prefs.get_devices()
+    # The GPU only: with the CPU too, the bake takes every core and the
+    # whole Mac slows down while it runs.
     for device in prefs.devices:
-        device.use = True
+        device.use = device.type != "CPU"
     scene.cycles.device = "GPU"
     log("GPU:", ", ".join(d.name for d in prefs.devices if d.use))
 except Exception as error:  # noqa: BLE001

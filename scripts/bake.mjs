@@ -6,8 +6,11 @@
  * 2. Runs scripts/bake.py in Blender, which writes public/bake/room.glb
  *    and public/bake/lightmap.webp.
  *
- * Run it again whenever an object changes. Env: BLENDER, CHROME,
- * BAKE_SIZE (lightmap px, default 4096), BAKE_SAMPLES (default 512).
+ * Run it now and then, once several objects have changed. Env: BLENDER,
+ * CHROME, BAKE_SIZE (lightmap px, default 4096), BAKE_SAMPLES (default 512).
+ *
+ *   pnpm bake            # full quality, before publishing
+ *   pnpm bake --draft    # 2048 px at 128 samples, to check while working
  */
 import { spawn } from 'node:child_process'
 import { mkdtempSync, rmSync, statSync } from 'node:fs'
@@ -19,6 +22,11 @@ const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const SCENE = 'bake/scene.glb'
 const PORT = 5199
+
+if (process.argv.includes('--draft')) {
+  process.env.BAKE_SIZE ??= '2048'
+  process.env.BAKE_SAMPLES ??= '128'
+}
 
 function mtime(path) {
   try {
