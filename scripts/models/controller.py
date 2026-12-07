@@ -14,30 +14,33 @@ import sys
 import bmesh
 
 sys.path.insert(0, os.path.dirname(__file__))
-from common import Surface, args, cylinder, finish, object_from_bmesh, reset, rounded_box, sphere, subdivide  # noqa: E402
+from common import Surface, args, cylinder, finish, object_from_bmesh, reset, rounded_box, subdivide  # noqa: E402
 
 reset()
 
 # Right half of the outline, from the top edge's middle round the outside
-# to the middle of the bottom edge, in cm. y grows towards the player.
+# to the middle of the bottom edge, in cm, measured on a photo of the
+# Series controller (refs/piece/17-manette-xbox.png): a nearly straight
+# top edge, the widest point a third of the way down, long grips, the
+# arch between them reaching three quarters of the way up.
 HALF = [
-    (0.0, 0.9),
-    (1.6, 0.7),
-    (3.6, 0.3),
-    (5.4, 0.2),
-    (6.7, 0.7),
-    (7.5, 1.9),
-    (7.9, 3.6),
-    (7.9, 5.4),
-    (7.6, 7.3),
-    (7.0, 9.0),
-    (6.0, 10.2),
-    (4.8, 10.5),
-    (3.8, 9.9),
-    (3.1, 8.6),
-    (2.3, 7.4),
-    (1.2, 6.9),
-    (0.0, 6.8),
+    (0.0, 0.35),
+    (2.0, 0.25),
+    (4.0, 0.25),
+    (5.6, 0.45),
+    (6.8, 1.2),
+    (7.5, 2.5),
+    (7.75, 3.8),
+    (7.6, 5.4),
+    (7.2, 7.0),
+    (6.7, 8.6),
+    (6.0, 9.9),
+    (5.0, 10.45),
+    (3.9, 10.25),
+    (3.1, 9.4),
+    (2.4, 8.5),
+    (1.3, 8.0),
+    (0.0, 7.85),
 ]
 OUTLINE = HALF + [(-x, y) for x, y in reversed(HALF[1:-1])]
 # Centre of the outline: Blender y = CY - y, so the player's side is -y.
@@ -50,7 +53,7 @@ def to_blender(x, y):
 
 def grip(x, y):
     """0 on the body, 1 at the far end of a grip."""
-    return max(0.0, min(1.0, (y - 4.5) / 5.5)) * max(0.0, min(1.0, (abs(x) - 1.5) / 3.0))
+    return max(0.0, min(1.0, (y - 5.0) / 5.4)) * max(0.0, min(1.0, (abs(x) - 1.2) / 3.0))
 
 
 def top(x, y):
@@ -63,9 +66,9 @@ def bottom(x, y):
     return 1.3 - 1.3 * grip(x, y)
 
 
-# Pairs of outline points joined across the top: three across the body,
-# four across each grip (the left side mirrors them).
-CUTS = [(5, 27), (6, 26), (7, 15), (8, 14), (9, 13), (10, 12)]
+# Pairs of outline points joined across the top: across the body, then
+# across each grip (the left side mirrors them).
+CUTS = [(4, 28), (5, 27), (6, 26), (7, 15), (8, 14), (9, 13), (10, 12)]
 
 bm = bmesh.new()
 lower = [bm.verts.new((*to_blender(x, y), bottom(x, y))) for x, y in OUTLINE]
@@ -78,7 +81,7 @@ bm.faces.new(upper)
 bottom_face = bm.faces.new(list(reversed(lower)))
 # The top is concave between the grips: a subdivision surface creases a
 # face like that. Cut it into strips across the body and the grips.
-for a, b in CUTS[:2] + CUTS[2:] + [(n - a, n - b) for a, b in CUTS[2:]] + [(7, 25)]:
+for a, b in CUTS + [(n - a, n - b) for a, b in CUTS[3:]] + [(7, 25)]:
     bmesh.ops.connect_verts(bm, verts=[upper[a], upper[b]])
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
 top_faces = [f for f in bm.faces if all(v in set(upper) for v in f.verts)]
@@ -91,60 +94,68 @@ surface = Surface(body)
 
 
 def stick(name, x, y):
-    """A thumbstick in its ring: shaft, concave cap with a raised rim."""
+    """A thumbstick in its ring: a short shaft, a wide concave cap."""
     bx, by = to_blender(x, y)
-    ring = cylinder(f"{name}-ring", 1.45, 0.3, "black", segments=40, bevel=0.12)
-    surface.place(ring, bx, by, lift=0.05)
-    shaft = cylinder(f"{name}-shaft", 0.55, 1.1, "black", location=(0, 0, 0.55), segments=20)
+    ring = cylinder(f"{name}-ring", 1.4, 0.3, "black", segments=40, bevel=0.12)
+    surface.place(ring, bx, by, lift=0.02)
+    shaft = cylinder(f"{name}-shaft", 0.5, 0.7, "black", location=(0, 0, 0.35), segments=20)
     surface.place(shaft, bx, by)
-    cap = cylinder(f"{name}-cap", 1.1, 0.45, "blackSoft", location=(0, 0, 1.25), segments=40, bevel=0.15)
+    cap = cylinder(f"{name}-cap", 1.08, 0.36, "black", location=(0, 0, 0.85), segments=40, bevel=0.14)
     surface.place(cap, bx, by)
+    dip = cylinder(f"{name}-dip", 0.78, 0.04, "blackSoft", location=(0, 0, 1.04), segments=32)
+    surface.place(dip, bx, by)
 
 
-stick("left-stick", -3.3, 3.1)
-stick("right-stick", 1.9, 5.6)
+# Positions measured on the photo.
+stick("left-stick", -3.7, 3.9)
+stick("right-stick", 1.7, 6.3)
 
-# D-pad in its dish.
-dx, dy = to_blender(-1.9, 5.6)
-dish = cylinder("dpad-dish", 1.35, 0.2, "blackSoft", segments=40, bevel=0.08)
+# The hybrid d-pad: a faceted cross in a round dish.
+dx, dy = to_blender(-1.6, 6.2)
+dish = cylinder("dpad-dish", 1.25, 0.2, "blackSoft", segments=40, bevel=0.08)
 surface.place(dish, dx, dy)
 for angle in (0, math.pi / 2):
-    arm = rounded_box("dpad", (2.3, 0.75, 0.35), "black", location=(0, 0, 0.25), rotation=(0, 0, angle), bevel=0.12)
+    arm = rounded_box("dpad", (2.0, 0.66, 0.3), "black", location=(0, 0, 0.22), rotation=(0, 0, angle), bevel=0.1)
     surface.place(arm, dx, dy)
 
-# A, B, X, Y round a point on the right.
-ax, ay = 3.4, 3.1
+# A, B, X, Y: dark buttons, their letters in colour (a coloured dot here).
+ax, ay = 3.8, 4.0
 for label, ox, oy, colour in (
-    ("A", 0, 1.05, "#3fb84a"),
-    ("B", 1.05, 0, "#e0392f"),
-    ("X", -1.05, 0, "#3a7fe0"),
-    ("Y", 0, -1.05, "#f2c230"),
+    ("A", 0, 1.15, "#4cb050"),
+    ("B", 1.15, 0, "#d8443a"),
+    ("X", -1.15, 0, "#3f7fd4"),
+    ("Y", 0, -1.15, "#e8c43c"),
 ):
-    button = sphere(f"button-{label}", 0.5, colour, scale=(1, 1, 0.6))
-    surface.place(button, *to_blender(ax + ox, ay + oy), lift=0.05)
+    bx, by = to_blender(ax + ox, ay + oy)
+    button = cylinder(f"button-{label}", 0.5, 0.36, "blackSoft", location=(0, 0, 0.12), segments=28, bevel=0.14)
+    surface.place(button, bx, by)
+    letter = cylinder(f"letter-{label}", 0.22, 0.04, colour, location=(0, 0, 0.31), segments=20)
+    surface.place(letter, bx, by)
 
-# The Xbox button, and view, share and menu.
-guide = cylinder("guide", 0.62, 0.28, "#c9c5d1", segments=40, bevel=0.1)
-surface.place(guide, *to_blender(0, 1.9), lift=0.02)
-for gx, gy in ((-1.3, 3.5), (0, 4.1), (1.3, 3.5)):
-    small = cylinder("small-button", 0.3, 0.25, "blackSoft", segments=20, bevel=0.06)
+# The Xbox button near the top edge, its logo light; view, share, menu.
+guide = cylinder("guide", 0.62, 0.26, "blackSoft", segments=40, bevel=0.1)
+surface.place(guide, *to_blender(0, 1.5), lift=0.02)
+logo = cylinder("logo", 0.36, 0.04, "#bdb9c4", location=(0, 0, 0.15), segments=28)
+surface.place(logo, *to_blender(0, 1.5), lift=0.02)
+for gx, gy in ((-1.4, 3.6), (0, 4.5), (1.4, 3.6)):
+    small = cylinder("small-button", 0.28, 0.22, "blackSoft", segments=20, bevel=0.06)
     surface.place(small, *to_blender(gx, gy))
 
 # Bumpers along the top edge, triggers behind them.
 for side in (-1, 1):
     rounded_box(
         "bumper",
-        (3.4, 0.9, 0.75),
+        (3.6, 0.75, 0.62),
         "blackSoft",
-        location=(side * 4.6, CY - 0.4, 2.45),
-        rotation=(0, 0, side * -0.26),
-        bevel=0.34,
+        location=(side * 4.6, CY - 0.75, 2.6),
+        rotation=(0, 0, side * -0.18),
+        bevel=0.28,
     )
     rounded_box(
         "trigger",
         (2.0, 1.1, 1.3),
         "black",
-        location=(side * 4.4, CY - 0.15, 1.45),
+        location=(side * 4.3, CY - 0.75, 1.6),
         rotation=(0.3, 0, side * -0.2),
         bevel=0.5,
     )
