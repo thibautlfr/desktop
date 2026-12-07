@@ -28,7 +28,7 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
 - **Le bureau** : 2 caissons IKEA Alex noirs à 5 tiroirs, un à chaque bout, et dessus un plan de travail de cuisine IKEA effet noyer.
 - **Sur le bureau, de gauche à droite** (photo de dessus : `06-bureau-dessus.jpg`) :
   - la tour du PC fixe, noire, façade en grille sur trois ventilateurs, des stickers sur le bandeau du bas (`07-tour.jpg`), et une webcam ronde pincée à l'arrière du dessus ;
-  - une gourde noire dans un porte-gobelet fixé au bord avant du plateau ;
+  - une gourde isotherme noire (500 ml, bouchon acier) dans le porte-gobelet IKEA LÅNESPELARE noir, pincé au bord avant du plateau ;
   - un bras d'écran à un seul mât : un plateau qui tient le MacBook Pro M1 Pro en l'air, à gauche de l'écran, tourné vers la chaise (`08-ecrans.jpg`) ;
   - l'écran principal TCL 24G645 (24 pouces), avec la lightbar Xiaomi posée dessus ; seul lui fait face à la place de Thibaut ;
   - la molette ronde de la lightbar, derrière le tapis, sous l'écran ;
@@ -73,11 +73,23 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
 - Pile : Vite + React + TypeScript + React Three Fiber + drei. Caméra orthographique pour l'isométrie, `RoundedBox` pour les arrondis.
 - Thibaut a suivi Three.js Journey : voir `~/Documents/Github/r3f-journey` et `threejs-journey` pour ses habitudes.
 - Gestionnaire de paquets : pnpm (installé).
-- Les objets trop courbes pour des primitives (la manette d'abord, en test le 2026-12-07) sont modélisés dans Blender par script (`pnpm model <nom>`, cage + surface de subdivision), et vérifiés en gros plan sous trois angles (`--preview`) avant d'entrer dans la pièce. Thibaut trouvait les objets en primitives trop « cheap » (3DS, manette, casque, gourde, Lapin Crétin, stickers, pochettes).
+- Les objets trop courbes pour des primitives sont modélisés dans Blender par script (`pnpm model <nom>`) : cage + surface de subdivision, ou profil tourné au tour pour les objets ronds. Thibaut trouvait les objets en primitives trop « cheap » (3DS, manette, casque, gourde, Lapin Crétin, stickers, pochettes). Suivre « Modéliser un objet » ci-dessous.
+- Le précalcul n'est plus relancé à chaque objet (décidé le 2026-12-07, il est long) : vérifier en rendu doux (`?finish=soft`), et précalculer de temps en temps, quand beaucoup de choses ont changé.
 - Blender 5.1.1 est installé : `/Applications/Blender.app/Contents/MacOS/Blender -b -P script.py` pour le lancer sans fenêtre (modélisation par script, précalcul de l'éclairage). Thibaut ne sait pas utiliser Blender.
 - Précalcul (`pnpm bake`, voir le README) : sur cette machine, Metal fait planter Blender 5.1 quand il met ses noyaux en cache, d'où `CYCLES_METAL_DISABLE_BINARY_ARCHIVES=1` dans `scripts/bake.mjs`. Les pièces sont cuites sur une copie fusionnée : objet par objet, Cycles reprend toute l'image à chaque pièce (12 min au lieu de 30 s).
 - Le portfolio (`thibaut-lefrancois.com`, servi par GitHub Pages) n'envoie ni `X-Frame-Options` ni `frame-ancestors` (vérifié le 2026-12-05) : on peut l'afficher en direct dans une iframe (drei `<Html transform>`).
 - Hébergement : un VPS OVH en cours d'installation, pour un proxy d'APIs et les données en direct plus tard. Le site lui-même peut rester statique.
+
+## Modéliser un objet
+
+Règles posées le 2026-12-07 : chaque objet demandait trop d'allers-retours, et à chaque fois il allait « moyen ». Avant de montrer un objet à Thibaut :
+
+1. **Identifier le produit exact** (marque, modèle). S'il n'est pas noté ici, le demander à Thibaut. Trouver les photos officielles sous plusieurs angles et les dimensions publiées, et les noter en tête du script avec leur source. Ne jamais inventer une forme.
+2. **Ranger les références** dans `refs/models/<nom>/<vue>.png|jpg` (ignoré par git) : une image par vue de prévisualisation, prise sous le même angle que la vue.
+3. **Un produit = un modèle.** Ce qui est posé dedans ou dessus est un autre modèle (le porte-gobelet IKEA et la gourde).
+4. **Modéliser d'après les cotes** : la silhouette d'abord, puis les détails qui rendent l'objet reconnaissable (la fente pour l'anse, la pince en acier). Respecter les épaisseurs, les jeux entre objets (la gourde flotte dans son support), les couleurs et matières (acier brossé, bois noir).
+5. **Comparer soi-même** : `pnpm model <nom> --preview` produit `<nom>-<vue>-vs-ref.png`, le rendu à côté de la référence. Lister les écarts (proportions, rayons, épaisseurs, couleurs), corriger, recommencer tant qu'un écart se voit.
+6. **Vérifier dans la pièce** au zoom de la caméra (`?finish=soft`). Seulement ensuite, montrer à Thibaut, avec la comparaison.
 
 ## Git
 

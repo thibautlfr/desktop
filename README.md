@@ -40,6 +40,8 @@ pnpm model controller             # writes public/models/controller.glb
 pnpm model controller --preview   # also renders three close-ups to check it
 ```
 
+With `--preview`, each close-up that has a reference image in `refs/models/<name>/<view>.png` (product photos, not committed) is also set beside it, in `<name>-<view>-vs-ref.png`, to compare the two before the object enters the room.
+
 Each material is named after a palette role or a hex colour, so `<Model>` dresses it like any other part and the bake lights it with the rest. The baked render shows the new model after the next `pnpm bake`; until then, check it in the soft render (`?finish=soft`).
 
 ## Stack

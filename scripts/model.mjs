@@ -5,10 +5,15 @@
  *   pnpm model controller
  *   pnpm model controller --preview          # also renders close-ups
  *   pnpm model controller --preview <folder> # ... into that folder
+ *
+ * With --preview, each close-up whose view has a reference image in
+ * refs/models/<name>/<view>.png|jpg is also set beside it, for comparing:
+ * <folder>/<name>-<view>-vs-ref.png.
  */
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
+import { existsSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { extname, join, basename } from 'node:path'
 
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender'
 
@@ -38,4 +43,22 @@ blender.stdout.on('data', (data) => {
     if (line.startsWith('[model]') || /Error|Traceback|File "/.test(line)) console.log(line)
   }
 })
-blender.on('exit', (code) => process.exit(code ?? 1))
+blender.on('exit', (code) => {
+  if (code === 0 && previews) compare(previews)
+  process.exit(code ?? 1)
+})
+
+/** Sets each preview beside its reference image, both 700 px high. */
+function compare(folder) {
+  const refs = join('refs/models', name)
+  if (!existsSync(refs)) return
+  for (const file of readdirSync(refs)) {
+    const view = basename(file, extname(file))
+    const render = join(folder, `${name}-${view}.png`)
+    if (!existsSync(render)) continue
+    const out = join(folder, `${name}-${view}-vs-ref.png`)
+    const filter = '[0]scale=-2:700[a];[1]scale=-2:700[b];[a][b]hstack'
+    const ffmpeg = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', render, '-i', join(refs, file), '-filter_complex', filter, out])
+    console.log(ffmpeg.status === 0 ? `[model] compare ${out}` : `[model] ffmpeg failed for ${view}`)
+  }
+}

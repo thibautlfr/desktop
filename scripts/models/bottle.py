@@ -1,81 +1,50 @@
 """
-The insulated bottle in its cup holder, clamped to the front edge of the
-desk (refs/piece/01-bureau.jpg, 06-bureau-dessus.jpg).
+The insulated steel bottle, matte black, 500 ml, standing in the IKEA cup
+holder (scripts/models/cup-holder.py).
 
-The origin is on the bottle's axis, at the height of the worktop's top:
-the desk's front edge is 4.5 cm behind it (+y). The bottle and the cup
-are turned on a lathe from their profiles; the clamp is a plate in front
-of the edge with a jaw above and below the worktop, and a white lever.
+Measured on refs/piece/01-bureau.jpg (refs/models/bottle/side.jpg),
+against the common 500 ml size (6.8 cm wide, about 26 cm tall): a straight
+body, a long shoulder that flows into the neck, and a long shoulder (4.8 cm)
+into the neck, and a brushed steel cap two thirds as wide as the body,
+its height 0.6 of its width.
+
+Origin: the holder's axis, at the height of the worktop's top. The bottle
+stands on the holder's floor, 8.5 cm lower, with room all round it.
 """
 
+import math
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from common import args, finish, lathe, reset, rounded_box  # noqa: E402
+from common import args, finish, lathe, reset  # noqa: E402
 
 reset()
 
-WORKTOP = 3.8  # thickness, cm
-EDGE = 4.5  # from the bottle's axis to the desk's front edge
-CUP_BOTTOM = -15.2  # inner floor of the cup, where the bottle stands
+FLOOR = -8.5  # the cup holder's floor
+R, NECK = 3.4, 1.9
+SHOULDER, NECK_TOP = 18.2, 23.0
 
-# A 500 ml bottle: straight body, a long round shoulder, a steel cap.
-BODY = [
-    (0.0, 0.0),
-    (2.9, 0.0),
-    (3.3, 0.15),
-    (3.4, 0.6),
-    (3.4, 16.0),
-    (3.33, 17.6),
-    (3.1, 19.0),
-    (2.75, 20.4),
-    (2.35, 21.7),
-    (2.05, 22.7),
-    (1.98, 23.3),
-    (1.98, 23.6),
-    (0.0, 23.6),
+# The shoulder eases out of the body and into the neck: vertical at both ends.
+shoulder = [
+    (NECK + (R - NECK) * (1 + math.cos(math.pi * t)) / 2, SHOULDER + (NECK_TOP - SHOULDER) * t)
+    for t in (i / 14 for i in range(1, 15))
 ]
+BODY = [(0.0, 0.0), (3.0, 0.0), (3.28, 0.12), (R, 0.5), (R, SHOULDER)] + shoulder + [(0.0, NECK_TOP)]
+lathe("bottle", BODY, "blackSoft", location=(0, 0, FLOOR))
+
 CAP = [
-    (0.0, 23.4),
-    (2.0, 23.4),
-    (2.08, 23.55),
-    (2.08, 26.55),
-    (1.95, 26.9),
-    (1.6, 27.0),
-    (0.0, 27.0),
+    (0.0, 23.0),
+    (1.95, 23.0),
+    (2.18, 23.04),
+    (2.24, 23.12),
+    (2.24, 25.4),
+    (2.21, 25.6),
+    (2.1, 25.72),
+    (1.9, 25.76),
+    (0.0, 25.76),
 ]
-lathe("bottle", BODY, "blackSoft", location=(0, 0, CUP_BOTTOM))
-lathe("cap", CAP, "#bcb8c0", location=(0, 0, CUP_BOTTOM), sharp=60)
-
-# The cup: an open ring with a floor, its rim under the worktop.
-RIM = -6.6
-CUP = [
-    (0.0, CUP_BOTTOM - 0.4),
-    (3.95, CUP_BOTTOM - 0.4),
-    (4.15, CUP_BOTTOM - 0.2),
-    (4.15, RIM - 0.15),
-    (4.05, RIM),
-    (3.85, RIM),
-    (3.75, RIM - 0.15),
-    (3.75, CUP_BOTTOM + 0.1),
-    (3.6, CUP_BOTTOM),
-    (0.0, CUP_BOTTOM),
-]
-lathe("cup", CUP, "black", sharp=50)
-
-# The clamp: a plate against the edge, a jaw above and one below the worktop.
-plate_top, plate_bottom = 0.8, -12.0
-rounded_box(
-    "plate",
-    (5.0, 0.6, plate_top - plate_bottom),
-    "black",
-    location=(0, EDGE - 0.3, (plate_top + plate_bottom) / 2),
-    bevel=0.25,
-)
-for name, z in (("jaw-top", 0.35), ("jaw-bottom", -WORKTOP - 0.35)):
-    rounded_box(name, (5.0, 4.2, 0.7), "black", location=(0, EDGE + 1.8, z), bevel=0.25)
-rounded_box("lever", (1.4, 0.5, 2.6), "#ebe8e2", location=(0, EDGE + 2.4, 0.7 + 1.3), bevel=0.24)
+lathe("cap", CAP, "#a9a7ad", location=(0, 0, FLOOR), sharp=60)
 
 _, preview = args()
-finish("bottle", preview, {"three-quarter": (-35, 25), "front": (0, 12), "side": (-90, 8)})
+finish("bottle", preview, {"side": (-90, 10), "three-quarter": (-35, 30)})

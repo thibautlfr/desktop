@@ -64,9 +64,18 @@ function Tower() {
   )
 }
 
-/** The insulated bottle in its cup holder, clamped to the front edge (scripts/models/bottle.py). */
+/**
+ * The IKEA LÅNESPELARE cup holder clamped to the front edge, the bottle
+ * standing in it (scripts/models/cup-holder.py and bottle.py).
+ */
 function Bottle() {
-  return <Model name="bottle" position={[DESK.left + 0.28, TOP, DESK.front + 0.045]} />
+  const position = [DESK.left + 0.28, TOP, DESK.front + 0.055] as const
+  return (
+    <>
+      <Model name="cup-holder" position={position} />
+      <Model name="bottle" position={position} />
+    </>
+  )
 }
 
 /** The round knob of the lightbar, behind the mat under the monitor. */
