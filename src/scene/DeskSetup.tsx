@@ -2,7 +2,6 @@ import { Html } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import { useMemo } from 'react'
 import { BACK, DESK } from './dims'
-import { Model } from './Model'
 import { Part } from './Part'
 
 const TOP = DESK.top
@@ -119,11 +118,6 @@ function IPad({ x, z }: { x: number; z: number }) {
       />
     </group>
   )
-}
-
-/** The Xbox controller, modelled in Blender (scripts/models/controller.py). */
-function Controller({ x, z }: { x: number; z: number }) {
-  return <Model name="controller" position={[x, TOP, z]} rotation={[0, -0.3, 0]} />
 }
 
 /** One pole: an arm to the monitor, an arm to the MacBook tray. */
@@ -348,7 +342,6 @@ export function DeskSetup() {
       <Keyboard x={c - 0.1} z={DESK.front - 0.25} />
       <Mouse x={c + 0.22} z={DESK.front - 0.22} />
       <IPad x={c + 0.5} z={BACK + 0.17} />
-      <Controller x={c + 0.72} z={BACK + 0.42} />
     </group>
   )
 }

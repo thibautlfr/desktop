@@ -34,8 +34,8 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
   - la molette ronde de la lightbar, derrière le tapis, sous l'écran ;
   - le tapis Gentle Mates (Razer Gigantus) : tissu noir, ornement gris foncé, le nom en grand en rose au milieu (`11-tapis.jpg`) ;
   - dessus, le clavier Keychron K3 HE (rebords noyer, touche Échap orange) avec son repose-poignets noir, et la souris Logitech MX Master 4 ;
-  - à droite du tapis : l'iPad sur son étui et une manette Xbox noire ;
-  - mis de côté le 2026-12-07 (`src/scene/SetAside.tsx`, pas affichés) : le casque Sony WH-1000XM5, une New 3DS noire et cyan, le cahier de travail lilas (thème Pokopia Métamorph du Nintendo Store). La droite du bureau reste libre, peut-être pour une platine vinyle où se poseraient les vinyles de la V2 (pas encore décidé, ni sur le bureau ni près de l'arbre à chat).
+  - à droite du tapis : l'iPad sur son étui ;
+  - mis de côté le 2026-12-07 (`src/scene/SetAside.tsx`, pas affichés) : la manette Xbox Series noire (modélisée dans Blender, forme jugée encore bizarre), le casque Sony WH-1000XM5, une New 3DS noire et cyan, le cahier de travail lilas (thème Pokopia Métamorph du Nintendo Store). La droite du bureau reste libre, peut-être pour une platine vinyle où se poseraient les vinyles de la V2 (pas encore décidé, ni sur le bureau ni près de l'arbre à chat).
   - Le dessous-de-verre en crochet n'est pas représenté (décidé le 2026-12-05).
 - **Au mur, au-dessus du bureau** : trois étagères en bois foncé, tenues par des sangles en métal noir (une platine vissée au mur au-dessus, une bande qui descend jusqu'au bord avant et passe dessous).
   - À gauche, les 8 canettes QDOL Pokémon empilées sur deux rangs (`15-canettes.jpg`). En haut : Carapuce, Salamèche, Pikachu (canette verte), Carapuce. En bas : Psykokwak, Bulbizarre, Pikachu (canette rouge), Rondoudou. Dans la vraie pièce elles sont sur le mur de gauche.

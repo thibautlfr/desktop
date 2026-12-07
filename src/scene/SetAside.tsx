@@ -1,4 +1,5 @@
 import { DESK } from './dims'
+import { Model } from './Model'
 import { Part } from './Part'
 
 /**
@@ -66,4 +67,9 @@ export function ThreeDS({ x, z }: { x: number; z: number }) {
       <Part shape={{ box: [0.088, 0.01, 0.154], radius: 0.005 }} position={[0, 0.015, -0.001]} tint="black" />
     </group>
   )
+}
+
+/** The Xbox controller, modelled in Blender (scripts/models/controller.py). */
+export function Controller({ x, z }: { x: number; z: number }) {
+  return <Model name="controller" position={[x, TOP, z]} rotation={[0, -0.3, 0]} />
 }

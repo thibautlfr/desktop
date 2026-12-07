@@ -54,7 +54,7 @@ Vite, React, TypeScript, [React Three Fiber](https://r3f.docs.pmnd.rs/) and [dre
 | `src/scene/*.tsx`        | The room, the desk, the setup, the shelves, the chair, the right wall |
 | `src/scene/textures.ts`  | Canvas textures drawn at load (the mat, the prints, the cans)         |
 | `src/scene/Model.tsx`    | An object modelled in Blender, dressed like a part                    |
-| `src/scene/SetAside.tsx` | Real objects not drawn for now (headset, 3DS, notebook)               |
+| `src/scene/SetAside.tsx` | Real objects not drawn for now (headset, 3DS, notebook, controller)   |
 | `src/bake/`              | The export to Blender and the baked room                              |
 | `scripts/bake.mjs`       | `pnpm bake`: export from the browser, then Blender                    |
 | `scripts/bake.py`        | The Blender side: unwrap, light, bake, denoise, export                |
