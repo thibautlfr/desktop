@@ -48,8 +48,6 @@ export interface Palette {
   catNose: string
   rose: string
   stem: string
-  plush: string
-  plushPale: string
   pinkCan: string
 }
 
@@ -105,8 +103,6 @@ const base: Palette = {
   catNose: '#ff7aa2',
   rose: '#ff2e4c',
   stem: '#1fae5b',
-  plush: '#8f8c96',
-  plushPale: '#ffffff',
   pinkCan: '#ef5fae',
 }
 

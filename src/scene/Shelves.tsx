@@ -1,4 +1,5 @@
 import { BACK, DESK } from './dims'
+import { Model } from './Model'
 import { Part } from './Part'
 import { CANS } from './textures'
 
@@ -178,53 +179,8 @@ function Rose({ lean, height }: { lean: number; height: number }) {
   )
 }
 
-/**
- * The Rabbid plush in its grey hood: big round eyes, white face and
- * belly, tall ears, orange toes.
- */
-function Rabbid() {
-  return (
-    <group>
-      {/* Body and belly. */}
-      <Part shape={{ sphere: [0.055, 20] }} scale={[1, 1.15, 0.85]} position={[0, 0.07, 0]} tint="plush" />
-      <Part shape={{ sphere: [0.03, 16] }} scale={[1, 1.2, 0.5]} position={[0, 0.072, 0.038]} tint="plushPale" />
-      {/* Feet with orange toes. */}
-      {[-1, 1].map((side) => (
-        <group key={side} position={[side * 0.03, 0.012, 0.02]}>
-          <Part shape={{ sphere: [0.02, 12] }} scale={[1, 0.6, 1.4]} tint="plush" />
-          <Part shape={{ sphere: [0.006, 8] }} position={[0, 0.002, 0.026]} tint="#f08a24" plain />
-        </group>
-      ))}
-      {/* Hood, face, eyes. */}
-      <group position={[0, 0.17, 0.005]}>
-        <Part shape={{ sphere: [0.05, 20] }} scale={[1, 1.05, 0.95]} tint="plush" />
-        <Part shape={{ sphere: [0.038, 18] }} scale={[1, 1.15, 0.6]} position={[0, -0.006, 0.03]} tint="plushPale" />
-        {[-1, 1].map((side) => (
-          <group key={side} position={[side * 0.02, 0.004, 0.05]}>
-            <Part shape={{ sphere: [0.014, 12] }} tint="#f2c9b8" />
-            <Part shape={{ sphere: [0.007, 10] }} position={[0, 0, 0.011]} tint="#3a8fd6" plain />
-          </group>
-        ))}
-        {/* Ears out of the hood. */}
-        {[-1, 1].map((side) => (
-          <group key={side} position={[side * 0.024, 0.04, -0.005]} rotation={[0, 0, side * -0.2]}>
-            <Part shape={{ sphere: [0.016, 12] }} scale={[0.9, 3.2, 0.7]} position={[0, 0.045, 0]} tint="plushPale" />
-            <Part
-              shape={{ sphere: [0.009, 10] }}
-              scale={[0.9, 3.6, 0.5]}
-              position={[0, 0.045, 0.008]}
-              tint="#f2c9b8"
-              plain
-            />
-          </group>
-        ))}
-      </group>
-    </group>
-  )
-}
-
-/** LEGO roses in a smoky Coca-Cola glass, the pink can, the Rabbid. */
-function RosesCanRabbid() {
+/** LEGO roses in a smoky Coca-Cola glass, the pink can, Tiplouf. */
+function RosesCanTiplouf() {
   return (
     <group>
       {/* Tall pink can. */}
@@ -239,9 +195,8 @@ function RosesCanRabbid() {
           <Rose lean={-0.34} height={0.27} />
         </group>
       </group>
-      <group position={[0.11, 0, 0.005]} rotation={[0, -0.25, 0]}>
-        <Rabbid />
-      </group>
+      {/* Tiplouf in crochet, made by his girlfriend (scripts/models/tiplouf.py). */}
+      <Model name="tiplouf" position={[0.105, 0, 0.005]} rotation={[0, -0.55, 0]} />
     </group>
   )
 }
@@ -257,7 +212,7 @@ export function Shelves() {
         <Porsche />
       </Shelf>
       <Shelf x={c + 0.72} y={1.62} length={0.44}>
-        <RosesCanRabbid />
+        <RosesCanTiplouf />
       </Shelf>
     </group>
   )

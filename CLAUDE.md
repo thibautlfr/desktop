@@ -40,7 +40,7 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
 - **Au mur, au-dessus du bureau** : trois étagères en bois foncé, tenues par des sangles en métal noir (une platine vissée au mur au-dessus, une bande qui descend jusqu'au bord avant et passe dessous).
   - À gauche, les 8 canettes QDOL Pokémon empilées sur deux rangs (`15-canettes.jpg`). En haut : Carapuce, Salamèche, Pikachu (canette verte), Carapuce. En bas : Psykokwak, Bulbizarre, Pikachu (canette rouge), Rondoudou. Dans la vraie pièce elles sont sur le mur de gauche.
   - Au centre, la LEGO Speed Champions Porsche 963 (24 h du Mans), nez à gauche (`09-porsche.jpg`).
-  - À droite (`12-etagere-roses.jpg`) : une grande canette rose (Squid Game), deux roses LEGO dans un verre Coca-Cola fumé, une peluche Lapin Crétin en costume gris.
+  - À droite (`12-etagere-roses.jpg`) : une grande canette rose (Squid Game), deux roses LEGO dans un verre Coca-Cola fumé, Tiplouf en crochet (`18-tiplouf.jpg`), fait par sa copine pour ses 20 ans : il y tient énormément. Il remplace la peluche Lapin Crétin, abandonnée le 2026-12-07.
   - Les personnages des canettes sont évoqués (couleurs, formes simples), pas reproduits : le dépôt est public.
 - **La chaise** : chaise ergonomique en maille blanche et grise, appuie-tête, accoudoirs gris, piètement chromé (`02-chaise.jpg`).
 
