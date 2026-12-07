@@ -2,6 +2,7 @@ import { Html } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import { useMemo } from 'react'
 import { BACK, DESK } from './dims'
+import { Model } from './Model'
 import { Part } from './Part'
 
 const TOP = DESK.top
@@ -93,39 +94,6 @@ function Knob({ x }: { x: number }) {
   )
 }
 
-/** The WH-1000XM5 lying flat on the right of the desk. */
-function Headset() {
-  return (
-    <group position={[DESK.right - 0.2, TOP, DESK.front - 0.16]} rotation={[0, -0.5, 0]}>
-      {/* Ear cups, cushions down. */}
-      {[-1, 1].map((side) => (
-        <group key={side} position={[side * 0.075, 0, 0]}>
-          <Part
-            shape={{ cylinder: [0.042, 0.046, 0.034, 24] }}
-            scale={[0.85, 1, 1.1]}
-            position={[0, 0.017, 0]}
-            tint="black"
-          />
-          <Part
-            shape={{ cylinder: [0.036, 0.036, 0.004, 24] }}
-            scale={[0.85, 1, 1.1]}
-            position={[0, 0.036, 0]}
-            tint="blackSoft"
-            plain
-          />
-        </group>
-      ))}
-      {/* Headband lying flat between them. */}
-      <Part
-        shape={{ torus: [0.075, 0.011, Math.PI, 8, 24] }}
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, 0.012, -0.045]}
-        tint="black"
-      />
-    </group>
-  )
-}
-
 /** iPad in landscape on its folio, leaning back, the Pencil on top. */
 function IPad({ x, z }: { x: number; z: number }) {
   return (
@@ -153,68 +121,9 @@ function IPad({ x, z }: { x: number; z: number }) {
   )
 }
 
-/** The lilac work notebook, spiral bound. */
-function Notebook({ x, z }: { x: number; z: number }) {
-  return (
-    <group position={[x, TOP, z]} rotation={[0, 0.25, 0]}>
-      <Part shape={{ box: [0.15, 0.012, 0.21], radius: 0.003 }} position={[0, 0.006, 0]} tint="#b9b1e6" />
-      <Part
-        shape={{ plane: [0.146, 0.206] }}
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, 0.0122, 0]}
-        tint="#ffffff"
-        map="notebook"
-        plain
-      />
-    </group>
-  )
-}
-
-/** A New 3DS, closed: the black lid on its cyan body. */
-function ThreeDS({ x, z }: { x: number; z: number }) {
-  return (
-    <group position={[x, TOP, z]} rotation={[0, -0.12, 0]}>
-      <Part shape={{ box: [0.093, 0.011, 0.16], radius: 0.005 }} position={[0, 0.0055, 0]} tint="#22b4d4" />
-      <Part shape={{ box: [0.088, 0.01, 0.154], radius: 0.005 }} position={[0, 0.015, -0.001]} tint="black" />
-    </group>
-  )
-}
-
-/** The Xbox controller, grips towards the chair. */
+/** The Xbox controller, modelled in Blender (scripts/models/controller.py). */
 function Controller({ x, z }: { x: number; z: number }) {
-  return (
-    <group position={[x, TOP, z]} rotation={[0, -0.3, 0]}>
-      <Part shape={{ box: [0.11, 0.03, 0.06], radius: 0.014 }} position={[0, 0.02, 0]} tint="black" />
-      {[-1, 1].map((side) => (
-        <Part
-          key={side}
-          shape={{ sphere: [0.03, 16] }}
-          scale={[0.9, 0.7, 1.4]}
-          position={[side * 0.042, 0.02, 0.028]}
-          rotation={[0, side * 0.4, 0]}
-          tint="black"
-        />
-      ))}
-      <Part shape={{ cylinder: [0.008, 0.009, 0.012, 14] }} position={[-0.03, 0.039, -0.004]} tint="blackSoft" plain />
-      <Part shape={{ cylinder: [0.008, 0.009, 0.012, 14] }} position={[0.014, 0.039, 0.016]} tint="blackSoft" plain />
-      {(
-        [
-          ['#3fb84a', 0, 0.01],
-          ['#e0392f', 0.009, 0],
-          ['#3a7fe0', -0.009, 0],
-          ['#f2c230', 0, -0.01],
-        ] as const
-      ).map(([color, dx, dz]) => (
-        <Part
-          key={color}
-          shape={{ sphere: [0.0045, 8] }}
-          position={[0.034 + dx, 0.036, -0.004 + dz]}
-          tint={color}
-          plain
-        />
-      ))}
-    </group>
-  )
+  return <Model name="controller" position={[x, TOP, z]} rotation={[0, -0.3, 0]} />
 }
 
 /** One pole: an arm to the monitor, an arm to the MacBook tray. */
@@ -439,10 +348,7 @@ export function DeskSetup() {
       <Keyboard x={c - 0.1} z={DESK.front - 0.25} />
       <Mouse x={c + 0.22} z={DESK.front - 0.22} />
       <IPad x={c + 0.5} z={BACK + 0.17} />
-      <Notebook x={c + 0.77} z={BACK + 0.17} />
-      <ThreeDS x={c + 0.96} z={BACK + 0.24} />
       <Controller x={c + 0.72} z={BACK + 0.42} />
-      <Headset />
     </group>
   )
 }

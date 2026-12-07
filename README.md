@@ -31,17 +31,31 @@ pnpm bake
 
 Run it again after any change to an object. It needs Blender 5.1 (`BLENDER` to point elsewhere) and Chrome (`CHROME`); `BAKE_SIZE` and `BAKE_SAMPLES` trade quality for time (4096 px and 512 samples by default, under three minutes on an M1 Pro GPU).
 
+## Modelled objects
+
+Most of the room is built from rounded boxes, spheres and cylinders in code. Objects too curved for that are modelled in Blender, by script: a cage smoothed with a subdivision surface, details sat on the curved surface by casting onto it.
+
+```bash
+pnpm model controller             # writes public/models/controller.glb
+pnpm model controller --preview   # also renders three close-ups to check it
+```
+
+Each material is named after a palette role or a hex colour, so `<Model>` dresses it like any other part and the bake lights it with the rest. Run `pnpm bake` after changing one.
+
 ## Stack
 
 Vite, React, TypeScript, [React Three Fiber](https://r3f.docs.pmnd.rs/) and [drei](https://drei.docs.pmnd.rs/). An orthographic camera for the isometric view, a light rounded box of its own for the rounded corners, drei `<Html transform>` with an iframe for the live portfolio on the monitor.
 
-| Path                    | What                                                                  |
-| ----------------------- | --------------------------------------------------------------------- |
-| `src/theme/themes.ts`   | The palettes (colour by role), the two finishes and their lighting    |
-| `src/scene/Part.tsx`    | One piece of the room, dressed by the current style                   |
-| `src/scene/dims.ts`     | The room's measurements, in metres                                    |
-| `src/scene/*.tsx`       | The room, the desk, the setup, the shelves, the chair, the right wall |
-| `src/scene/textures.ts` | Canvas textures drawn at load (the mat, the prints, the cans)         |
-| `src/bake/`             | The export to Blender and the baked room                              |
-| `scripts/bake.mjs`      | `pnpm bake`: export from the browser, then Blender                    |
-| `scripts/bake.py`       | The Blender side: unwrap, light, bake, denoise, export                |
+| Path                     | What                                                                  |
+| ------------------------ | --------------------------------------------------------------------- |
+| `src/theme/themes.ts`    | The palettes (colour by role), the two finishes and their lighting    |
+| `src/scene/Part.tsx`     | One piece of the room, dressed by the current style                   |
+| `src/scene/dims.ts`      | The room's measurements, in metres                                    |
+| `src/scene/*.tsx`        | The room, the desk, the setup, the shelves, the chair, the right wall |
+| `src/scene/textures.ts`  | Canvas textures drawn at load (the mat, the prints, the cans)         |
+| `src/scene/Model.tsx`    | An object modelled in Blender, dressed like a part                    |
+| `src/scene/SetAside.tsx` | Real objects not drawn for now (headset, 3DS, notebook)               |
+| `src/bake/`              | The export to Blender and the baked room                              |
+| `scripts/bake.mjs`       | `pnpm bake`: export from the browser, then Blender                    |
+| `scripts/bake.py`        | The Blender side: unwrap, light, bake, denoise, export                |
+| `scripts/models/`        | `pnpm model <name>`: the objects modelled in Blender                  |

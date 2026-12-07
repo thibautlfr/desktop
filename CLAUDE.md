@@ -34,8 +34,8 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
   - la molette ronde de la lightbar, derrière le tapis, sous l'écran ;
   - le tapis Gentle Mates (Razer Gigantus) : tissu noir, ornement gris foncé, le nom en grand en rose au milieu (`11-tapis.jpg`) ;
   - dessus, le clavier Keychron K3 HE (rebords noyer, touche Échap orange) avec son repose-poignets noir, et la souris Logitech MX Master 4 ;
-  - à droite du tapis : l'iPad sur son étui, le cahier de travail lilas (thème Pokopia Métamorph du Nintendo Store), une New 3DS noire et cyan, une manette Xbox noire ;
-  - le casque Sony WH-1000XM5 noir posé à plat, à l'avant droit.
+  - à droite du tapis : l'iPad sur son étui et une manette Xbox noire ;
+  - mis de côté le 2026-12-07 (`src/scene/SetAside.tsx`, pas affichés) : le casque Sony WH-1000XM5, une New 3DS noire et cyan, le cahier de travail lilas (thème Pokopia Métamorph du Nintendo Store). La droite du bureau reste libre, peut-être pour une platine vinyle où se poseraient les vinyles de la V2 (pas encore décidé, ni sur le bureau ni près de l'arbre à chat).
   - Le dessous-de-verre en crochet n'est pas représenté (décidé le 2026-12-05).
 - **Au mur, au-dessus du bureau** : trois étagères en bois foncé, tenues par des sangles en métal noir (une platine vissée au mur au-dessus, une bande qui descend jusqu'au bord avant et passe dessous).
   - À gauche, les 8 canettes QDOL Pokémon empilées sur deux rangs (`15-canettes.jpg`). En haut : Carapuce, Salamèche, Pikachu (canette verte), Carapuce. En bas : Psykokwak, Bulbizarre, Pikachu (canette rouge), Rondoudou. Dans la vraie pièce elles sont sur le mur de gauche.
@@ -73,6 +73,7 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
 - Pile : Vite + React + TypeScript + React Three Fiber + drei. Caméra orthographique pour l'isométrie, `RoundedBox` pour les arrondis.
 - Thibaut a suivi Three.js Journey : voir `~/Documents/Github/r3f-journey` et `threejs-journey` pour ses habitudes.
 - Gestionnaire de paquets : pnpm (installé).
+- Les objets trop courbes pour des primitives (la manette d'abord, en test le 2026-12-07) sont modélisés dans Blender par script (`pnpm model <nom>`, cage + surface de subdivision), et vérifiés en gros plan sous trois angles (`--preview`) avant d'entrer dans la pièce. Thibaut trouvait les objets en primitives trop « cheap » (3DS, manette, casque, gourde, Lapin Crétin, stickers, pochettes).
 - Blender 5.1.1 est installé : `/Applications/Blender.app/Contents/MacOS/Blender -b -P script.py` pour le lancer sans fenêtre (modélisation par script, précalcul de l'éclairage). Thibaut ne sait pas utiliser Blender.
 - Précalcul (`pnpm bake`, voir le README) : sur cette machine, Metal fait planter Blender 5.1 quand il met ses noyaux en cache, d'où `CYCLES_METAL_DISABLE_BINARY_ARCHIVES=1` dans `scripts/bake.mjs`. Les pièces sont cuites sur une copie fusionnée : objet par objet, Cycles reprend toute l'image à chaque pièce (12 min au lieu de 30 s).
 - Le portfolio (`thibaut-lefrancois.com`, servi par GitHub Pages) n'envoie ni `X-Frame-Options` ni `frame-ancestors` (vérifié le 2026-12-05) : on peut l'afficher en direct dans une iframe (drei `<Html transform>`).

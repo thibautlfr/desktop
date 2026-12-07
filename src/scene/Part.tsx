@@ -90,6 +90,11 @@ export function Live({ children }: { children: ReactNode }) {
   return <LiveContext.Provider value>{children}</LiveContext.Provider>
 }
 
+/** Whether the parts here move, so stay drawn live over the bake. */
+export function useLive() {
+  return useContext(LiveContext)
+}
+
 /** What the bake needs to know about a part, kept on its mesh. */
 export interface BakeInfo {
   tint: Tint

@@ -14,3 +14,4 @@ dist-ssr
 
 # Bake: the room exported for Blender (public/bake/ holds the result)
 /bake/
+__pycache__/
