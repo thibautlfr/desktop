@@ -66,10 +66,13 @@ function Overlay() {
   const { seated, stand } = useView()
   return (
     <>
-      <header className="title">
+      {/* Seated, the title steps aside: it would cover the portfolio. */}
+      <header className={seated ? 'title title--away' : 'title'}>
         <h1 className="title__name">desktop</h1>
         <p className="title__line">Le bureau de Thibaut Lefrançois, en 3D</p>
-        {!seated && <p className="title__hint">Clique sur l'écran pour t'asseoir à sa place.</p>}
+        <p className="title__hint">
+          <span aria-hidden="true">→ </span>Clique sur l'écran pour t'asseoir
+        </p>
       </header>
       {seated ? (
         <button type="button" className="back" onClick={stand}>
