@@ -2,6 +2,7 @@ import { Canvas } from '@react-three/fiber'
 import { Suspense } from 'react'
 import { BakeExporter } from './bake/BakeExporter'
 import { Experience } from './scene/Experience'
+import { useView, ViewProvider } from './scene/view'
 import { ThemeProvider, useTheme } from './theme/ThemeContext'
 import { finishes, palettes, type Finish, type PaletteName } from './theme/themes'
 
@@ -59,36 +60,54 @@ function Settings() {
 }
 
 function Overlay() {
+  const { seated, stand } = useView()
   return (
     <>
       <header className="title">
         <h1 className="title__name">desktop</h1>
         <p className="title__line">Le bureau de Thibaut Lefrançois, en 3D</p>
+        {!seated && <p className="title__hint">Clique sur l'écran pour t'asseoir à sa place.</p>}
       </header>
-      <Settings />
+      {seated ? (
+        <button type="button" className="back" onClick={stand}>
+          Revenir à la pièce
+          <kbd className="back__key">Échap</kbd>
+        </button>
+      ) : (
+        <Settings />
+      )}
     </>
+  )
+}
+
+function Stage() {
+  const { seated } = useView()
+  return (
+    <div className={seated ? 'stage stage--seated' : 'stage'}>
+      <Canvas
+        orthographic
+        shadows
+        flat
+        dpr={[1, 2]}
+        camera={{ position: [-6, 5.4, 6], zoom: 150, near: 0.1, far: 40 }}
+        gl={{ antialias: false, alpha: true, stencil: false }}
+      >
+        <Suspense fallback={null}>
+          <Experience />
+          {exporting && <BakeExporter />}
+        </Suspense>
+      </Canvas>
+    </div>
   )
 }
 
 export default function App() {
   return (
     <ThemeProvider>
-      <div className="stage">
-        <Canvas
-          orthographic
-          shadows
-          flat
-          dpr={[1, 2]}
-          camera={{ position: [-6, 5.4, 6], zoom: 150, near: 0.1, far: 40 }}
-          gl={{ antialias: false, alpha: true, stencil: false }}
-        >
-          <Suspense fallback={null}>
-            <Experience />
-            {exporting && <BakeExporter />}
-          </Suspense>
-        </Canvas>
-      </div>
-      <Overlay />
+      <ViewProvider>
+        <Stage />
+        <Overlay />
+      </ViewProvider>
     </ThemeProvider>
   )
 }

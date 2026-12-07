@@ -1,6 +1,6 @@
 import { Environment, Lightformer, OrbitControls } from '@react-three/drei'
 import { EffectComposer, N8AO, SMAA } from '@react-three/postprocessing'
-import { useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, type ComponentRef } from 'react'
 import * as THREE from 'three'
 import { BakedRoom } from '../bake/BakedRoom'
@@ -8,10 +8,11 @@ import { useTheme } from '../theme/ThemeContext'
 import { Chair } from './Chair'
 import { Desk } from './Desk'
 import { DeskSetup } from './DeskSetup'
-import { BACK, DESK } from './dims'
+import { BACK, DESK, MONITOR } from './dims'
 import { RightWall } from './RightWall'
 import { Room } from './Room'
 import { Shelves } from './Shelves'
+import { useView } from './view'
 
 const BASE_AZIMUTH = -Math.PI / 4
 const TARGET = new THREE.Vector3(0.05, 0.98, -0.05)
@@ -111,25 +112,76 @@ function Effects() {
   )
 }
 
+/** Where the camera starts, and comes back to when the visitor stands up. */
+const ROOM_POSITION = new THREE.Vector3(-6, 5.4, 6)
+/** Seated: square to the monitor, the page's centre in the middle. */
+const SCREEN = new THREE.Vector3(MONITOR.x, MONITOR.y + 0.004, MONITOR.z + 0.01)
+const SEAT_POSITION = SCREEN.clone().add(new THREE.Vector3(0, 0, 0.5))
+
 /**
  * Isometric orthographic camera. The zoom fits the room to the viewport;
  * the visitor may turn a little and zoom in, never pan or look behind a wall.
+ * Seated, the camera glides square to the monitor and zooms on the panel;
+ * the controls rest until it is back in the room.
  */
 function CameraRig() {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const { camera, size } = useThree()
+  const { seated } = useView()
+  const moving = useRef(false)
+  const target = useRef(TARGET.clone())
+
+  const roomZoom = Math.min(size.width / 5, size.height / 4.6)
+  const seatZoom = Math.min(size.width / (MONITOR.width * 1.08), size.height / (MONITOR.height * 1.2))
 
   useEffect(() => {
-    const fit = Math.min(size.width / 5, size.height / 4.6)
     const ortho = camera as THREE.OrthographicCamera
-    ortho.zoom = fit
-    ortho.updateProjectionMatrix()
+    if (!seated && !moving.current) {
+      ortho.zoom = roomZoom
+      ortho.updateProjectionMatrix()
+    }
     if (controls.current) {
-      controls.current.minZoom = fit * 0.85
-      controls.current.maxZoom = fit * 3.2
+      controls.current.minZoom = roomZoom * 0.85
+      controls.current.maxZoom = roomZoom * 3.2
       controls.current.update()
     }
-  }, [camera, size.width, size.height])
+  }, [camera, roomZoom, seated])
+
+  // Each change of seat starts a glide, from wherever the camera is.
+  useEffect(() => {
+    if (controls.current) {
+      target.current.copy(controls.current.target)
+      controls.current.enabled = false
+    }
+    moving.current = true
+  }, [seated])
+
+  useFrame((_, delta) => {
+    if (!moving.current) return
+    const ortho = camera as THREE.OrthographicCamera
+    const goalPosition = seated ? SEAT_POSITION : ROOM_POSITION
+    const goalTarget = seated ? SCREEN : TARGET
+    const goalZoom = seated ? seatZoom : roomZoom
+    const t = 1 - Math.exp(-delta * 4.5)
+    camera.position.lerp(goalPosition, t)
+    target.current.lerp(goalTarget, t)
+    ortho.zoom += (goalZoom - ortho.zoom) * t
+    ortho.updateProjectionMatrix()
+    camera.lookAt(target.current)
+    const arrived =
+      camera.position.distanceTo(goalPosition) < 0.002 && Math.abs(goalZoom - ortho.zoom) < goalZoom * 0.002
+    if (!arrived) return
+    camera.position.copy(goalPosition)
+    ortho.zoom = goalZoom
+    ortho.updateProjectionMatrix()
+    camera.lookAt(goalTarget)
+    moving.current = false
+    if (!seated && controls.current) {
+      controls.current.target.copy(TARGET)
+      controls.current.enabled = true
+      controls.current.update()
+    }
+  })
 
   return (
     <OrbitControls

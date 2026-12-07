@@ -42,8 +42,18 @@ body {
   inset: 0;
 }
 
-/* The live portfolio on the monitor. Clicking into it comes in V1. */
+/* The live portfolio on the monitor: under the mouse only when seated.
+   drei draws it behind the canvas (occlude="blending"), so the canvas lets
+   the pointer through while seated. */
 .screen {
+  pointer-events: none;
+}
+
+.screen--live {
+  pointer-events: auto;
+}
+
+.stage--seated canvas {
   pointer-events: none;
 }
 
@@ -83,6 +93,42 @@ body {
 .title__line {
   margin: 6px 0 0;
   font-size: 0.875rem;
+  color: var(--ui-muted);
+}
+
+.title__hint {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--ui-line);
+  font-size: 0.8125rem;
+  color: var(--ui-text);
+}
+
+.back {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.back__key {
+  padding: 2px 6px;
+  border: 1px solid var(--ui-line);
+  font: inherit;
+  font-size: 0.75rem;
   color: var(--ui-muted);
 }
 
@@ -145,7 +191,8 @@ body {
   box-shadow: inset 0 -2px 0 var(--ui-accent);
 }
 
-.switch__option:focus-visible {
+.switch__option:focus-visible,
+.back:focus-visible {
   outline: 2px solid var(--ui-focus);
   outline-offset: -2px;
 }

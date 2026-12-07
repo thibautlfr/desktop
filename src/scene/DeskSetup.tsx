@@ -1,9 +1,10 @@
 import { Html } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import { useMemo } from 'react'
-import { BACK, DESK } from './dims'
+import { BACK, DESK, MONITOR } from './dims'
 import { Model } from './Model'
 import { Part } from './Part'
+import { useView } from './view'
 
 const TOP = DESK.top
 
@@ -162,12 +163,13 @@ function MacBook({ x }: { x: number }) {
   )
 }
 
-/** TCL 24G645 with the Xiaomi lightbar, the live portfolio on it. */
-function Monitor({ x }: { x: number }) {
-  const w = 0.545
-  const h = 0.322
-  const bottom = TOP + 0.2
-  const z = BACK + 0.13
+/**
+ * TCL 24G645 with the Xiaomi lightbar, the live portfolio on it. A click
+ * on the panel seats the visitor; seated, the page takes the mouse.
+ */
+function Monitor() {
+  const { width: w, height: h, x, y, z } = MONITOR
+  const { seated, sit } = useView()
   // The iframe is laid out at 1280 x 720 CSS px and scaled to the panel:
   // drei maps 1px to distanceFactor / 400 units.
   const panelWidth = w - 0.016
@@ -178,7 +180,7 @@ function Monitor({ x }: { x: number }) {
   const connected = useThree((state) => state.events.connected)
 
   return (
-    <group position={[x, bottom + h / 2, z]}>
+    <group position={[x, y, z]}>
       {/* Panel. */}
       <Part shape={{ box: [w, h, 0.018], radius: 0.006 }} tint="black" />
       {/* Back housing. */}
@@ -192,7 +194,10 @@ function Monitor({ x }: { x: number }) {
           distanceFactor={distanceFactor}
           position={[0, 0.004, 0.0101]}
           zIndexRange={[10, 0]}
-          className="screen"
+          className={seated ? 'screen screen--live' : 'screen'}
+          // drei's wrapper sits over the canvas: let clicks through to the
+          // panel until the visitor is seated.
+          pointerEvents={seated ? 'auto' : 'none'}
           // With an orthographic camera drei leaves its occlusion plane at
           // 1 x 1 unit: give it the panel's size.
           geometry={<planeGeometry args={[panelWidth, h - 0.024]} />}
@@ -206,6 +211,22 @@ function Monitor({ x }: { x: number }) {
             loading="eager"
           />
         </Html>
+      )}
+      {/* Click target over the panel, drawn or baked, to sit down. */}
+      {!seated && (
+        <mesh
+          position={[0, 0, 0.012]}
+          onClick={(event) => {
+            event.stopPropagation()
+            document.body.style.cursor = ''
+            sit()
+          }}
+          onPointerOver={() => (document.body.style.cursor = 'pointer')}
+          onPointerOut={() => (document.body.style.cursor = '')}
+        >
+          <planeGeometry args={[w, h]} />
+          <meshBasicMaterial visible={false} />
+        </mesh>
       )}
       {/* Lightbar resting on the top edge. */}
       <group position={[0, h / 2 + 0.018, 0.004]}>
@@ -320,7 +341,7 @@ export function DeskSetup() {
       <Bottle />
       <MonitorArm poleX={poleX} />
       <MacBook x={poleX - 0.26} />
-      <Monitor x={poleX + 0.31} />
+      <Monitor />
       <Knob x={poleX + 0.13} />
       <Mat x={c - 0.12} z={DESK.front - 0.22} />
       <Keyboard x={c - 0.1} z={DESK.front - 0.25} />

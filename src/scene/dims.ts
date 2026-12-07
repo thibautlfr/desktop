@@ -32,3 +32,12 @@ export const DESK = {
     return BACK + 0.01 + this.depth / 2
   },
 }
+
+/** The TCL 24G645 on its arm: the panel's centre and size. */
+export const MONITOR = {
+  x: DESK.centerX - 0.02,
+  y: DESK.top + 0.2 + 0.161,
+  z: BACK + 0.13,
+  width: 0.545,
+  height: 0.322,
+}

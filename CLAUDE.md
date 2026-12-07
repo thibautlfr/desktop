@@ -64,7 +64,7 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
   2. **Pop** : réinventée, colorée, fun, très cartoon. Pas de look IA : éviter les dégradés violet-bleu, les typos rondes par défaut, le tout-pastel.
   Une même scène, deux thèmes (couleurs, matériaux, lumière, typo), basculés par un réglage ou `?style=`.
   Le contraste entre une pièce pop et le portfolio minimaliste à l'écran plaît beaucoup à Thibaut : c'est un argument pour la version pop.
-- **V1** : le style retenu, l'éclairage précalculé dans Blender, le clic sur l'écran qui place la caméra à la place de Thibaut, le portfolio en direct à l'écran.
+- **V1** : le style retenu, l'éclairage précalculé dans Blender, le clic sur l'écran qui place la caméra à la place de Thibaut (fait le 2026-12-07 : la caméra glisse face à l'écran, le portfolio prend la souris, Échap ou le bouton « Revenir à la pièce » ramènent à la vue d'ensemble ; `src/scene/view.tsx`), le portfolio en direct à l'écran.
 - **V2** : les collections pilotées par des données : vinyles (albums préférés), films, jeux de plusieurs consoles (Wii, Switch, Xbox…). Un vinyle sorti de l'étagère joue un extrait de 30 s (API Deezer ; Spotify a coupé ses extraits). Données en direct (Last.fm, Steam), jour et nuit selon l'heure de La Rochelle.
 - **Plus tard** : les objets déco (trophées, peluches, petits tableaux) et leurs histoires. Pas prioritaire : contrôler le vrai PC (risqué).
 
