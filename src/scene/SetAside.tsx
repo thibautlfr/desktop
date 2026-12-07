@@ -27,7 +27,6 @@ export function Headset() {
             scale={[0.85, 1, 1.1]}
             position={[0, 0.036, 0]}
             tint="blackSoft"
-            plain
           />
         </group>
       ))}
@@ -53,7 +52,6 @@ export function Notebook({ x, z }: { x: number; z: number }) {
         position={[0, 0.0122, 0]}
         tint="#ffffff"
         map="notebook"
-        plain
       />
     </group>
   )

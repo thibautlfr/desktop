@@ -1,6 +1,7 @@
-import { Html } from '@react-three/drei'
-import { useThree } from '@react-three/fiber'
-import { useMemo } from 'react'
+import { Html, useTexture } from '@react-three/drei'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useMemo } from 'react'
+import * as THREE from 'three'
 import { BACK, DESK, MONITOR } from './dims'
 import { Model } from './Model'
 import { Part } from './Part'
@@ -28,10 +29,9 @@ function Tower() {
         shape={{ box: [w - 0.016, h - band - 0.01, 0.004], radius: 0.002 }}
         position={[0, band + (h - band) / 2, front + 0.001]}
         tint="#363240"
-        plain
       />
       {[0.2, 0.33].map((y) => (
-        <Part key={y} shape={{ circle: [0.062, 28] }} position={[0, y, front + 0.0035]} tint="#2c2933" plain />
+        <Part key={y} shape={{ circle: [0.062, 28] }} position={[0, y, front + 0.0035]} tint="#2c2933" />
       ))}
       {/* Stickers on the bottom band, from the Three.js conference. */}
       <Part
@@ -39,14 +39,13 @@ function Tower() {
         position={[0, band / 2 + 0.002, front + 0.0006]}
         tint="#ffffff"
         map="stickers"
-        plain
       />
       {/* Webcam: a round body facing the room, clipped on the back edge. */}
       <group position={[w / 2 - 0.05, h, -d / 2 + 0.06]}>
         <Part shape={{ box: [0.03, 0.03, 0.05], radius: 0.006 }} position={[0, 0.015, 0]} tint="black" />
         <group position={[0, 0.062, 0.01]} rotation={[Math.PI / 2, 0, 0]}>
           <Part shape={{ cylinder: [0.036, 0.036, 0.03, 24] }} tint="black" />
-          <Part shape={{ cylinder: [0.016, 0.016, 0.004, 20] }} position={[0, -0.016, 0]} tint="blackSoft" plain />
+          <Part shape={{ cylinder: [0.016, 0.016, 0.004, 20] }} position={[0, -0.016, 0]} tint="blackSoft" />
         </group>
       </group>
     </group>
@@ -73,7 +72,7 @@ function Knob({ x }: { x: number }) {
   return (
     <group position={[x, TOP, z]}>
       <Part shape={{ cylinder: [0.034, 0.036, 0.032, 24] }} position={[0, 0.016, 0]} tint="black" />
-      <Part shape={{ cylinder: [0.03, 0.03, 0.004, 24] }} position={[0, 0.033, 0]} tint="blackSoft" plain />
+      <Part shape={{ cylinder: [0.03, 0.03, 0.004, 24] }} position={[0, 0.033, 0]} tint="blackSoft" />
     </group>
   )
 }
@@ -84,13 +83,12 @@ function IPad({ x, z }: { x: number; z: number }) {
     <group position={[x, TOP, z]} rotation={[0, -0.2, 0]}>
       <group rotation={[-0.32, 0, 0]}>
         <Part shape={{ box: [0.25, 0.18, 0.008], radius: 0.006 }} position={[0, 0.09, 0]} tint="laptop" />
-        <Part shape={{ plane: [0.236, 0.166] }} position={[0, 0.09, 0.0045]} tint="#121117" plain />
+        <Part shape={{ plane: [0.236, 0.166] }} position={[0, 0.09, 0.0045]} tint="#121117" />
         <Part
           shape={{ cylinder: [0.0045, 0.0045, 0.165, 10] }}
           rotation={[0, 0, Math.PI / 2]}
           position={[0, 0.185, 0]}
           tint="#f4f2ee"
-          plain
         />
       </group>
       {/* The folio's fold behind it. */}
@@ -99,7 +97,6 @@ function IPad({ x, z }: { x: number; z: number }) {
         position={[0, 0.05, -0.08]}
         rotation={[0.62, 0, 0]}
         tint="black"
-        plain
       />
     </group>
   )
@@ -145,7 +142,7 @@ function MacBook({ x }: { x: number }) {
         <Part shape={{ box: [0.33, 0.025, 0.008], radius: 0.003 }} position={[0, 0.012, 0.125]} tint="black" />
         {/* Base. */}
         <Part shape={{ box: [w, 0.014, d], radius: 0.006 }} position={[0, 0.012, 0]} tint="laptop" />
-        <Part shape={{ box: [w - 0.04, 0.002, 0.09], radius: 0.001 }} position={[0, 0.02, -0.035]} tint="black" plain />
+        <Part shape={{ box: [w - 0.04, 0.002, 0.09], radius: 0.001 }} position={[0, 0.02, -0.035]} tint="black" />
         {/* Lid, open a little past upright. */}
         <group position={[0, 0.02, -d / 2]} rotation={[-0.22, 0, 0]}>
           <Part shape={{ box: [w, 0.205, 0.008], radius: 0.005 }} position={[0, 0.1025, -0.002]} tint="laptop" />
@@ -155,12 +152,68 @@ function MacBook({ x }: { x: number }) {
             tint="#ffffff"
             map="laptop"
             glow
-            plain
           />
         </group>
       </group>
     </group>
   )
+}
+
+/**
+ * What the monitor shows. The live page lies behind the canvas, seen
+ * through this plane wherever the plane leaves the canvas transparent.
+ * Until the visitor is seated, the plane shows a snapshot of the page
+ * instead (pnpm snapshot): the browser redraws a page in 3D poorly while
+ * it moves, and from across the room nobody reads it. Seated, the plane
+ * fades out and lets the live page through.
+ */
+function usePortfolioScreen(seated: boolean) {
+  const { progress } = useView()
+  const map = useTexture('/portfolio.jpg')
+  const anisotropy = useThree((state) => state.gl.capabilities.getMaxAnisotropy())
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: { map: { value: null }, reveal: { value: 0 } },
+        vertexShader: /* glsl */ `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        // Premultiplied: the canvas fades to the page behind it.
+        fragmentShader: /* glsl */ `
+          uniform sampler2D map;
+          uniform float reveal;
+          varying vec2 vUv;
+          void main() {
+            float cover = 1.0 - reveal;
+            gl_FragColor = vec4(texture2D(map, vUv).rgb * cover, cover);
+            #include <colorspace_fragment>
+          }
+        `,
+        blending: THREE.NoBlending,
+      }),
+    [],
+  )
+
+  useEffect(() => {
+    map.colorSpace = THREE.SRGBColorSpace
+    map.anisotropy = anisotropy
+    map.needsUpdate = true
+    material.uniforms.map.value = map
+  }, [map, material, anisotropy])
+  useEffect(() => () => material.dispose(), [material])
+
+  useFrame((_, delta) => {
+    const reveal = material.uniforms.reveal
+    // In once the camera has arrived, out as soon as the visitor stands.
+    const arrived = seated && progress.current > 0.999
+    reveal.value = arrived ? Math.min(1, reveal.value + delta / 0.35) : Math.max(0, reveal.value - delta / 0.15)
+  })
+
+  return material
 }
 
 /**
@@ -178,6 +231,7 @@ function Monitor() {
   // drei's <Html> builds its React root on the element events attach to.
   // Mounted before R3F connects them, it rebuilds the root and stays empty.
   const connected = useThree((state) => state.events.connected)
+  const screen = usePortfolioScreen(seated)
 
   return (
     <group position={[x, y, z]}>
@@ -186,7 +240,7 @@ function Monitor() {
       {/* Back housing. */}
       <Part shape={{ box: [w * 0.6, h * 0.6, 0.035], radius: 0.012 }} position={[0, -0.02, -0.022]} tint="black" />
       {/* The page. Blending lets the scene in front occlude it. */}
-      <Part shape={{ plane: [panelWidth, h - 0.024] }} position={[0, 0.004, 0.0095]} tint="screenOff" glow plain />
+      <Part shape={{ plane: [panelWidth, h - 0.024] }} position={[0, 0.004, 0.0095]} tint="screenOff" glow />
       {connected && (
         <Html
           transform
@@ -201,6 +255,7 @@ function Monitor() {
           // With an orthographic camera drei leaves its occlusion plane at
           // 1 x 1 unit: give it the panel's size.
           geometry={<planeGeometry args={[panelWidth, h - 0.024]} />}
+          material={<primitive object={screen} attach="material" />}
         >
           <iframe
             className="screen__frame"
@@ -211,6 +266,11 @@ function Monitor() {
             loading="eager"
           />
         </Html>
+      )}
+      {!connected && (
+        <mesh position={[0, 0.004, 0.0101]} material={screen}>
+          <planeGeometry args={[panelWidth, h - 0.024]} />
+        </mesh>
       )}
       {/* Click target over the panel, drawn or baked, to sit down. */}
       {!seated && (
@@ -236,7 +296,6 @@ function Monitor() {
           position={[0, -0.006, 0.0125]}
           tint="lightbarGlow"
           glow
-          plain
         />
         <Part shape={{ box: [0.04, 0.04, 0.02], radius: 0.006 }} position={[0, -0.02, -0.02]} tint="black" />
       </group>
@@ -279,14 +338,13 @@ function Keyboard({ x, z }: { x: number; z: number }) {
   return (
     <group position={[x, TOP + 0.004, z]} rotation={[0, 0.02, 0]}>
       <Part shape={{ box: [w, 0.016, d], radius: 0.005 }} position={[0, 0.008, 0]} tint="keyboardRim" />
-      <Part shape={{ box: [w - 0.012, 0.004, d - 0.01], radius: 0.002 }} position={[0, 0.016, 0]} tint="black" plain />
+      <Part shape={{ box: [w - 0.012, 0.004, d - 0.01], radius: 0.002 }} position={[0, 0.016, 0]} tint="black" />
       {keys.map((k, i) => (
         <Part
           key={i}
           shape={{ box: [k.w, 0.008, 0.0165], radius: 0.0015 }}
           position={[k.x, 0.019, k.z]}
           tint={k.accent ? 'keycapAccent' : 'keycap'}
-          plain
         />
       ))}
       {/* Wrist rest. */}
@@ -308,7 +366,6 @@ function Mouse({ x, z }: { x: number; z: number }) {
         rotation={[0, 0, Math.PI / 2]}
         position={[0, 0.031, -0.03]}
         tint="metal"
-        plain
       />
     </group>
   )
@@ -326,7 +383,6 @@ function Mat({ x, z }: { x: number; z: number }) {
         position={[0, 0.0021, 0]}
         tint="#ffffff"
         map="mat"
-        plain
       />
     </group>
   )

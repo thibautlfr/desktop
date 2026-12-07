@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 
 /**
  * Where the visitor is: looking at the room, or seated at the desk with
@@ -6,6 +6,8 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
  */
 interface ViewState {
   seated: boolean
+  /** How far the camera is from the room (0) to the seat (1), every frame. */
+  progress: RefObject<number>
   sit: () => void
   stand: () => void
 }
@@ -14,6 +16,7 @@ const ViewContext = createContext<ViewState | null>(null)
 
 export function ViewProvider({ children }: { children: ReactNode }) {
   const [seated, setSeated] = useState(false)
+  const progress = useRef(0)
 
   // Escape stands up, unless the focus is inside the portfolio's frame:
   // its keys stay in the frame, hence the button too.
@@ -26,7 +29,10 @@ export function ViewProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [seated])
 
-  const value = useMemo(() => ({ seated, sit: () => setSeated(true), stand: () => setSeated(false) }), [seated])
+  const value = useMemo(
+    () => ({ seated, progress, sit: () => setSeated(true), stand: () => setSeated(false) }),
+    [seated],
+  )
   return <ViewContext.Provider value={value}>{children}</ViewContext.Provider>
 }
 

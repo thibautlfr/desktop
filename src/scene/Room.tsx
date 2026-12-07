@@ -13,7 +13,6 @@ function Floor() {
       position={[0, 0.001, 0]}
       tint="#ffffff"
       map="floor"
-      plain
     />
   )
 }

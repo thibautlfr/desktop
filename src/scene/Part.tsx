@@ -1,4 +1,3 @@
-import { Outlines } from '@react-three/drei'
 import { createContext, forwardRef, useContext, useMemo, type ReactNode } from 'react'
 import * as THREE from 'three'
 import type { ThreeElements } from '@react-three/fiber'
@@ -69,17 +68,6 @@ function geometryFor(shape: Shape): THREE.BufferGeometry {
   return geometry
 }
 
-let toonRamp: THREE.DataTexture | null = null
-function getToonRamp() {
-  if (toonRamp) return toonRamp
-  const steps = new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 255, 255, 255, 255])
-  toonRamp = new THREE.DataTexture(steps, 3, 1, THREE.RGBAFormat)
-  toonRamp.minFilter = THREE.NearestFilter
-  toonRamp.magFilter = THREE.NearestFilter
-  toonRamp.needsUpdate = true
-  return toonRamp
-}
-
 /**
  * Parts inside <Live> move: they stay drawn live when the rest of the
  * room comes from the bake, and only cast shadows into it.
@@ -119,13 +107,8 @@ interface SurfaceProps {
 }
 
 export function Surface({ color, map, glow, side }: SurfaceProps) {
-  const { theme } = useTheme()
   if (glow)
     return <meshBasicMaterial color={map ? '#ffffff' : color} map={map ?? null} toneMapped={false} side={side} />
-  if (theme.finish === 'toon')
-    return (
-      <meshToonMaterial color={map ? '#ffffff' : color} map={map ?? null} gradientMap={getToonRamp()} side={side} />
-    )
   return (
     <meshStandardMaterial
       color={map ? '#ffffff' : color}
@@ -145,14 +128,12 @@ export interface PartProps extends MeshProps {
   map?: TextureKey
   glow?: boolean
   cull?: 'up'
-  /** No cartoon outline: tiny or busy parts. */
-  plain?: boolean
   children?: ReactNode
 }
 
 /** One smooth low-poly piece of the room, dressed by the current style. */
 export const Part = forwardRef<THREE.Mesh, PartProps>(function Part(
-  { shape, tint, map, glow, cull, plain, children, ...props },
+  { shape, tint, map, glow, cull, children, ...props },
   ref,
 ) {
   const { theme } = useTheme()
@@ -162,29 +143,12 @@ export const Part = forwardRef<THREE.Mesh, PartProps>(function Part(
   const texture = map ? sceneTexture(map, theme.palette) : null
   const bake: BakeInfo = { tint, map, glow, live, cull }
 
-  const outlineThickness = useMemo(() => {
-    if (!theme.outline || plain) return 0
-    let size = 1
-    if ('box' in shape) size = Math.min(...shape.box)
-    else if ('cylinder' in shape) size = Math.min(shape.cylinder[2], shape.cylinder[0] * 2 || shape.cylinder[1] * 2)
-    else if ('sphere' in shape) size = shape.sphere[0] * 2
-    else if ('dome' in shape) size = shape.dome[0]
-    else if ('ico' in shape) size = shape.ico[0] * 2
-    else if ('cone' in shape) size = shape.cone[0] * 2
-    else if ('torus' in shape) size = shape.torus[1] * 2
-    else return 0
-    return Math.min(theme.outline.thickness, Math.max(0.003, size * 0.35))
-  }, [shape, theme.outline, plain])
-
   // Baked: the room is drawn from the bake file, only what moves stays.
   if (theme.finish === 'baked' && !live) return null
 
   return (
     <mesh ref={ref} geometry={geometry} castShadow={!glow} receiveShadow userData={{ bake }} {...props}>
       <Surface color={color} map={texture} glow={glow} />
-      {theme.outline && outlineThickness > 0 && (
-        <Outlines thickness={outlineThickness} color={theme.outline.color} angle={Math.PI} />
-      )}
       {children}
     </mesh>
   )

@@ -37,7 +37,7 @@ function Lights() {
         shadow-camera-bottom={-2.6}
         shadow-camera-near={0.5}
         shadow-camera-far={14}
-        shadow-radius={theme.finish === 'toon' ? 1 : 7}
+        shadow-radius={7}
         shadow-blurSamples={16}
       />
       <directionalLight color={l.fill.color} intensity={l.fill.intensity} position={l.fill.position} />
@@ -174,7 +174,40 @@ function frame(camera: THREE.PerspectiveCamera, room: Shot, seat: Shot, p: numbe
     target.y + Math.sin(elevation) * distance,
     target.z + Math.cos(azimuth) * Math.cos(elevation) * distance,
   )
+  // Over the chair, keep clear of the headrest.
+  const reach = Math.hypot(camera.position.x - SCREEN.x, camera.position.z - SCREEN.z)
+  const height = camera.position.y - SCREEN.y
+  camera.position.y = SCREEN.y + smoothMax(height, clearance(reach))
   camera.lookAt(target)
+}
+
+/**
+ * The headrest tops out 0.27 m above the panel's centre, 1.29 m in front
+ * of it. Up to there the camera stays well above it, then it may come
+ * down to the seat (0.55 m from the panel, at its height).
+ */
+function clearance(reach: number) {
+  return 0.7 * THREE.MathUtils.smoothstep(reach, 0.6, 1.6)
+}
+
+/** max(a, b) without a corner, exact when b is 0. */
+function smoothMax(a: number, b: number) {
+  const k = 0.3 * b
+  return (a + b + Math.sqrt((a - b) ** 2 + k * k)) / 2
+}
+
+/**
+ * Keeps the depth range tight round what the camera looks at: from across
+ * the room a near plane at 5 cm leaves the depth buffer too coarse, and
+ * the prints on the mat or the tower flicker through their surfaces.
+ */
+function fitDepth(camera: THREE.PerspectiveCamera, distance: number) {
+  const near = Math.max(0.02, distance * 0.05)
+  const far = distance + 8
+  if (Math.abs(camera.near - near) < near * 0.01 && camera.far === far) return
+  camera.near = near
+  camera.far = far
+  camera.updateProjectionMatrix()
 }
 
 /**
@@ -186,13 +219,12 @@ function CameraRig() {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera
   const size = useThree((state) => state.size)
-  const { seated } = useView()
+  const { seated, progress } = useView()
   const aspect = size.width / size.height
   const fit = roomDistance(aspect)
   // The room shot the visitor left from, to come back to it.
   const room = useRef<Shot | null>(null)
   const move = useRef<{ from: number; to: number; start: number; seconds: number } | null>(null)
-  const progress = useRef(0)
 
   // Fit the room on load and on resize, keeping the visitor's angle.
   useEffect(() => {
@@ -208,7 +240,7 @@ function CameraRig() {
     camera.fov = ROOM_FOV
     camera.updateProjectionMatrix()
     controls.current?.update()
-  }, [camera, fit])
+  }, [camera, fit, progress])
 
   useEffect(() => {
     // Already in the room: nothing to play.
@@ -221,16 +253,20 @@ function CameraRig() {
       start: performance.now(),
       seconds: seated ? SIT_SECONDS : STAND_SECONDS,
     }
-  }, [seated, camera])
+  }, [seated, camera, progress])
 
   useFrame(() => {
     const m = move.current
-    if (!m) return
+    if (!m) {
+      fitDepth(camera, camera.position.distanceTo(controls.current?.target ?? TARGET))
+      return
+    }
     const roomShot = room.current ?? { ...shotOf(camera, TARGET), fov: ROOM_FOV, distance: fit }
     const seatShot: Shot = { target: SCREEN, azimuth: 0, elevation: 0, distance: SEAT_DISTANCE, fov: seatFov(aspect) }
     const t = Math.min(1, (performance.now() - m.start) / (m.seconds * 1000))
     progress.current = m.from + (m.to - m.from) * easeInOut(t)
     frame(camera, roomShot, seatShot, progress.current)
+    fitDepth(camera, camera.position.distanceTo(SCREEN))
     if (t < 1) return
     move.current = null
     if (m.to === 0 && controls.current) {
