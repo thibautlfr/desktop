@@ -1,4 +1,4 @@
-import { DESK } from './dims'
+import { CHAIR } from './dims'
 import { Part } from './Part'
 
 /**
@@ -8,7 +8,7 @@ import { Part } from './Part'
 export function Chair() {
   const seatY = 0.5
   return (
-    <group position={[DESK.centerX - 0.04, 0, DESK.front + 0.46]} rotation={[0, -0.38, 0]}>
+    <group position={[CHAIR.x, 0, CHAIR.z]} rotation={[0, CHAIR.rotation, 0]}>
       {/* Base. */}
       {Array.from({ length: 5 }, (_, i) => {
         const a = (i / 5) * Math.PI * 2 + 0.3

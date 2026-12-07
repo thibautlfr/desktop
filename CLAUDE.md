@@ -55,7 +55,7 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
 
 - **La 3D est pop**. Le style identity de la scène (pièce blanche à filets) est abandonné. L'interface (titre, bouton « Revenir à la pièce ») est encore identity, mais Thibaut ne l'aime pas (2026-12-07) : à refaire entièrement, plus fun et colorée, dans l'esprit pop de la scène.
 - En ligne, pas de panneau de réglages (palette, rendu) : il n'apparaît qu'en développement ou avec `?settings`.
-- Caméra en perspective à focale longue (fov 12, presque isométrique) : le clic sur l'écran fait un travelling compensé (la focale s'ouvre en approchant), qui passe au-dessus de la chaise.
+- Caméra en perspective à focale longue (fov 12, presque isométrique) : le clic sur l'écran fait un travelling compensé (la focale s'ouvre en approchant). La chaise est tournée vers la droite et décalée pour que son appuie-tête reste hors du trajet de la caméra (décidé le 2026-12-07 : ni contourner la chaise, ni la dissoudre en points).
 - Retenus pour l'instant (2026-12-05) : la palette **Shader** et le rendu doux, désormais **précalculé dans Blender** (`pnpm bake`, rendu par défaut). Les autres palettes et rendus restent dans le panneau.
 - Le niveau de finition visé est celui de Three.js Journey. L'écart venait surtout de la lumière : d'où le précalcul. Il se relance à chaque changement d'objet, inutile d'attendre d'avoir tous les objets.
 

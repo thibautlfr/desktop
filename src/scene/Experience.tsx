@@ -174,26 +174,7 @@ function frame(camera: THREE.PerspectiveCamera, room: Shot, seat: Shot, p: numbe
     target.y + Math.sin(elevation) * distance,
     target.z + Math.cos(azimuth) * Math.cos(elevation) * distance,
   )
-  // Over the chair, keep clear of the headrest.
-  const reach = Math.hypot(camera.position.x - SCREEN.x, camera.position.z - SCREEN.z)
-  const height = camera.position.y - SCREEN.y
-  camera.position.y = SCREEN.y + smoothMax(height, clearance(reach))
   camera.lookAt(target)
-}
-
-/**
- * The headrest tops out 0.27 m above the panel's centre, 1.29 m in front
- * of it. Up to there the camera stays well above it, then it may come
- * down to the seat (0.55 m from the panel, at its height).
- */
-function clearance(reach: number) {
-  return 0.7 * THREE.MathUtils.smoothstep(reach, 0.6, 1.6)
-}
-
-/** max(a, b) without a corner, exact when b is 0. */
-function smoothMax(a: number, b: number) {
-  const k = 0.3 * b
-  return (a + b + Math.sqrt((a - b) ** 2 + k * k)) / 2
 }
 
 /**
