@@ -94,3 +94,12 @@ Règles posées le 2026-12-07 : chaque objet demandait trop d'allers-retours, et
 ## Git
 
 Messages de commit en anglais, en Conventional Commits (`feat:`, `fix:`, `docs:`…).
+
+### Branches et mises en prod (décidé le 2026-12-07)
+
+- **`develop`** est la branche de travail : les commits et les PR vont là, jamais directement sur `main`.
+- **`main` est la prod** : chaque push la déploie. On n'y envoie que des groupes de changements, quand Thibaut le décide : une PR `develop` → `main`, fusionnée par un merge commit (pas de squash, pour que les deux branches ne divergent pas).
+- **Avant chaque mise en prod, ou quand Thibaut le demande**, refaire ce qui décrit la pièce, puisqu'elle change encore :
+  1. `pnpm bake` en pleine qualité ;
+  2. `pnpm og`, puis regarder `public/og.jpg` (l'image d'aperçu des liens) ;
+  3. relire dans `index.html` le texte caché (section `.about`) et `og:image:alt` : ils doivent toujours décrire la pièce et le setup tels qu'ils sont.

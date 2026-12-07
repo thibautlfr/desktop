@@ -21,6 +21,8 @@ pnpm dev
 
 Every push to `main` builds the site and publishes it to GitHub Pages, at [desktop.thibaut-lefrancois.com](https://desktop.thibaut-lefrancois.com) (`.github/workflows/deploy.yml`). The baked light and the models are committed, so the deploy needs no Blender: bake and model locally, commit, push.
 
+Work goes to `develop`. `main` only receives batches of changes, through a pull request from `develop` merged with a merge commit. Before each release, bring what describes the room up to date: `pnpm bake` at full quality, `pnpm og` for the link preview, and the text about the room in `index.html` (the hidden `.about` section and `og:image:alt`).
+
 ## Link preview
 
 `index.html` carries the Open Graph and Twitter tags, and a short text about the room for search engines, screen readers and browsers without JavaScript (visually hidden, never drawn over the scene). The preview image, `public/og.jpg` (1200 × 630), is rendered from the scene itself:
