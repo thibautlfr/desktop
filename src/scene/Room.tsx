@@ -17,43 +17,48 @@ function Floor() {
   )
 }
 
+/**
+ * One radius for the whole shell: walls, slab and the trims on top meet
+ * with the same curve. The walls overlap at the corner, so the two join
+ * in one rounded piece instead of butting against each other.
+ */
+const R = 0.048
+/** The trim on top of the walls, where the cut shows: a round bar. */
+const TRIM = 2 * R + 0.004
+
 export function Room() {
-  const r = 0.04
   return (
     <group>
       {/* The slab the room floats on. */}
       <Part
-        shape={{ box: [WIDTH + WALL, SLAB, DEPTH + WALL], radius: r }}
+        shape={{ box: [WIDTH + WALL, SLAB, DEPTH + WALL], radius: R }}
         position={[WALL / 2 - 0.0005, -SLAB / 2 - 0.006, -WALL / 2]}
         tint="slab"
         cull="up"
       />
       <Floor />
 
-      {/* Desk wall. */}
+      {/* Desk wall, under its trim. */}
       <Part
-        shape={{ box: [WIDTH + WALL, HEIGHT, WALL], radius: r }}
+        shape={{ box: [WIDTH + WALL, HEIGHT, WALL], radius: R }}
         position={[WALL / 2, HEIGHT / 2 - 0.01, BACK - WALL / 2]}
         tint="wallBack"
       />
-      {/* Right wall. */}
+      {/* Right wall, running on into the desk wall's corner. */}
       <Part
-        shape={{ box: [WALL, HEIGHT, DEPTH], radius: r }}
-        position={[RIGHT + WALL / 2, HEIGHT / 2 - 0.01, 0]}
+        shape={{ box: [WALL, HEIGHT, DEPTH + WALL], radius: R }}
+        position={[RIGHT + WALL / 2, HEIGHT / 2 - 0.01, -WALL / 2]}
         tint="wallRight"
       />
-      {/* Caps on top of the walls, where the cut shows. */}
+      {/* Trims on top of the walls, as wide as the walls plus a hair. */}
       <Part
-        shape={{
-          box: [WIDTH + WALL + 0.004, 0.024, WALL + 0.004],
-          radius: 0.01,
-        }}
-        position={[WALL / 2, HEIGHT, BACK - WALL / 2]}
+        shape={{ box: [WIDTH + WALL + 0.004, TRIM, WALL + 0.004], radius: R }}
+        position={[WALL / 2, HEIGHT + 0.012 - TRIM / 2, BACK - WALL / 2]}
         tint="wallCap"
       />
       <Part
-        shape={{ box: [WALL + 0.004, 0.024, DEPTH + 0.004], radius: 0.01 }}
-        position={[RIGHT + WALL / 2, HEIGHT, 0]}
+        shape={{ box: [WALL + 0.004, TRIM, DEPTH + WALL + 0.004], radius: R }}
+        position={[RIGHT + WALL / 2, HEIGHT + 0.012 - TRIM / 2, -WALL / 2]}
         tint="wallCap"
       />
       {/* Skirting boards. */}
