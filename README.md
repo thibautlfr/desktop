@@ -17,6 +17,10 @@ pnpm install
 pnpm dev
 ```
 
+## Deploy
+
+Every push to `main` builds the site and publishes it to GitHub Pages, at [desktop.thibaut-lefrancois.com](https://desktop.thibaut-lefrancois.com) (`.github/workflows/deploy.yml`). The baked light and the models are committed, so the deploy needs no Blender: bake and model locally, commit, push.
+
 ## Baked light
 
 The room's light is computed in Blender (Cycles) and stored in a lightmap, as in [Three.js Journey](https://threejs-journey.com/): soft shadows, contact shadows, light bouncing off the coloured walls. The lightmap holds light only, no colour, so the palettes still work on the baked room.
