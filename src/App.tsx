@@ -7,7 +7,10 @@ import { ThemeProvider, useTheme } from './theme/ThemeContext'
 import { finishes, palettes, type Finish, type PaletteName } from './theme/themes'
 
 /** `pnpm bake` opens the page with ?bake=export to hand the room to Blender. */
-const exporting = new URLSearchParams(window.location.search).get('bake') === 'export'
+const params = new URLSearchParams(window.location.search)
+const exporting = params.get('bake') === 'export'
+/** The palette and finish switches are a work tool: in dev, or with ?settings. */
+const showSettings = import.meta.env.DEV || params.has('settings')
 
 function Settings() {
   const { theme, setPalette, setFinish } = useTheme()
@@ -74,7 +77,7 @@ function Overlay() {
           <kbd className="back__key">Échap</kbd>
         </button>
       ) : (
-        <Settings />
+        showSettings && <Settings />
       )}
     </>
   )
@@ -85,11 +88,10 @@ function Stage() {
   return (
     <div className={seated ? 'stage stage--seated' : 'stage'}>
       <Canvas
-        orthographic
         shadows
         flat
         dpr={[1, 2]}
-        camera={{ position: [-6, 5.4, 6], zoom: 150, near: 0.1, far: 40 }}
+        camera={{ position: [-6, 5.4, 6], fov: 12, near: 0.05, far: 80 }}
         gl={{ antialias: false, alpha: true, stencil: false }}
       >
         <Suspense fallback={null}>

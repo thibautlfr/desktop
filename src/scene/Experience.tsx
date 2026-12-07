@@ -112,72 +112,130 @@ function Effects() {
   )
 }
 
-/** Where the camera starts, and comes back to when the visitor stands up. */
-const ROOM_POSITION = new THREE.Vector3(-6, 5.4, 6)
-/** Seated: square to the monitor, the page's centre in the middle. */
+/** The room is seen from far through a long lens: nearly isometric. */
+const ROOM_FOV = 12
+const ROOM_DIRECTION = new THREE.Vector3(-6, 5.4, 6).sub(TARGET).normalize()
+/** Seated: eyes 55 cm from the panel, square to it. */
 const SCREEN = new THREE.Vector3(MONITOR.x, MONITOR.y + 0.004, MONITOR.z + 0.01)
-const SEAT_POSITION = SCREEN.clone().add(new THREE.Vector3(0, 0, 0.5))
+const SEAT_DISTANCE = 0.55
+const SIT_SECONDS = 2.2
+const STAND_SECONDS = 1.8
+
+/** Distance that fits the room in the viewport at ROOM_FOV. */
+function roomDistance(aspect: number) {
+  const half = Math.tan(THREE.MathUtils.degToRad(ROOM_FOV / 2))
+  return Math.max(4.6 / 2 / half, 5 / 2 / (half * aspect))
+}
+
+/** Vertical field of view that fits the panel, with a little desk round it. */
+function seatFov(aspect: number) {
+  const vertical = 2 * Math.atan((MONITOR.height * 1.2) / 2 / SEAT_DISTANCE)
+  const horizontal = 2 * Math.atan((MONITOR.width * 1.06) / 2 / SEAT_DISTANCE)
+  return THREE.MathUtils.radToDeg(Math.max(vertical, 2 * Math.atan(Math.tan(horizontal / 2) / aspect)))
+}
+
+interface Shot {
+  target: THREE.Vector3
+  azimuth: number
+  elevation: number
+  distance: number
+  fov: number
+}
+
+function shotOf(camera: THREE.PerspectiveCamera, target: THREE.Vector3): Shot {
+  const offset = camera.position.clone().sub(target)
+  const distance = offset.length()
+  return {
+    target: target.clone(),
+    azimuth: Math.atan2(offset.x, offset.z),
+    elevation: Math.asin(offset.y / distance),
+    distance,
+    fov: camera.fov,
+  }
+}
+
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 
 /**
- * Isometric orthographic camera. The zoom fits the room to the viewport;
- * the visitor may turn a little and zoom in, never pan or look behind a wall.
- * Seated, the camera glides square to the monitor and zooms on the panel;
- * the controls rest until it is back in the room.
+ * Places the camera between the room shot (p = 0) and the seat (p = 1).
+ * The lens widens as the camera closes in, at a steady rate of zoom; the
+ * camera swings round to face the monitor and stays high over the chair
+ * until the very end, then drops to eye level.
+ */
+function frame(camera: THREE.PerspectiveCamera, room: Shot, seat: Shot, p: number) {
+  const target = room.target.clone().lerp(seat.target, p)
+  const azimuth = THREE.MathUtils.lerp(room.azimuth, seat.azimuth, p)
+  const elevation = seat.elevation + (room.elevation - seat.elevation) * (1 - p ** 4)
+  const distance = Math.exp(THREE.MathUtils.lerp(Math.log(room.distance), Math.log(seat.distance), p))
+  camera.fov = THREE.MathUtils.lerp(room.fov, seat.fov, p)
+  camera.updateProjectionMatrix()
+  camera.position.set(
+    target.x + Math.sin(azimuth) * Math.cos(elevation) * distance,
+    target.y + Math.sin(elevation) * distance,
+    target.z + Math.cos(azimuth) * Math.cos(elevation) * distance,
+  )
+  camera.lookAt(target)
+}
+
+/**
+ * Nearly isometric camera on the room: the visitor may turn a little and
+ * zoom in, never pan or look behind a wall. A click on the monitor carries
+ * the camera to the seat; the controls rest until it is back.
  */
 function CameraRig() {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
-  const { camera, size } = useThree()
+  const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera
+  const size = useThree((state) => state.size)
   const { seated } = useView()
-  const moving = useRef(false)
-  const target = useRef(TARGET.clone())
+  const aspect = size.width / size.height
+  const fit = roomDistance(aspect)
+  // The room shot the visitor left from, to come back to it.
+  const room = useRef<Shot | null>(null)
+  const move = useRef<{ from: number; to: number; start: number; seconds: number } | null>(null)
+  const progress = useRef(0)
 
-  const roomZoom = Math.min(size.width / 5, size.height / 4.6)
-  const seatZoom = Math.min(size.width / (MONITOR.width * 1.08), size.height / (MONITOR.height * 1.2))
-
-  useEffect(() => {
-    const ortho = camera as THREE.OrthographicCamera
-    if (!seated && !moving.current) {
-      ortho.zoom = roomZoom
-      ortho.updateProjectionMatrix()
-    }
-    if (controls.current) {
-      controls.current.minZoom = roomZoom * 0.85
-      controls.current.maxZoom = roomZoom * 3.2
-      controls.current.update()
-    }
-  }, [camera, roomZoom, seated])
-
-  // Each change of seat starts a glide, from wherever the camera is.
+  // Fit the room on load and on resize, keeping the visitor's angle.
   useEffect(() => {
     if (controls.current) {
-      target.current.copy(controls.current.target)
-      controls.current.enabled = false
+      controls.current.minDistance = fit * 0.32
+      controls.current.maxDistance = fit * 1.15
     }
-    moving.current = true
-  }, [seated])
+    if (progress.current > 0 || move.current) return
+    const target = controls.current?.target ?? TARGET
+    const offset = camera.position.clone().sub(target)
+    if (offset.lengthSq() < 1e-6) offset.copy(ROOM_DIRECTION)
+    camera.position.copy(target).add(offset.normalize().multiplyScalar(fit))
+    camera.fov = ROOM_FOV
+    camera.updateProjectionMatrix()
+    controls.current?.update()
+  }, [camera, fit])
 
-  useFrame((_, delta) => {
-    if (!moving.current) return
-    const ortho = camera as THREE.OrthographicCamera
-    const goalPosition = seated ? SEAT_POSITION : ROOM_POSITION
-    const goalTarget = seated ? SCREEN : TARGET
-    const goalZoom = seated ? seatZoom : roomZoom
-    const t = 1 - Math.exp(-delta * 4.5)
-    camera.position.lerp(goalPosition, t)
-    target.current.lerp(goalTarget, t)
-    ortho.zoom += (goalZoom - ortho.zoom) * t
-    ortho.updateProjectionMatrix()
-    camera.lookAt(target.current)
-    const arrived =
-      camera.position.distanceTo(goalPosition) < 0.002 && Math.abs(goalZoom - ortho.zoom) < goalZoom * 0.002
-    if (!arrived) return
-    camera.position.copy(goalPosition)
-    ortho.zoom = goalZoom
-    ortho.updateProjectionMatrix()
-    camera.lookAt(goalTarget)
-    moving.current = false
-    if (!seated && controls.current) {
-      controls.current.target.copy(TARGET)
+  useEffect(() => {
+    // Already in the room: nothing to play.
+    if (!seated && progress.current === 0 && !move.current) return
+    if (seated && progress.current === 0 && controls.current) room.current = shotOf(camera, controls.current.target)
+    if (controls.current) controls.current.enabled = false
+    move.current = {
+      from: progress.current,
+      to: seated ? 1 : 0,
+      start: performance.now(),
+      seconds: seated ? SIT_SECONDS : STAND_SECONDS,
+    }
+  }, [seated, camera])
+
+  useFrame(() => {
+    const m = move.current
+    if (!m) return
+    const roomShot = room.current ?? { ...shotOf(camera, TARGET), fov: ROOM_FOV, distance: fit }
+    const seatShot: Shot = { target: SCREEN, azimuth: 0, elevation: 0, distance: SEAT_DISTANCE, fov: seatFov(aspect) }
+    const t = Math.min(1, (performance.now() - m.start) / (m.seconds * 1000))
+    progress.current = m.from + (m.to - m.from) * easeInOut(t)
+    frame(camera, roomShot, seatShot, progress.current)
+    if (t < 1) return
+    move.current = null
+    if (m.to === 0 && controls.current) {
+      progress.current = 0
+      controls.current.target.copy(roomShot.target)
       controls.current.enabled = true
       controls.current.update()
     }
