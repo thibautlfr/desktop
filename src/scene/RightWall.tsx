@@ -64,7 +64,7 @@ function Radiator() {
   )
 }
 
-/** Three album covers printed on acrylic, square, above the radiator. */
+/** Three album covers printed on acrylic, square, above the radiator (src/data/albums.ts). */
 function Prints() {
   const x = RIGHT - 0.005
   const size = 0.31

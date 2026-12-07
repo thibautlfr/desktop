@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { coverUrl, WALL_COVERS, type Album } from '../data/albums'
 import type { Palette } from '../theme/themes'
 import { DEPTH, WIDTH } from './dims'
 import { floorBoards } from './floor'
@@ -303,117 +304,30 @@ export function laptopTexture() {
 }
 
 /**
- * The three album covers above the radiator (Laylow, Rounhaa, Josman),
- * reduced to their light and a few shapes: a foggy field, a green glow in
- * the dark, a red swirl under a halo.
+ * An album cover from Deezer. A dark square stands in until the image
+ * has loaded, or if it cannot.
  */
-export function printTexture(variant: number) {
-  return canvasTexture(512, 512, (ctx) => {
-    if (variant === 0) {
-      // A sepia fog, bare branches above, a figure holding roses.
-      const sky = ctx.createLinearGradient(0, 0, 0, 512)
-      sky.addColorStop(0, '#c9c0b0')
-      sky.addColorStop(0.55, '#b5ab99')
-      sky.addColorStop(1, '#8f8574')
-      ctx.fillStyle = sky
-      ctx.fillRect(0, 0, 512, 512)
-      ctx.strokeStyle = '#2a2520'
-      ctx.lineCap = 'round'
-      const branch = (x: number, y: number, angle: number, length: number, width: number) => {
-        if (width < 0.8) return
-        const x1 = x + Math.cos(angle) * length
-        const y1 = y + Math.sin(angle) * length
-        ctx.lineWidth = width
-        ctx.beginPath()
-        ctx.moveTo(x, y)
-        ctx.lineTo(x1, y1)
-        ctx.stroke()
-        branch(x1, y1, angle - 0.45, length * 0.72, width * 0.62)
-        branch(x1, y1, angle + 0.35, length * 0.68, width * 0.62)
-      }
-      branch(0, 70, 0.1, 120, 10)
-      branch(512, 120, Math.PI - 0.15, 90, 7)
-      branch(440, 330, -Math.PI / 2 - 0.2, 50, 4)
-      ctx.fillStyle = '#1f1b18'
-      ctx.beginPath()
-      ctx.ellipse(256, 250, 22, 40, 0, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.beginPath()
-      ctx.arc(254, 196, 13, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillRect(242, 280, 10, 70)
-      ctx.fillRect(260, 280, 10, 70)
-      ctx.beginPath()
-      ctx.arc(214, 288, 11, 0, Math.PI * 2)
-      ctx.arc(206, 302, 9, 0, Math.PI * 2)
-      ctx.fill()
-    } else if (variant === 1) {
-      // Night, a blue arc of light, a green crown glowing in the dark.
-      ctx.fillStyle = '#05090b'
-      ctx.fillRect(0, 0, 512, 512)
-      ctx.lineCap = 'round'
-      ctx.shadowBlur = 30
-      ctx.shadowColor = '#2a8fd0'
-      ctx.strokeStyle = '#2a7fbf'
-      ctx.lineWidth = 26
-      ctx.beginPath()
-      ctx.arc(250, 330, 200, Math.PI * 1.12, Math.PI * 1.75)
-      ctx.stroke()
-      ctx.lineWidth = 8
-      ctx.beginPath()
-      ctx.arc(300, 300, 150, -0.2, 1.2)
-      ctx.stroke()
-      ctx.shadowColor = '#4fe07a'
-      ctx.strokeStyle = '#46cf6c'
-      ctx.lineWidth = 7
-      for (let i = 0; i < 9; i++) {
-        const x = 170 + i * 22
-        const y = 300 + Math.sin(i * 1.3) * 18
-        ctx.beginPath()
-        ctx.moveTo(x, y + 40)
-        ctx.lineTo(x + 6, y - 30)
-        ctx.stroke()
-      }
-      ctx.fillStyle = '#cde7f5'
-      for (let i = 0; i < 7; i++) {
-        ctx.beginPath()
-        ctx.arc(190 + i * 26, 268 + (i % 2) * 14, 7, 0, Math.PI * 2)
-        ctx.fill()
-      }
-      ctx.shadowBlur = 0
-    } else {
-      // Black, red brush swirls, a yellow halo.
-      ctx.fillStyle = '#0b0405'
-      ctx.fillRect(0, 0, 512, 512)
-      ctx.lineCap = 'round'
-      ctx.strokeStyle = '#b3122b'
-      ctx.lineWidth = 34
-      ctx.beginPath()
-      ctx.arc(300, 330, 110, -0.4, Math.PI * 1.4)
-      ctx.stroke()
-      ctx.strokeStyle = '#e2334f'
-      ctx.lineWidth = 18
-      ctx.beginPath()
-      ctx.arc(310, 320, 55, 0.6, Math.PI * 2.2)
-      ctx.stroke()
-      ctx.fillStyle = '#9e1024'
-      ctx.beginPath()
-      ctx.ellipse(370, 150, 70, 60, 0.4, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.beginPath()
-      ctx.ellipse(110, 420, 60, 34, -0.5, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.strokeStyle = '#e8c23a'
-      ctx.lineWidth = 10
-      ctx.beginPath()
-      ctx.ellipse(150, 100, 70, 22, -0.1, 0, Math.PI * 2)
-      ctx.stroke()
-      ctx.fillStyle = '#e8c23a'
-      ctx.beginPath()
-      ctx.arc(330, 250, 14, 0, Math.PI * 2)
-      ctx.fill()
-    }
-  })
+export function coverTexture(album: Album) {
+  const placeholder = document.createElement('canvas')
+  placeholder.width = placeholder.height = 4
+  const ctx = placeholder.getContext('2d')!
+  ctx.fillStyle = '#1d1b22'
+  ctx.fillRect(0, 0, 4, 4)
+  const texture = new THREE.Texture<HTMLCanvasElement | HTMLImageElement>(placeholder)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 8
+  texture.needsUpdate = true
+  const image = new Image()
+  image.crossOrigin = 'anonymous'
+  image.onload = () => {
+    // The GPU storage was sized for the placeholder: free it so the next
+    // upload allocates it at the cover's size.
+    texture.dispose()
+    texture.image = image
+    texture.needsUpdate = true
+  }
+  image.src = coverUrl(album)
+  return texture
 }
 
 /**
@@ -531,7 +445,7 @@ export function sceneTexture(key: TextureKey, palette: Palette): THREE.Texture {
   } else if (key === 'notebook') {
     make = notebookTexture
   } else if (key.startsWith('print')) {
-    make = () => printTexture(Number(key.slice(5)))
+    make = () => coverTexture(WALL_COVERS[Number(key.slice(5))])
   } else {
     make = () => canTexture(CANS[Number(key.slice(3))])
   }

@@ -41,13 +41,13 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
   - À gauche, les 8 canettes QDOL Pokémon empilées sur deux rangs (`15-canettes.jpg`). En haut : Carapuce, Salamèche, Pikachu (canette verte), Carapuce. En bas : Psykokwak, Bulbizarre, Pikachu (canette rouge), Rondoudou. Dans la vraie pièce elles sont sur le mur de gauche.
   - Au centre, la LEGO Speed Champions Porsche 963 (24 h du Mans), nez à gauche (`09-porsche.jpg`).
   - À droite (`12-etagere-roses.jpg`) : une grande canette rose (Squid Game), deux roses LEGO dans un verre Coca-Cola fumé, une peluche Lapin Crétin en costume gris.
-  - Les personnages des canettes et les pochettes sont évoqués (couleurs, formes simples), pas reproduits : le dépôt est public.
+  - Les personnages des canettes sont évoqués (couleurs, formes simples), pas reproduits : le dépôt est public.
 - **La chaise** : chaise ergonomique en maille blanche et grise, appuie-tête, accoudoirs gris, piètement chromé (`02-chaise.jpg`).
 
 ### Mur de droite
 
 - Un radiateur blanc en fonte, à lamelles.
-- Au-dessus, trois pochettes d'albums carrées imprimées sur plexiglas (`13-cadres.jpg`) : Trinity de Laylow, Mobius de Rounhaa et un album de Josman (à confirmer avec Thibaut lequel est lequel).
+- Au-dessus, trois pochettes d'albums carrées imprimées sur plexiglas (`13-cadres.jpg`) : en haut à gauche M.A.N (Black Roses & Lost Feelings) de Josman (la pochette des singles, l'homme aux roses dans le brouillard), en bas à gauche TRINITY de Laylow, à droite MÖBIUS de Rounhaa. Les vraies pochettes sont chargées depuis le CDN d'images de Deezer (`src/data/albums.ts`, décidé le 2026-12-07), pas commitées.
 - Dans le coin, l'arbre à chat gris (`14-arbre-a-chat.jpg`) : une maisonnette à porte en arche sur pieds, des poteaux en sisal, une marche, un panier rond en haut, des pompons ; un coussin rond moelleux au sol devant. **Le chat de Thibaut est dessus** : un souhait fort. C'est un chat de gouttière noir, yeux ronds ambrés (`16-chat.jpg`).
 - L'étagère industrielle (métal noir et bois) est sur le mur suivant dans la vraie pièce (`03-…jpg`). Elle pourra servir aux collections plus tard.
 
