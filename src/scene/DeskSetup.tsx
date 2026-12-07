@@ -32,24 +32,12 @@ function Tower() {
       {[0.2, 0.33].map((y) => (
         <Part key={y} shape={{ circle: [0.062, 28] }} position={[0, y, front + 0.0035]} tint="#2c2933" plain />
       ))}
-      {/* Stickers on the bottom band. */}
+      {/* Stickers on the bottom band, from the Three.js conference. */}
       <Part
-        shape={{ box: [0.05, 0.034, 0.002], radius: 0.006 }}
-        position={[-0.05, 0.072, front + 0.001]}
-        tint="#f4f1ea"
-        plain
-      />
-      <Part
-        shape={{ box: [0.07, 0.022, 0.002], radius: 0.008 }}
-        position={[-0.045, 0.032, front + 0.001]}
-        tint="#f07cb4"
-        plain
-      />
-      <Part shape={{ circle: [0.026, 20] }} position={[0.045, 0.05, front + 0.0025]} tint="#b8a6d9" plain />
-      <Part
-        shape={{ box: [0.012, 0.05, 0.002], radius: 0.004 }}
-        position={[w / 2 - 0.01, 0.05, front + 0.001]}
-        tint="#5aa8e6"
+        shape={{ plane: [w - 0.02, band - 0.012] }}
+        position={[0, band / 2 + 0.002, front + 0.0006]}
+        tint="#ffffff"
+        map="stickers"
         plain
       />
       {/* Webcam: a round body facing the room, clipped on the back edge. */}

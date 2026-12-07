@@ -27,7 +27,7 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
 
 - **Le bureau** : 2 caissons IKEA Alex noirs à 5 tiroirs, un à chaque bout, et dessus un plan de travail de cuisine IKEA effet noyer.
 - **Sur le bureau, de gauche à droite** (photo de dessus : `06-bureau-dessus.jpg`) :
-  - la tour du PC fixe, noire, façade en grille sur trois ventilateurs, des stickers sur le bandeau du bas (`07-tour.jpg`), et une webcam ronde pincée à l'arrière du dessus ;
+  - la tour du PC fixe, noire, façade en grille sur trois ventilateurs, des stickers sur le bandeau du bas (`07-tour.jpg`), ramenés de la conférence Three.js à Paris à laquelle Thibaut a participé (`19-stickers-threejs-conf.webp`, [herve.paris](https://herve.paris/our-work/three-js-conference)) : le « hv » de l'agence, « Born to code », un petit écusson noir, la boule à facettes à lunettes de soleil. Évoqués, pas copiés, et une webcam ronde pincée à l'arrière du dessus ;
   - une gourde isotherme noire (500 ml, bouchon acier) dans le porte-gobelet IKEA LÅNESPELARE noir, pincé au bord avant du plateau ;
   - un bras d'écran à un seul mât : un plateau qui tient le MacBook Pro M1 Pro en l'air, à gauche de l'écran, tourné vers la chaise (`08-ecrans.jpg`) ;
   - l'écran principal TCL 24G645 (24 pouces), avec la lightbar Xiaomi posée dessus ; seul lui fait face à la place de Thibaut ;
