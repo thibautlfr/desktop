@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { BACK, DESK, MONITOR } from './dims'
 import { Model } from './Model'
 import { Part } from './Part'
-import { useView } from './view'
+import { PORTFOLIO_ORIGIN, useView } from './view'
 
 const TOP = DESK.top
 
@@ -259,8 +259,14 @@ function Monitor() {
         >
           <iframe
             className="screen__frame"
-            src="https://thibaut-lefrancois.com"
+            src={PORTFOLIO_ORIGIN}
             title="Portfolio de Thibaut Lefrançois"
+            // A click in the page gives it the keyboard; leaving the panel
+            // takes it back, for Escape.
+            onMouseLeave={(event) => {
+              event.currentTarget.blur()
+              window.focus()
+            }}
             width={pagePx}
             height={Math.round((pagePx * (h - 0.024)) / panelWidth)}
             loading="eager"

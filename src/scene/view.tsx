@@ -14,19 +14,31 @@ interface ViewState {
 
 const ViewContext = createContext<ViewState | null>(null)
 
+/** The portfolio on the monitor, and what it sends when Escape is pressed in it. */
+export const PORTFOLIO_ORIGIN = 'https://thibaut-lefrancois.com'
+const STAND_MESSAGE = 'desktop:stand'
+
 export function ViewProvider({ children }: { children: ReactNode }) {
   const [seated, setSeated] = useState(false)
   const progress = useRef(0)
 
-  // Escape stands up, unless the focus is inside the portfolio's frame:
-  // its keys stay in the frame, hence the button too.
+  // Escape stands up. Inside the portfolio's frame the keys stay in the
+  // frame: the portfolio passes Escape on as a message, and the monitor
+  // hands the keyboard back as soon as the mouse leaves the panel.
   useEffect(() => {
     if (!seated) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setSeated(false)
     }
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin === PORTFOLIO_ORIGIN && event.data === STAND_MESSAGE) setSeated(false)
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('message', onMessage)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('message', onMessage)
+    }
   }, [seated])
 
   const value = useMemo(
