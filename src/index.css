@@ -128,17 +128,6 @@ body {
   font-weight: 600;
 }
 
-.title__hint + .title__hint {
-  margin-top: 4px;
-}
-
-.title__hint {
-  margin: 10px 0 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--coral);
-}
-
 .back {
   position: fixed;
   right: 28px;
