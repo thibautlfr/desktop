@@ -11,7 +11,7 @@ Le bureau de Thibaut Lefrançois recréé en 3D dans le navigateur : une pièce 
 
 `refs/` contient des photos de la pièce et des captures de sites tiers : on ne les commite jamais, le dépôt est public.
 
-Seule exception (décidée le 2026-12-08) : les quelques visuels que la pièce affiche, les pochettes des vinyles (`public/covers`), les graphiques des planches de skate (`public/decks`) les jaquettes des jeux (`public/games`, accepté par Thibaut le même jour tant que ça ne pèse pas trop : 19 jaquettes ≈ 1 Mo) et l'impression du tapis (`public/mat.webp`, ajoutée à la main, pas par `pnpm images`), sont commités pour ne pas dépendre des CDN. `pnpm images` les télécharge depuis les sources notées dans `src/data/records.ts`, `src/data/decks.ts` et `src/data/games.ts` ; le relancer après avoir ajouté un album, une planche ou un jeu (il réécrit aussi les fichiers existants : ne garder que les nouveaux). Le code est sous licence MIT (`LICENSE`) ; ces images appartiennent à leurs ayants droit et en sont exclues, comme le dit `LICENSE`.
+Seule exception (décidée le 2026-12-08) : les quelques visuels que la pièce affiche, les pochettes des vinyles (`public/covers`), les graphiques des planches de skate (`public/decks`) les jaquettes des jeux (`public/games`, accepté par Thibaut le même jour tant que ça ne pèse pas trop : 19 jaquettes ≈ 1 Mo) l'impression du tapis (`public/mat.webp`, ajoutée à la main) et celle du plateau (`public/worktop.webp`, voir le bureau ci-dessous), qui ne passent pas par `pnpm images`, sont commités pour ne pas dépendre des CDN. `pnpm images` les télécharge depuis les sources notées dans `src/data/records.ts`, `src/data/decks.ts` et `src/data/games.ts` ; le relancer après avoir ajouté un album, une planche ou un jeu (il réécrit aussi les fichiers existants : ne garder que les nouveaux). Le code est sous licence MIT (`LICENSE`) ; ces images appartiennent à leurs ayants droit et en sont exclues, comme le dit `LICENSE`.
 
 - `refs/piece/` : les photos de la vraie pièce. `01-bureau.jpg` est la photo de référence du bureau.
 - `refs/inspirations/` :
@@ -27,7 +27,7 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
 
 ### Mur du bureau (priorité de la V0)
 
-- **Le bureau** : 2 caissons IKEA Alex noirs à 5 tiroirs, un à chaque bout, et dessus un plan de travail de cuisine IKEA effet noyer.
+- **Le bureau** : 2 caissons IKEA Alex noirs à 5 tiroirs, un à chaque bout, et dessus un plan de travail de cuisine IKEA effet noyer. Le plateau porte sa vraie impression depuis le 2026-12-08 : `public/worktop.webp`, fabriquée par `node scripts/worktop.mjs` à partir d'un carré du stratifié fourni par Thibaut (`refs/textures/worktop-swatch.webp`) : le carré couvre toute la profondeur, le fil court dans la longueur, et les raccords suivent le fil.
 - **Sur le bureau, de gauche à droite** (photo de dessus : `06-bureau-dessus.jpg`) :
   - la tour du PC fixe, noire, façade en grille sur trois ventilateurs au-dessus d'un bandeau uni (`07-tour.jpg`), et une webcam ronde pincée à l'arrière du dessus. Les stickers de la Three.js Conf du bandeau ont été retirés le 2026-12-08, tout comme les disques des ventilateurs : Thibaut n'en veut plus pour l'instant (voir « Plus tard ») ;
   - une gourde isotherme noire (500 ml, bouchon acier) dans le porte-gobelet IKEA LÅNESPELARE noir, pincé au bord avant du plateau ;

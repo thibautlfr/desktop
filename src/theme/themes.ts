@@ -82,7 +82,7 @@ const base: Palette = {
   floor: '#f2a65e',
   floorSeam: '#c97735',
   slab: INK,
-  worktop: '#a9532c',
+  worktop: '#61493b',
   alex: '#2a2730',
   alexHandle: INK,
   black: '#2a2730',

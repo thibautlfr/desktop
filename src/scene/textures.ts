@@ -777,6 +777,7 @@ function vinylTexture() {
 export type TextureKey =
   | 'floor'
   | 'mat'
+  | 'worktop'
   | 'laptop'
   | 'notebook'
   | 'vinyl'
@@ -802,6 +803,8 @@ export function sceneTexture(key: TextureKey, palette: Palette): THREE.Texture {
     make = () => floorTexture(palette.floor, palette.floorSeam)
   } else if (key === 'mat') {
     make = () => imageTexture('/mat.webp', palette.mat)
+  } else if (key === 'worktop') {
+    make = () => imageTexture('/worktop.webp', palette.worktop)
   } else if (key === 'laptop') {
     make = laptopTexture
   } else if (key === 'notebook') {
