@@ -21,7 +21,7 @@ const TOP = DESK.top
 
 /** The turntable: its centre on the desk. */
 const DECK = {
-  x: DESK.right - 0.39,
+  x: DESK.right - 0.55,
   z: BACK + 0.235,
   width: 0.42,
   depth: 0.34,
@@ -35,19 +35,26 @@ const ARM = { x: 0.15, z: -0.1, height: 0.043, length: 0.205, play: -0.58 }
 
 /** The crate at the end of the desk. */
 const CRATE = {
-  x: DESK.right - 0.085,
+  x: DESK.right - 0.015 - 0.132,
   z: BACK + 0.235,
-  width: 0.15,
+  width: 0.264,
   depth: 0.35,
-  height: 0.19,
+  height: 0.17,
   wall: 0.012,
 }
 
 const SLEEVE = 0.315
 const DISC = 0.15
-/** Records lean to the wall, or towards the turntable when dug through. */
-const LEAN_BACK = -0.13
-const LEAN_FORWARD = 0.2
+/**
+ * The records lean back against the crate's back wall, each on the one
+ * behind it. Dug through, the ones in front of the record under the
+ * pointer fall forward against the front wall: the crate is wide enough
+ * for both stacks, and the gap between them shows the cover.
+ */
+const LEAN_BACK = 0.25
+const LEAN_FORWARD = 0.3
+/** From one sleeve to the next, across the stack. */
+const STACK = 0.0065
 
 /** Seconds from the crate to the stylus down, and how far through the record the move ends. */
 const DECK_SECONDS = 2.2
@@ -76,10 +83,20 @@ const STAND_UP = axisAngle(X, Math.PI / 2)
 
 const smooth = (t: number) => t * t * (3 - 2 * t)
 
-/** Where a record stands in the crate: its bottom in its slot, leaning, maybe lifted. */
-function cratePose(index: number, lean: number, lift: number): Pose {
-  const inner = CRATE.x - CRATE.width / 2 + CRATE.wall
-  const bottom = new THREE.Vector3(inner + 0.012 + index * 0.0112, TOP + CRATE.wall, CRATE.z)
+/**
+ * Where a record stands in the crate, from leaning back (fall 0) to fallen
+ * forward (fall 1), maybe lifted. The sleeve at each end of a stack rests
+ * on the wall's top edge, the others on it: none goes through a wall.
+ */
+function cratePose(index: number, fall: number, lift: number): Pose {
+  const left = CRATE.x - CRATE.width / 2 + CRATE.wall
+  const right = CRATE.x + CRATE.width / 2 - CRATE.wall
+  const wall = CRATE.height - CRATE.wall
+  const back = right - wall * Math.tan(LEAN_BACK) - 0.004 - (RECORDS.length - 1 - index) * (STACK / Math.cos(LEAN_BACK))
+  const front = left + wall * Math.tan(LEAN_FORWARD) + 0.004 + index * (STACK / Math.cos(LEAN_FORWARD))
+  const f = smooth(fall)
+  const lean = THREE.MathUtils.lerp(-LEAN_BACK, LEAN_FORWARD, f)
+  const bottom = new THREE.Vector3(THREE.MathUtils.lerp(back, front, f), TOP + CRATE.wall, CRATE.z)
   const tilt = axisAngle(Z, lean)
   const up = new THREE.Vector3(0, SLEEVE / 2 + lift, 0).applyQuaternion(tilt)
   return { position: bottom.add(up), quaternion: tilt.multiply(FACE_LEFT) }
@@ -237,7 +254,7 @@ function Crate() {
  * in front of it fall forward to show its cover.
  */
 const DIG = {
-  from: CRATE.x - CRATE.width / 2 - 0.05,
+  from: CRATE.x - CRATE.width / 2 - 0.06,
   to: CRATE.x + CRATE.width / 2,
   height: SLEEVE + 0.1,
 }
@@ -337,7 +354,7 @@ export function Vinyls() {
   const sleeves = useRef<(THREE.Group | null)[]>([])
   const discs = useRef<(THREE.Group | null)[]>([])
   const spins = useRef<(THREE.Group | null)[]>([])
-  const leans = useRef(RECORDS.map(() => LEAN_BACK))
+  const falls = useRef(RECORDS.map(() => 0))
   const lifts = useRef(RECORDS.map(() => 0))
   /** The record out of the crate, and how far it is from the crate (0) to playing (ARM_END). */
   const deck = useRef<{ index: number | null; progress: number; down: boolean; speed: number }>({
@@ -370,6 +387,8 @@ export function Vinyls() {
         target === state.index
           ? Math.min(ARM_END, state.progress + delta * rate)
           : Math.max(0, state.progress - delta * rate * 1.4)
+      // Back in its slot: the deck is free for the next one.
+      if (target !== state.index && state.progress === 0) state.index = null
     }
     const down = state.index !== null && state.progress >= ARM_END
     if (down !== state.down) {
@@ -386,9 +405,9 @@ export function Vinyls() {
       if (!sleeve || !disc) return
       // Digging: the records in front of the one under the pointer fall forward.
       const forward = dug.current !== null && i < dug.current && i !== state.index
-      leans.current[i] = THREE.MathUtils.damp(leans.current[i], forward ? LEAN_FORWARD : LEAN_BACK, 12, delta)
+      falls.current[i] = THREE.MathUtils.damp(falls.current[i], forward ? 1 : 0, 12, delta)
       lifts.current[i] = THREE.MathUtils.damp(lifts.current[i], dug.current === i ? 0.06 : 0, 12, delta)
-      const inCrate = cratePose(i, leans.current[i], lifts.current[i])
+      const inCrate = cratePose(i, falls.current[i], lifts.current[i])
 
       if (i !== state.index) {
         sleeve.position.copy(inCrate.position)
