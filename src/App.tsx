@@ -2,11 +2,15 @@ import { Canvas } from '@react-three/fiber'
 import { Suspense } from 'react'
 import { BakeExporter } from './bake/BakeExporter'
 import { Experience } from './scene/Experience'
+import { useView, ViewProvider } from './scene/view'
 import { ThemeProvider, useTheme } from './theme/ThemeContext'
 import { finishes, palettes, type Finish, type PaletteName } from './theme/themes'
 
 /** `pnpm bake` opens the page with ?bake=export to hand the room to Blender. */
-const exporting = new URLSearchParams(window.location.search).get('bake') === 'export'
+const params = new URLSearchParams(window.location.search)
+const exporting = params.get('bake') === 'export'
+/** The palette and finish switches are a work tool: in dev, or with ?settings. */
+const showSettings = import.meta.env.DEV || params.has('settings')
 
 function Settings() {
   const { theme, setPalette, setFinish } = useTheme()
@@ -59,36 +63,56 @@ function Settings() {
 }
 
 function Overlay() {
+  const { seated, stand } = useView()
   return (
     <>
-      <header className="title">
+      {/* Seated, the title steps aside: it would cover the portfolio. */}
+      <header className={seated ? 'title title--away' : 'title'}>
         <h1 className="title__name">desktop</h1>
         <p className="title__line">Le bureau de Thibaut Lefrançois, en 3D</p>
+        <p className="title__hint">
+          <span aria-hidden="true">→ </span>Clique sur l'écran pour t'asseoir
+        </p>
       </header>
-      <Settings />
+      {seated ? (
+        <button type="button" className="back" onClick={stand}>
+          Revenir à la pièce
+          <kbd className="back__key">Échap</kbd>
+        </button>
+      ) : (
+        showSettings && <Settings />
+      )}
     </>
+  )
+}
+
+function Stage() {
+  const { seated } = useView()
+  return (
+    <div className={seated ? 'stage stage--seated' : 'stage'}>
+      <Canvas
+        shadows
+        flat
+        dpr={[1, 2]}
+        camera={{ position: [-6, 5.4, 6], fov: 12, near: 0.05, far: 80 }}
+        gl={{ antialias: false, alpha: true, stencil: false }}
+      >
+        <Suspense fallback={null}>
+          <Experience />
+          {exporting && <BakeExporter />}
+        </Suspense>
+      </Canvas>
+    </div>
   )
 }
 
 export default function App() {
   return (
     <ThemeProvider>
-      <div className="stage">
-        <Canvas
-          orthographic
-          shadows
-          flat
-          dpr={[1, 2]}
-          camera={{ position: [-6, 5.4, 6], zoom: 150, near: 0.1, far: 40 }}
-          gl={{ antialias: false, alpha: true, stencil: false }}
-        >
-          <Suspense fallback={null}>
-            <Experience />
-            {exporting && <BakeExporter />}
-          </Suspense>
-        </Canvas>
-      </div>
-      <Overlay />
+      <ViewProvider>
+        <Stage />
+        <Overlay />
+      </ViewProvider>
     </ThemeProvider>
   )
 }

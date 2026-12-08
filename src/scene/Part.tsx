@@ -1,9 +1,9 @@
-import { Outlines } from '@react-three/drei'
 import { createContext, forwardRef, useContext, useMemo, type ReactNode } from 'react'
 import * as THREE from 'three'
 import type { ThreeElements } from '@react-three/fiber'
 import { useTheme } from '../theme/ThemeContext'
 import type { Palette } from '../theme/themes'
+import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { roundedBox } from './roundedBox'
 import { sceneTexture, type TextureKey } from './textures'
 
@@ -25,11 +25,48 @@ export type Shape =
   /** Flat faces facing +z: screens, prints, the mat's cloth. */
   | { plane: [width: number, height: number] }
   | { circle: [radius: number, segments?: number] }
+  /**
+   * A flat outline in the floor's plane (x, z), stood up to a height with
+   * every edge rounded: pieces no box can make in one, like the L of the
+   * trim on top of the walls. The outline is the footprint shrunk by the
+   * radius on every side; the rounding grows it back.
+   */
+  | { outline: [x: number, z: number][]; height: number; radius: number }
 
 /** A palette role, or a raw colour for the few one-off cases. */
 export type Tint = keyof Palette | `#${string}`
 
 const geometryCache = new Map<string, THREE.BufferGeometry>()
+
+/**
+ * The outline as a shape, drawn in (x, -z) since the extrusion is stood
+ * up along +y. The bevel offsets the outline without rounding its corners,
+ * so each outward corner gets a small fillet here, which the bevel grows
+ * into a round corner; inward corners stay sharp, or the offset would
+ * fold over itself.
+ */
+function roundedFootprint(outline: [number, number][], fillet = 0.004) {
+  const points = outline.map(([x, z]) => new THREE.Vector2(x, -z))
+  const clockwise = THREE.ShapeUtils.isClockWise(points)
+  const footprint = new THREE.Shape()
+  points.forEach((point, i) => {
+    const previous = points[(i + points.length - 1) % points.length]
+    const next = points[(i + 1) % points.length]
+    const toPrevious = previous.clone().sub(point).normalize()
+    const toNext = next.clone().sub(point).normalize()
+    const turn = toPrevious.x * toNext.y - toPrevious.y * toNext.x
+    const outward = clockwise ? turn > 0 : turn < 0
+    const start = outward ? point.clone().addScaledVector(toPrevious, fillet) : point
+    if (i === 0) footprint.moveTo(start.x, start.y)
+    else footprint.lineTo(start.x, start.y)
+    if (outward) {
+      const end = point.clone().addScaledVector(toNext, fillet)
+      footprint.quadraticCurveTo(point.x, point.y, end.x, end.y)
+    }
+  })
+  footprint.closePath()
+  return footprint
+}
 
 function geometryFor(shape: Shape): THREE.BufferGeometry {
   const key = JSON.stringify(shape)
@@ -56,6 +93,23 @@ function geometryFor(shape: Shape): THREE.BufferGeometry {
   } else if ('cone' in shape) {
     const [r, h, s = 16] = shape.cone
     geometry = new THREE.ConeGeometry(r, h, s)
+  } else if ('outline' in shape) {
+    const { outline, height, radius } = shape
+    geometry = new THREE.ExtrudeGeometry(roundedFootprint(outline), {
+      depth: Math.max(height - 2 * radius, 0.0005),
+      bevelEnabled: true,
+      bevelThickness: radius,
+      bevelSize: radius,
+      bevelSegments: 12,
+      curveSegments: 6,
+    })
+    geometry.rotateX(-Math.PI / 2)
+    geometry.translate(0, -height / 2 + radius, 0)
+    // The extrusion comes as loose, flat-shaded triangles. Smooth it except
+    // at real creases, then weld it: the bake unwraps connected faces as one
+    // island, and loose slivers each got an island thinner than a texel.
+    geometry.deleteAttribute('uv')
+    geometry = mergeVertices(toCreasedNormals(geometry, Math.PI / 5))
   } else if ('plane' in shape) {
     geometry = new THREE.PlaneGeometry(...shape.plane)
   } else if ('circle' in shape) {
@@ -67,17 +121,6 @@ function geometryFor(shape: Shape): THREE.BufferGeometry {
   }
   geometryCache.set(key, geometry)
   return geometry
-}
-
-let toonRamp: THREE.DataTexture | null = null
-function getToonRamp() {
-  if (toonRamp) return toonRamp
-  const steps = new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 255, 255, 255, 255])
-  toonRamp = new THREE.DataTexture(steps, 3, 1, THREE.RGBAFormat)
-  toonRamp.minFilter = THREE.NearestFilter
-  toonRamp.magFilter = THREE.NearestFilter
-  toonRamp.needsUpdate = true
-  return toonRamp
 }
 
 /**
@@ -119,13 +162,8 @@ interface SurfaceProps {
 }
 
 export function Surface({ color, map, glow, side }: SurfaceProps) {
-  const { theme } = useTheme()
   if (glow)
     return <meshBasicMaterial color={map ? '#ffffff' : color} map={map ?? null} toneMapped={false} side={side} />
-  if (theme.finish === 'toon')
-    return (
-      <meshToonMaterial color={map ? '#ffffff' : color} map={map ?? null} gradientMap={getToonRamp()} side={side} />
-    )
   return (
     <meshStandardMaterial
       color={map ? '#ffffff' : color}
@@ -145,14 +183,12 @@ export interface PartProps extends MeshProps {
   map?: TextureKey
   glow?: boolean
   cull?: 'up'
-  /** No cartoon outline: tiny or busy parts. */
-  plain?: boolean
   children?: ReactNode
 }
 
 /** One smooth low-poly piece of the room, dressed by the current style. */
 export const Part = forwardRef<THREE.Mesh, PartProps>(function Part(
-  { shape, tint, map, glow, cull, plain, children, ...props },
+  { shape, tint, map, glow, cull, children, ...props },
   ref,
 ) {
   const { theme } = useTheme()
@@ -162,29 +198,12 @@ export const Part = forwardRef<THREE.Mesh, PartProps>(function Part(
   const texture = map ? sceneTexture(map, theme.palette) : null
   const bake: BakeInfo = { tint, map, glow, live, cull }
 
-  const outlineThickness = useMemo(() => {
-    if (!theme.outline || plain) return 0
-    let size = 1
-    if ('box' in shape) size = Math.min(...shape.box)
-    else if ('cylinder' in shape) size = Math.min(shape.cylinder[2], shape.cylinder[0] * 2 || shape.cylinder[1] * 2)
-    else if ('sphere' in shape) size = shape.sphere[0] * 2
-    else if ('dome' in shape) size = shape.dome[0]
-    else if ('ico' in shape) size = shape.ico[0] * 2
-    else if ('cone' in shape) size = shape.cone[0] * 2
-    else if ('torus' in shape) size = shape.torus[1] * 2
-    else return 0
-    return Math.min(theme.outline.thickness, Math.max(0.003, size * 0.35))
-  }, [shape, theme.outline, plain])
-
   // Baked: the room is drawn from the bake file, only what moves stays.
   if (theme.finish === 'baked' && !live) return null
 
   return (
     <mesh ref={ref} geometry={geometry} castShadow={!glow} receiveShadow userData={{ bake }} {...props}>
       <Surface color={color} map={texture} glow={glow} />
-      {theme.outline && outlineThickness > 0 && (
-        <Outlines thickness={outlineThickness} color={theme.outline.color} angle={Math.PI} />
-      )}
       {children}
     </mesh>
   )

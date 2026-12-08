@@ -8,7 +8,7 @@ The scene follows the real room: when the setup changes in real life, it changes
 
 The desk wall and the right wall of the room, seen in isometric view: the desk and everything on it, the floating shelves, the chair, the radiator, three framed album covers and the cat tree with the cat on top. Every object is a smooth low-poly volume built in code with React Three Fiber.
 
-The room is a colourful cartoon; the interface around it wears the art direction of [thibaut-lefrancois.com](https://thibaut-lefrancois.com). The default is the Shader palette with the baked light. The panel at the bottom right still switches palettes and finishes, as do `?palette=tomate|shader|framboise|sapin` and `?finish=baked|soft|toon`.
+The room is a colourful cartoon; the interface around it is paper labels held on the scene by masking tape. The default is the Shader palette with the baked light. In development (or with `?settings`), the panel at the bottom right switches palettes and finishes, as do `?palette=tomate|shader|framboise|sapin` and `?finish=baked|soft`.
 
 ## Run it
 
@@ -20,6 +20,8 @@ pnpm dev
 ## Deploy
 
 Every push to `main` builds the site and publishes it to GitHub Pages, at [desktop.thibaut-lefrancois.com](https://desktop.thibaut-lefrancois.com) (`.github/workflows/deploy.yml`). The baked light and the models are committed, so the deploy needs no Blender: bake and model locally, commit, push.
+
+Work goes to `develop`. `main` only receives batches of changes, through a pull request from `develop` merged with a merge commit. Before each release, bring what describes the room up to date: `pnpm bake` at full quality, `pnpm og` for the link preview, and the text about the room in `index.html` (the hidden `.about` section and `og:image:alt`).
 
 ## Link preview
 

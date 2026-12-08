@@ -38,7 +38,6 @@ function Shelf({
             shape={{ box: [0.026, STRAP, 0.004], radius: 0.0015 }}
             position={[0, STRAP / 2 - THICK / 2, -DEPTH / 2 + 0.002]}
             tint="bracket"
-            plain
           />
           {/* The band down to the front edge. */}
           <Part
@@ -46,20 +45,17 @@ function Shelf({
             position={[0, STRAP / 2, 0]}
             rotation={[Math.atan2(rise, run), 0, 0]}
             tint="bracket"
-            plain
           />
           {/* Round the front edge and under the board. */}
           <Part
             shape={{ box: [0.026, THICK + 0.008, 0.004], radius: 0.0015 }}
             position={[0, 0, DEPTH / 2 + 0.002]}
             tint="bracket"
-            plain
           />
           <Part
             shape={{ box: [0.026, 0.004, DEPTH + 0.004], radius: 0.0015 }}
             position={[0, -THICK / 2 - 0.002, 0]}
             tint="bracket"
-            plain
           />
         </group>
       ))}
@@ -86,7 +82,7 @@ function Cans() {
             rotation={[0, Math.PI - 0.3, 0]}
           >
             <Part shape={{ cylinder: [r, r, h, 24] }} tint="#ffffff" map={`can${i}`} />
-            <Part shape={{ cylinder: [r * 0.82, r, 0.006, 24] }} position={[0, h / 2 + 0.003, 0]} tint="chrome" plain />
+            <Part shape={{ cylinder: [r * 0.82, r, 0.006, 24] }} position={[0, h / 2 + 0.003, 0]} tint="chrome" />
           </group>
         )
       })}
@@ -106,8 +102,8 @@ function Porsche() {
   return (
     <group rotation={[0, 0.18, 0]}>
       {/* Floor and splitter. */}
-      <Part shape={{ box: [0.19, 0.008, 0.066], radius: 0.002 }} position={[0, 0.01, 0]} tint={c.black} plain />
-      <Part shape={{ box: [0.03, 0.004, 0.07], radius: 0.0015 }} position={[-0.1, 0.008, 0]} tint={c.black} plain />
+      <Part shape={{ box: [0.19, 0.008, 0.066], radius: 0.002 }} position={[0, 0.01, 0]} tint={c.black} />
+      <Part shape={{ box: [0.03, 0.004, 0.07], radius: 0.0015 }} position={[-0.1, 0.008, 0]} tint={c.black} />
       {/* Wheels. */}
       {[-0.058, 0.058].flatMap((wx) =>
         [-1, 1].map((side) => (
@@ -122,27 +118,26 @@ function Porsche() {
       )}
       {/* White nose and front wheel arches. */}
       <Part shape={{ box: [0.07, 0.026, 0.066], radius: 0.009 }} position={[-0.062, 0.03, 0]} tint={c.white} />
-      <Part shape={{ box: [0.022, 0.012, 0.066], radius: 0.004 }} position={[-0.088, 0.018, 0]} tint={c.red} plain />
+      <Part shape={{ box: [0.022, 0.012, 0.066], radius: 0.004 }} position={[-0.088, 0.018, 0]} tint={c.red} />
       {/* Red flanks, orange stripes. */}
       <Part shape={{ box: [0.08, 0.02, 0.066], radius: 0.006 }} position={[0.012, 0.025, 0]} tint={c.red} />
-      <Part shape={{ box: [0.05, 0.006, 0.067], radius: 0.002 }} position={[0.02, 0.02, 0]} tint={c.orange} plain />
+      <Part shape={{ box: [0.05, 0.006, 0.067], radius: 0.002 }} position={[0.02, 0.02, 0]} tint={c.orange} />
       {/* Canopy. */}
       <Part shape={{ box: [0.06, 0.026, 0.042], radius: 0.011 }} position={[-0.016, 0.048, 0]} tint={c.glass} />
       {/* Black tail and red engine cover. */}
       <Part shape={{ box: [0.06, 0.026, 0.066], radius: 0.007 }} position={[0.064, 0.03, 0]} tint={c.black} />
-      <Part shape={{ box: [0.05, 0.006, 0.05], radius: 0.002 }} position={[0.06, 0.045, 0]} tint={c.red} plain />
+      <Part shape={{ box: [0.05, 0.006, 0.05], radius: 0.002 }} position={[0.06, 0.045, 0]} tint={c.red} />
       {/* Fin and rear wing. */}
-      <Part shape={{ box: [0.07, 0.03, 0.004], radius: 0.0015 }} position={[0.05, 0.06, 0]} tint={c.black} plain />
+      <Part shape={{ box: [0.07, 0.03, 0.004], radius: 0.0015 }} position={[0.05, 0.06, 0]} tint={c.black} />
       {[-1, 1].map((side) => (
         <Part
           key={side}
           shape={{ box: [0.026, 0.05, 0.005], radius: 0.002 }}
           position={[0.088, 0.058, side * 0.032]}
           tint={c.black}
-          plain
         />
       ))}
-      <Part shape={{ box: [0.026, 0.006, 0.07], radius: 0.002 }} position={[0.088, 0.082, 0]} tint={c.black} plain />
+      <Part shape={{ box: [0.026, 0.006, 0.07], radius: 0.002 }} position={[0.088, 0.082, 0]} tint={c.black} />
     </group>
   )
 }
@@ -151,7 +146,7 @@ function Porsche() {
 function Rose({ lean, height }: { lean: number; height: number }) {
   return (
     <group rotation={[0, 0, lean]}>
-      <Part shape={{ cylinder: [0.004, 0.004, height, 6] }} position={[0, height / 2, 0]} tint="#1f5a34" plain />
+      <Part shape={{ cylinder: [0.004, 0.004, height, 6] }} position={[0, height / 2, 0]} tint="#1f5a34" />
       {[0.45, 0.62, 0.8].map((at, i) => (
         <Part
           key={i}
@@ -159,7 +154,6 @@ function Rose({ lean, height }: { lean: number; height: number }) {
           position={[(i % 2 ? 1 : -1) * 0.02, height * at, 0]}
           rotation={[0, i * 0.9, (i % 2 ? -1 : 1) * 0.5]}
           tint="stem"
-          plain
         />
       ))}
       <group position={[0, height + 0.03, 0]}>
@@ -185,7 +179,7 @@ function RosesCanTiplouf() {
     <group>
       {/* Tall pink can. */}
       <Part shape={{ cylinder: [0.033, 0.033, 0.168, 20] }} position={[-0.17, 0.084, 0.01]} tint="pinkCan" />
-      <Part shape={{ cylinder: [0.027, 0.033, 0.008, 20] }} position={[-0.17, 0.172, 0.01]} tint="chrome" plain />
+      <Part shape={{ cylinder: [0.027, 0.033, 0.008, 20] }} position={[-0.17, 0.172, 0.01]} tint="chrome" />
       {/* The contour glass. */}
       <group position={[-0.07, 0, 0]}>
         <Part shape={{ cylinder: [0.03, 0.032, 0.02, 20] }} position={[0, 0.01, 0]} tint="#7a6f8c" />

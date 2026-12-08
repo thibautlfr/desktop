@@ -32,3 +32,23 @@ export const DESK = {
     return BACK + 0.01 + this.depth / 2
   },
 }
+
+/** The TCL 24G645 on its arm: the panel's centre and size. */
+export const MONITOR = {
+  x: DESK.centerX - 0.02,
+  y: DESK.top + 0.2 + 0.161,
+  z: BACK + 0.13,
+  width: 0.545,
+  height: 0.322,
+}
+
+/**
+ * The desk chair, pulled back and turned toward the right: the camera
+ * glides over its spot on the way to the monitor, and the headrest stands
+ * clear of that path (34 to 49 cm, whatever angle the visitor left from).
+ */
+export const CHAIR = {
+  x: DESK.centerX + 0.21,
+  z: DESK.front + 0.56,
+  rotation: 0.5,
+}

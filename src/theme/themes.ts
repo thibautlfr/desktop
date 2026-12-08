@@ -7,7 +7,7 @@
  */
 
 export type PaletteName = 'tomate' | 'shader' | 'framboise' | 'sapin'
-export type Finish = 'baked' | 'soft' | 'toon'
+export type Finish = 'baked' | 'soft'
 
 /** Every colour the scene uses, by role. Objects ask for a role, never a hex. */
 export interface Palette {
@@ -199,18 +199,11 @@ export const lighting: Record<Finish, Lighting> = {
     fill: { color: '#ffe6f0', intensity: 0.35, position: [4, 2.5, 5] },
     lightbar: { color: '#fff4d6', intensity: 0.45 },
   },
-  toon: {
-    hemisphere: 1.35,
-    sun: { color: '#fff1d6', intensity: 2.1, position: [-3, 6.5, 3.5] },
-    fill: { color: '#ffd6e8', intensity: 0.4, position: [4, 2.5, 5] },
-    lightbar: { color: '#fff1a8', intensity: 0.9 },
-  },
 }
 
 export const finishes: Record<Finish, { label: string }> = {
   baked: { label: 'Précalculé' },
   soft: { label: 'Doux' },
-  toon: { label: 'Cartoon' },
 }
 
 export interface Theme {
@@ -220,8 +213,6 @@ export interface Theme {
   ground: string
   finish: Finish
   lighting: Lighting
-  /** Inverted-hull cartoon outlines, in the toon finish only. */
-  outline: { color: string; thickness: number } | null
 }
 
 export function makeTheme(paletteName: PaletteName, finish: Finish): Theme {
@@ -233,7 +224,6 @@ export function makeTheme(paletteName: PaletteName, finish: Finish): Theme {
     ground: option.ground,
     finish,
     lighting: lighting[finish],
-    outline: finish === 'toon' ? { color: INK, thickness: 0.016 } : null,
   }
 }
 
@@ -242,5 +232,5 @@ export function isPaletteName(value: string | null): value is PaletteName {
 }
 
 export function isFinish(value: string | null): value is Finish {
-  return value === 'baked' || value === 'soft' || value === 'toon'
+  return value === 'baked' || value === 'soft'
 }

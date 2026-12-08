@@ -1,17 +1,22 @@
 /*
- * The interface wears the portfolio's art direction (thibaut-lefrancois.com):
- * white cells, 1px gray-7 hairlines, Stack Sans, teal for the state.
- * The scene behind it is the pop room.
+ * The interface is paper labels held on the scene by masking tape, like
+ * notes stuck around a desk. Colours from the room: ivory paper, ink,
+ * the teal and coral walls, the pink of the desk mat, yellow tape.
+ * Rammetto One for the name, Instrument Sans for the rest.
  */
 :root {
   --scene-background: #ffc93c;
-  --ui-text: #202020;
-  --ui-muted: #646464;
-  --ui-line: #cecece;
-  --ui-surface: #ffffff;
-  --ui-accent: #12a594;
-  --ui-focus: #008573;
+  --paper: #f5ede0;
+  --ink: #091213;
+  --ink-soft: #3d4547;
+  --teal: #0f8f80;
+  --coral: #e0603f;
+  --pink: #ff5fa2;
+  --tape: rgba(255, 201, 60, 0.82);
+  --tape-pale: rgba(245, 237, 224, 0.78);
+  --lift: 0 10px 22px rgba(0, 0, 0, 0.32), 0 2px 4px rgba(0, 0, 0, 0.18);
   --ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --ease-stick: cubic-bezier(0.34, 1.56, 0.64, 1);
   color-scheme: light;
 }
 
@@ -31,8 +36,8 @@ body,
 
 body {
   background: var(--scene-background);
-  color: var(--ui-text);
-  font-family: 'Stack Sans Text', system-ui, sans-serif;
+  color: var(--ink);
+  font-family: 'Instrument Sans', system-ui, sans-serif;
   transition: background-color 400ms cubic-bezier(0.16, 1, 0.3, 1);
   -webkit-font-smoothing: antialiased;
 }
@@ -42,8 +47,18 @@ body {
   inset: 0;
 }
 
-/* The live portfolio on the monitor. Clicking into it comes in V1. */
+/* The live portfolio on the monitor: under the mouse only when seated.
+   drei draws it behind the canvas (occlude="blending"), so the canvas lets
+   the pointer through while seated. */
 .screen {
+  pointer-events: none;
+}
+
+.screen--live {
+  pointer-events: auto;
+}
+
+.stage--seated canvas {
   pointer-events: none;
 }
 
@@ -53,52 +68,161 @@ body {
   background: #ffffff;
 }
 
-/* ---------- Cells ---------- */
+/* ---------- Labels ---------- */
 
-.title,
-.settings {
-  position: fixed;
-  margin: 0;
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-line);
+/* A strip of masking tape across the top edge of a label. */
+.title::before,
+.back::before,
+.settings::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  height: 22px;
+  background: var(--tape);
+  pointer-events: none;
 }
 
 .title {
-  top: 16px;
-  left: 16px;
-  padding: 12px 16px 14px;
-  max-width: calc(100vw - 32px);
+  position: fixed;
+  top: 28px;
+  left: 28px;
+  max-width: calc(100vw - 56px);
+  margin: 0;
+  padding: 20px 24px 18px;
+  background: var(--paper);
+  box-shadow: var(--lift);
+  rotate: -1.5deg;
   pointer-events: none;
+  animation: stick 620ms var(--ease-stick) 200ms backwards;
+  transition:
+    translate 420ms var(--ease-snap),
+    opacity 300ms var(--ease-snap);
+}
+
+.title::before {
+  left: 50%;
+  width: 92px;
+  margin-left: -46px;
+  rotate: 4deg;
+}
+
+/* Seated: peeled off and out of the way. */
+.title--away {
+  translate: 0 calc(-100% - 48px);
+  opacity: 0;
 }
 
 .title__name {
   margin: 0;
-  font-family: 'Stack Sans Headline', 'Stack Sans Text', system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 1.75rem;
+  font-family: 'Rammetto One', 'Instrument Sans', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 2.25rem;
   line-height: 1;
-  letter-spacing: -0.015em;
+  color: var(--teal);
 }
 
 .title__line {
-  margin: 6px 0 0;
-  font-size: 0.875rem;
-  color: var(--ui-muted);
+  margin: 10px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
+.title__hint {
+  margin: 10px 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--coral);
+}
+
+.back {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 14px 0 20px;
+  border: 0;
+  background: var(--pink);
+  color: var(--ink);
+  box-shadow: var(--lift);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+  rotate: 1.5deg;
+  animation: stick 520ms var(--ease-stick) 900ms backwards;
+  transition:
+    rotate 220ms var(--ease-snap),
+    translate 220ms var(--ease-snap),
+    box-shadow 220ms var(--ease-snap);
+}
+
+.back::before {
+  left: 14px;
+  width: 54px;
+  background: var(--tape-pale);
+  rotate: -6deg;
+}
+
+.back:hover {
+  rotate: 0deg;
+  translate: 0 -2px;
+}
+
+.back:active {
+  translate: 0 1px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.back__key {
+  padding: 4px 7px;
+  background: var(--ink);
+  color: var(--pink);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Stuck on: dropped from a little higher, settling at its angle. */
+@keyframes stick {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+    scale: 1.06;
+  }
+}
+
+/* ---------- Settings (dev, or ?settings) ---------- */
+
 .settings {
-  right: 16px;
-  bottom: 16px;
-  max-width: calc(100vw - 32px);
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  max-width: calc(100vw - 56px);
+  margin: 0;
   display: grid;
-  gap: 1px;
-  background: var(--ui-line);
+  background: var(--paper);
+  box-shadow: var(--lift);
+  rotate: 0.6deg;
+}
+
+.settings::before {
+  left: 18px;
+  width: 64px;
+  rotate: -3deg;
 }
 
 .settings__row {
   display: flex;
   align-items: stretch;
-  background: var(--ui-surface);
+}
+
+.settings__row + .settings__row {
+  border-top: 1px dashed rgba(9, 18, 19, 0.2);
 }
 
 .settings__label {
@@ -107,8 +231,8 @@ body {
   min-width: 72px;
   padding: 0 12px;
   font-size: 0.8125rem;
-  color: var(--ui-muted);
-  border-right: 1px solid var(--ui-line);
+  font-weight: 600;
+  color: var(--ink-soft);
 }
 
 .switch {
@@ -125,11 +249,11 @@ body {
   margin: 0;
   min-height: 44px;
   padding: 0 14px;
-  background: var(--ui-surface);
-  color: var(--ui-muted);
+  background: transparent;
+  color: var(--ink-soft);
   font: inherit;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   transition:
     color 140ms var(--ease-snap),
@@ -137,22 +261,23 @@ body {
 }
 
 .switch__option:hover {
-  color: var(--ui-text);
+  color: var(--ink);
 }
 
 .switch__option[aria-pressed='true'] {
-  color: var(--ui-text);
-  box-shadow: inset 0 -2px 0 var(--ui-accent);
+  color: var(--ink);
+  box-shadow: inset 0 -3px 0 var(--teal);
 }
 
-.switch__option:focus-visible {
-  outline: 2px solid var(--ui-focus);
-  outline-offset: -2px;
+.switch__option:focus-visible,
+.back:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
 }
 
 .switch__swatch {
   display: inline-flex;
-  border: 1px solid var(--ui-line);
+  box-shadow: 0 0 0 1px rgba(9, 18, 19, 0.25);
 }
 
 .switch__swatch i {
@@ -162,8 +287,24 @@ body {
 }
 
 @media (max-width: 40rem) {
+  .title {
+    top: 20px;
+    left: 16px;
+    padding: 16px 18px 14px;
+  }
+
+  .title__name {
+    font-size: 1.75rem;
+  }
+
+  .back {
+    right: 16px;
+    bottom: 20px;
+  }
+
   .settings {
     left: 16px;
+    right: 16px;
   }
 
   .settings__row {
@@ -172,8 +313,7 @@ body {
 
   .settings__label {
     min-height: 28px;
-    border-right: 0;
-    border-bottom: 1px solid var(--ui-line);
+    border-bottom: 1px dashed rgba(9, 18, 19, 0.2);
   }
 
   .switch__option {
@@ -185,7 +325,10 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   body,
+  .title,
+  .back,
   .switch__option {
+    animation: none;
     transition: none;
   }
 }

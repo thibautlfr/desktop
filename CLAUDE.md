@@ -27,7 +27,7 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
 
 - **Le bureau** : 2 caissons IKEA Alex noirs à 5 tiroirs, un à chaque bout, et dessus un plan de travail de cuisine IKEA effet noyer.
 - **Sur le bureau, de gauche à droite** (photo de dessus : `06-bureau-dessus.jpg`) :
-  - la tour du PC fixe, noire, façade en grille sur trois ventilateurs, des stickers sur le bandeau du bas (`07-tour.jpg`), ramenés de la conférence Three.js à Paris à laquelle Thibaut a participé (`19-stickers-threejs-conf.webp`, [herve.paris](https://herve.paris/our-work/three-js-conference)) : le « hv » de l'agence, « Born to code », un petit écusson noir, la boule à facettes à lunettes de soleil. Évoqués, pas copiés, et une webcam ronde pincée à l'arrière du dessus ;
+  - la tour du PC fixe, noire, façade en grille sur trois ventilateurs au-dessus d'un bandeau uni (`07-tour.jpg`), et une webcam ronde pincée à l'arrière du dessus. Les stickers de la Three.js Conf du bandeau ont été retirés le 2026-12-08, tout comme les disques des ventilateurs : Thibaut n'en veut plus pour l'instant (voir « Plus tard ») ;
   - une gourde isotherme noire (500 ml, bouchon acier) dans le porte-gobelet IKEA LÅNESPELARE noir, pincé au bord avant du plateau ;
   - un bras d'écran à un seul mât : un plateau qui tient le MacBook Pro M1 Pro en l'air, à gauche de l'écran, tourné vers la chaise (`08-ecrans.jpg`) ;
   - l'écran principal TCL 24G645 (24 pouces), avec la lightbar Xiaomi posée dessus ; seul lui fait face à la place de Thibaut ;
@@ -53,7 +53,9 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
 
 ## Direction retenue (2026-12-05)
 
-- **La 3D est pop**, l'**interface est identity** (cellules blanches, filets gris, Stack Sans). Le style identity de la scène (pièce blanche à filets) est abandonné.
+- **La 3D est pop**. Le style identity de la scène (pièce blanche à filets) est abandonné. L'interface identity est abandonnée aussi (2026-12-07) : Thibaut a choisi les **étiquettes scotchées**, des étiquettes de papier ivoire tenues par du scotch de masquage, un peu de travers, posées sur la scène. Titre en Rammetto One (teal), texte en Instrument Sans, accents corail, rose du tapis et scotch jaune. Assis, le titre s'efface et seul le bouton « Revenir à la pièce » reste. Les deux autres pistes écartées : autocollants découpés, blocs arcade.
+- En ligne, pas de panneau de réglages (palette, rendu) : il n'apparaît qu'en développement ou avec `?settings`.
+- Caméra en perspective à focale longue (fov 12, presque isométrique) : le clic sur l'écran fait un travelling compensé (la focale s'ouvre en approchant). La chaise est tournée vers la droite et décalée pour que son appuie-tête reste hors du trajet de la caméra (décidé le 2026-12-07 : ni contourner la chaise, ni la dissoudre en points).
 - Retenus pour l'instant (2026-12-05) : la palette **Shader** et le rendu doux, désormais **précalculé dans Blender** (`pnpm bake`, rendu par défaut). Les autres palettes et rendus restent dans le panneau.
 - Le niveau de finition visé est celui de Three.js Journey. L'écart venait surtout de la lumière : d'où le précalcul. Il se relance à chaque changement d'objet, inutile d'attendre d'avoir tous les objets.
 
@@ -64,9 +66,10 @@ Décidé le 2026-12-05. Vue isométrique sur le coin formé par ces deux murs. M
   2. **Pop** : réinventée, colorée, fun, très cartoon. Pas de look IA : éviter les dégradés violet-bleu, les typos rondes par défaut, le tout-pastel.
   Une même scène, deux thèmes (couleurs, matériaux, lumière, typo), basculés par un réglage ou `?style=`.
   Le contraste entre une pièce pop et le portfolio minimaliste à l'écran plaît beaucoup à Thibaut : c'est un argument pour la version pop.
-- **V1** : le style retenu, l'éclairage précalculé dans Blender, le clic sur l'écran qui place la caméra à la place de Thibaut, le portfolio en direct à l'écran.
+- **V1** : le style retenu, l'éclairage précalculé dans Blender, le clic sur l'écran qui place la caméra à la place de Thibaut (fait le 2026-12-07 : la caméra glisse face à l'écran, le portfolio prend la souris, Échap ou le bouton « Revenir à la pièce » ramènent à la vue d'ensemble ; `src/scene/view.tsx`), le portfolio en direct à l'écran.
 - **V2** : les collections pilotées par des données : vinyles (albums préférés), films, jeux de plusieurs consoles (Wii, Switch, Xbox…). Un vinyle sorti de l'étagère joue un extrait de 30 s (API Deezer ; Spotify a coupé ses extraits). Données en direct (Last.fm, Steam), jour et nuit selon l'heure de La Rochelle.
 - **Plus tard** : les objets déco (trophées, peluches, petits tableaux) et leurs histoires. Pas prioritaire : contrôler le vrai PC (risqué).
+- **Plus tard, la Three.js Conf** (demandé le 2026-12-08) : Thibaut voudra réintégrer des références à la conférence Three.js de Paris à laquelle il a participé, dont **son badge de conférence**, inspiré de `refs/inspirations/threejs-conf-badge.webp` (badge sous pochette transparente sur un tour de cou violet : « THREE CONF .JS », une boule irisée à visage d’ourson, le pseudo du participant, les dates). Les stickers du boîtier (`refs/piece/19-stickers-threejs-conf.webp`, [herve.paris](https://herve.paris/our-work/three-js-conference) : le « hv » de l'agence, « Born to code », un petit écusson noir, la boule à facettes à lunettes de soleil) avaient une texture dessinée, retirée dans le commit qui les enlève (`stickersTexture`, à retrouver dans l'historique de `src/scene/textures.ts`). Évoquer, ne pas copier les visuels.
 
 ## Technique
 
@@ -94,3 +97,12 @@ Règles posées le 2026-12-07 : chaque objet demandait trop d'allers-retours, et
 ## Git
 
 Messages de commit en anglais, en Conventional Commits (`feat:`, `fix:`, `docs:`…).
+
+### Branches et mises en prod (décidé le 2026-12-07)
+
+- **`develop`** est la branche de travail : les commits et les PR vont là, jamais directement sur `main`.
+- **`main` est la prod** : chaque push la déploie. On n'y envoie que des groupes de changements, quand Thibaut le décide : une PR `develop` → `main`, fusionnée par un merge commit (pas de squash, pour que les deux branches ne divergent pas).
+- **Avant chaque mise en prod, ou quand Thibaut le demande**, refaire ce qui décrit la pièce, puisqu'elle change encore :
+  1. `pnpm bake` en pleine qualité ;
+  2. `pnpm og`, puis regarder `public/og.jpg` (l'image d'aperçu des liens) ;
+  3. relire dans `index.html` le texte caché (section `.about`) et `og:image:alt` : ils doivent toujours décrire la pièce et le setup tels qu'ils sont.

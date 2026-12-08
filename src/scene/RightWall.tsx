@@ -31,13 +31,11 @@ function Radiator() {
         shape={{ box: [depth * 0.5, 0.03, length], radius: 0.01 }}
         position={[0, top - 0.04, length / 2]}
         tint="radiator"
-        plain
       />
       <Part
         shape={{ box: [depth * 0.5, 0.03, length], radius: 0.01 }}
         position={[0, bottom + 0.04, length / 2]}
         tint="radiator"
-        plain
       />
       {/* Feet. */}
       <Part shape={{ box: [0.05, bottom, 0.03], radius: 0.008 }} position={[0, bottom / 2, 0.08]} tint="radiator" />
@@ -52,7 +50,6 @@ function Radiator() {
         rotation={[Math.PI / 2, 0, 0]}
         position={[0, top - 0.06, -0.03]}
         tint="radiator"
-        plain
       />
       <Part
         shape={{ cylinder: [0.026, 0.024, 0.06, 18] }}
@@ -83,7 +80,6 @@ function Prints() {
             position={[0, 0, 0.0042]}
             tint="#ffffff"
             map={`print${i}`}
-            plain
           />
         </group>
       ))}
@@ -155,29 +151,28 @@ function Cat() {
       <group ref={head} position={[0, 0.25, -0.045]}>
         <Part shape={{ sphere: [0.062, 28] }} scale={[1.14, 0.94, 1]} tint="catFur" />
         {/* Cheeks and muzzle. */}
-        <Part shape={{ sphere: [0.024, 16] }} position={[-0.016, -0.025, -0.048]} tint="catFur" plain />
-        <Part shape={{ sphere: [0.024, 16] }} position={[0.016, -0.025, -0.048]} tint="catFur" plain />
+        <Part shape={{ sphere: [0.024, 16] }} position={[-0.016, -0.025, -0.048]} tint="catFur" />
+        <Part shape={{ sphere: [0.024, 16] }} position={[0.016, -0.025, -0.048]} tint="catFur" />
         {/* Ears, the right one twitches. */}
         <group position={[-0.04, 0.045, 0.0]} rotation={[0.05, 0, 0.32]}>
           <Part shape={{ cone: [0.026, 0.055, 14] }} position={[0, 0.026, 0]} tint="catFur" />
-          <Part shape={{ cone: [0.014, 0.034, 10] }} position={[0, 0.022, -0.012]} tint="catNose" plain />
+          <Part shape={{ cone: [0.014, 0.034, 10] }} position={[0, 0.022, -0.012]} tint="catNose" />
         </group>
         <group ref={ear} position={[0.04, 0.045, 0.0]} rotation={[0.05, 0, -0.32]}>
           <Part shape={{ cone: [0.026, 0.055, 14] }} position={[0, 0.026, 0]} tint="catFur" />
-          <Part shape={{ cone: [0.014, 0.034, 10] }} position={[0, 0.022, -0.012]} tint="catNose" plain />
+          <Part shape={{ cone: [0.014, 0.034, 10] }} position={[0, 0.022, -0.012]} tint="catNose" />
         </group>
         {/* Eyes: round, amber, wide black pupils. */}
         <group ref={eyes} position={[0, 0.008, -0.052]}>
           {[-1, 1].map((side) => (
             <group key={side} position={[side * 0.025, 0, 0]} rotation={[0, side * -0.35, 0]}>
-              <Part shape={{ sphere: [0.0135, 16] }} scale={[1, 1, 0.55]} tint="catEye" glow plain />
+              <Part shape={{ sphere: [0.0135, 16] }} scale={[1, 1, 0.55]} tint="catEye" glow />
               <Part
                 shape={{ sphere: [0.0085, 12] }}
                 scale={[1, 1, 0.5]}
                 position={[0, 0, -0.005]}
                 tint="#0b0a0d"
                 glow
-                plain
               />
             </group>
           ))}
@@ -187,7 +182,6 @@ function Cat() {
           scale={[1.3, 0.8, 1]}
           position={[0, -0.014, -0.069]}
           tint="catNose"
-          plain
         />
       </group>
     </group>
@@ -224,8 +218,8 @@ function CatTree() {
       <group position={[0, houseY, -0.12]}>
         <Part shape={{ box: [0.34, 0.28, 0.3], radius: 0.03 }} position={[0, 0.14, 0]} tint="catTree" />
         <group position={[-0.171, 0.11, 0]} rotation={[0, -Math.PI / 2, 0]}>
-          <Part shape={{ circle: [0.07, 24] }} position={[0, 0.03, 0]} tint="#3d3a44" plain />
-          <Part shape={{ plane: [0.14, 0.09] }} position={[0, -0.02, 0]} tint="#3d3a44" plain />
+          <Part shape={{ circle: [0.07, 24] }} position={[0, 0.03, 0]} tint="#3d3a44" />
+          <Part shape={{ plane: [0.14, 0.09] }} position={[0, -0.02, 0]} tint="#3d3a44" />
         </group>
       </group>
       {/* The tall post from the floor to the bed, the short one on the house. */}
@@ -256,11 +250,11 @@ function CatTree() {
         </group>
         {/* A sisal wand standing out of the bed, a pompom at its tip. */}
         <group position={[0.12, 0.02, -0.1]} rotation={[0.15, 0, 0.12]}>
-          <Part shape={{ cylinder: [0.012, 0.012, 0.36, 10] }} position={[0, 0.18, 0]} tint="sisal" plain />
+          <Part shape={{ cylinder: [0.012, 0.012, 0.36, 10] }} position={[0, 0.18, 0]} tint="sisal" />
           <Part shape={{ sphere: [0.025, 12] }} position={[-0.02, 0.3, 0]} tint="sisal" />
         </group>
         {/* A grey pompom hanging on a string. */}
-        <Part shape={{ cylinder: [0.002, 0.002, 0.16, 6] }} position={[-0.05, -0.08, 0.2]} tint="sisal" plain />
+        <Part shape={{ cylinder: [0.002, 0.002, 0.16, 6] }} position={[-0.05, -0.08, 0.2]} tint="sisal" />
         <Part shape={{ sphere: [0.03, 12] }} position={[-0.05, -0.17, 0.2]} tint="catTree" />
       </group>
       {/* The fluffy round bed on the floor. */}

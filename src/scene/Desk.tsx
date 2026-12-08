@@ -27,7 +27,6 @@ function Alex({ x }: { x: number }) {
               shape={{ box: [width * 0.55, 0.014, 0.004], radius: 0.002 }}
               position={[0, h / 2 - 0.026, 0.011]}
               tint="alexHandle"
-              plain
             />
           </group>
         )

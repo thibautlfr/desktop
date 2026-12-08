@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "bake": "node scripts/bake.mjs",
     "model": "node scripts/model.mjs",
-    "og": "node scripts/og.mjs"
+    "og": "node scripts/og.mjs",
+    "snapshot": "node scripts/snapshot.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
