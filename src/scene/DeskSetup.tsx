@@ -188,7 +188,7 @@ function usePortfolioScreen(seated: boolean) {
  */
 function Monitor() {
   const { width: w, height: h, x, y, z } = MONITOR
-  const { seated, sit } = useView()
+  const { focus, seated, sit } = useView()
   // The iframe is laid out at 1280 x 720 CSS px and scaled to the panel:
   // drei maps 1px to distanceFactor / 400 units.
   const panelWidth = w - 0.016
@@ -245,7 +245,7 @@ function Monitor() {
         </mesh>
       )}
       {/* Click target over the panel, drawn or baked, to sit down. */}
-      {!seated && (
+      {focus === 'room' && (
         <mesh
           position={[0, 0, 0.012]}
           onClick={(event) => {

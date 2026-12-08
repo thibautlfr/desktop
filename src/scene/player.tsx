@@ -18,6 +18,11 @@ interface PlayerState {
   toggle: (index: number) => void
   stop: () => void
   hover: (index: number | null) => void
+  /**
+   * Flips through the crate by steps (touch screens, close to it), from the
+   * record shown, skipping the one on the turntable. 0 shows one.
+   */
+  flip: (step: number) => void
   /** The scene: the stylus of this record is down (or lifted, with null). */
   stylus: (index: number | null) => void
 }
@@ -142,6 +147,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       toggle: (index) => choose(chosenRef.current === index ? null : index),
       stop: () => choose(null),
       hover: setHovered,
+      flip: (step) => {
+        const n = RECORDS.length
+        let index = hovered ?? (step < 0 ? 0 : n - 1)
+        do index = (((index + (step || 1)) % n) + n) % n
+        while (index === chosenRef.current)
+        if (step === 0 && hovered !== null && hovered !== chosenRef.current) index = hovered
+        setHovered(index)
+      },
       stylus,
     }),
     [chosen, hovered, status, choose, stylus],

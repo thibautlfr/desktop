@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber'
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { BakeExporter } from './bake/BakeExporter'
 import { RECORDS } from './data/records'
 import { Experience } from './scene/Experience'
@@ -64,11 +64,60 @@ function Settings() {
   )
 }
 
+/**
+ * Close to the crate (touch screens): the record shown, arrows to flip
+ * through the crate, and a button to play it.
+ */
+function Browser() {
+  const { hovered, flip, toggle } = usePlayer()
+  const { stand } = useView()
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') flip(-1)
+      if (event.key === 'ArrowRight') flip(1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [flip])
+  if (hovered === null) return null
+  const record = RECORDS[hovered]
+  return (
+    <section className="record record--playing" aria-label="Le bac de vinyles">
+      <p className="record__label">
+        Dans le bac · {hovered + 1} / {RECORDS.length}
+      </p>
+      <div className="record__flip">
+        <button type="button" className="record__arrow" aria-label="Disque précédent" onClick={() => flip(-1)}>
+          ‹
+        </button>
+        <div aria-live="polite">
+          <p className="record__title">{record.title}</p>
+          <p className="record__artist">{record.artist}</p>
+        </div>
+        <button type="button" className="record__arrow" aria-label="Disque suivant" onClick={() => flip(1)}>
+          ›
+        </button>
+      </div>
+      <button
+        type="button"
+        className="record__stop"
+        onClick={() => {
+          toggle(hovered)
+          stand()
+        }}
+      >
+        Le poser sur la platine
+      </button>
+    </section>
+  )
+}
+
 /** What is on the turntable, or the record under the pointer in the crate. */
 function NowPlaying() {
   const { chosen, hovered, status, stop } = usePlayer()
-  const { seated } = useView()
-  const index = chosen ?? (seated ? null : hovered)
+  const { focus } = useView()
+  if (focus === 'crate') return <Browser />
+  const index = chosen ?? (focus === 'desk' ? null : hovered)
   if (index === null) return null
   const record = RECORDS[index]
   const playing = chosen !== null
@@ -95,15 +144,16 @@ function NowPlaying() {
 }
 
 function Overlay() {
-  const { seated, stand } = useView()
+  const { focus, stand } = useView()
+  const away = focus !== 'room'
   return (
     <>
-      {/* Seated, the title steps aside: it would cover the portfolio. */}
-      <header className={seated ? 'title title--away' : 'title'}>
+      {/* Away from the room, the title steps aside: it would cover the portfolio. */}
+      <header className={away ? 'title title--away' : 'title'}>
         <h1 className="title__name">desktop</h1>
         <p className="title__line">Le bureau de Thibaut Lefrançois, en 3D</p>
       </header>
-      {seated ? (
+      {away ? (
         <button type="button" className="back" onClick={stand}>
           Revenir à la pièce
           <kbd className="back__key">Échap</kbd>

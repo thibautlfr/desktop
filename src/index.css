@@ -240,6 +240,36 @@ body {
   color: var(--ink-soft);
 }
 
+.record__flip {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  text-align: center;
+}
+
+.record__arrow {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0 0 3px;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.record__arrow:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
 .record__stop {
   appearance: none;
   margin: 12px 0 0;
@@ -257,6 +287,13 @@ body {
 .record__stop:focus-visible {
   outline: 3px solid var(--teal);
   outline-offset: 2px;
+}
+
+/* No Escape key on a touch screen. */
+@media (hover: none) {
+  .back__key {
+    display: none;
+  }
 }
 
 /* Stuck on: dropped from a little higher, settling at its angle. */

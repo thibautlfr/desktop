@@ -2,9 +2,10 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { RECORDS } from '../data/records'
-import { BACK, DESK } from './dims'
+import { BACK, CRATE, DESK } from './dims'
 import { Live, Part } from './Part'
 import { usePlayer } from './player'
+import { useView } from './view'
 
 /**
  * The record player on the free right end of the desk, and a crate of
@@ -32,16 +33,6 @@ const DECK = {
 const PLATTER = { x: -0.05, z: 0.005, radius: 0.152, height: 0.022 }
 /** The arm's pivot, from the turntable's centre, and its swing. */
 const ARM = { x: 0.15, z: -0.1, height: 0.043, length: 0.205, play: -0.58 }
-
-/** The crate at the end of the desk. */
-const CRATE = {
-  x: DESK.right - 0.015 - 0.132,
-  z: BACK + 0.235,
-  width: 0.264,
-  depth: 0.35,
-  height: 0.17,
-  wall: 0.012,
-}
 
 const SLEEVE = 0.315
 const DISC = 0.15
@@ -259,8 +250,22 @@ const DIG = {
   height: SLEEVE + 0.1,
 }
 
+/** A finger, or a pen, or a screen that cannot hover at all. */
+function byTouch(event: ThreeEvent<PointerEvent>) {
+  return event.pointerType !== 'mouse' || window.matchMedia('(hover: none)').matches
+}
+
 function DigVolume() {
-  const { toggle, hover } = usePlayer()
+  const { toggle, hover, hovered, flip } = usePlayer()
+  const { focus, browse, stand } = useView()
+  // A mouse digs by hovering and plays on click. A finger has no hover: a
+  // tap brings the camera to the crate, where the label's arrows flip
+  // through it; a tap on the crate then plays the record shown.
+  const touch = useRef(false)
+  // Back in the room, a finger leaves nothing dug out.
+  useEffect(() => {
+    if (focus === 'room' && touch.current) hover(null)
+  }, [focus, hover])
   const pick = (event: ThreeEvent<PointerEvent | MouseEvent>) => {
     const along = (event.point.x - DIG.from) / (DIG.to - DIG.from)
     return THREE.MathUtils.clamp(Math.floor(along * RECORDS.length), 0, RECORDS.length - 1)
@@ -268,18 +273,27 @@ function DigVolume() {
   return (
     <mesh
       position={[(DIG.from + DIG.to) / 2, TOP + DIG.height / 2, CRATE.z]}
+      onPointerDown={(event) => void (touch.current = byTouch(event))}
       onPointerMove={(event) => {
+        if (byTouch(event) || focus !== 'room') return
         event.stopPropagation()
         hover(pick(event))
         document.body.style.cursor = 'pointer'
       }}
-      onPointerOut={() => {
+      onPointerOut={(event) => {
+        if (byTouch(event) || focus !== 'room') return
         hover(null)
         document.body.style.cursor = ''
       }}
       onClick={(event) => {
         event.stopPropagation()
-        toggle(pick(event))
+        if (focus === 'crate') {
+          if (hovered !== null) toggle(hovered)
+          stand()
+        } else if (touch.current) {
+          flip(0)
+          browse()
+        } else toggle(pick(event))
       }}
     >
       <boxGeometry args={[DIG.to - DIG.from, DIG.height, CRATE.depth]} />
