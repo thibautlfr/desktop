@@ -55,6 +55,10 @@ export interface Palette {
   pinkCan: string
   turntable: string
   crate: string
+  /** The game cabinet on the right wall, lacquered. */
+  cabinet: string
+  /** The LED strip lighting the cabinet's niche. */
+  nicheGlow: string
 }
 
 export interface PaletteOption {
@@ -114,6 +118,8 @@ const base: Palette = {
   pinkCan: '#ef5fae',
   turntable: '#f4efe4',
   crate: '#f2b83a',
+  cabinet: '#f46d4f',
+  nicheGlow: '#ffd9a0',
 }
 
 export const palettes: Record<PaletteName, PaletteOption> = {

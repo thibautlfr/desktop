@@ -1,10 +1,12 @@
 import { Canvas } from '@react-three/fiber'
 import { Suspense, useEffect, useState } from 'react'
 import { BakeExporter } from './bake/BakeExporter'
+import { CASES, FAVOURITES, GAMES, SHELF_ORDER } from './data/games'
 import { RECORDS } from './data/records'
 import { LightProvider, useLight } from './light/LightContext'
 import { Experience } from './scene/Experience'
 import { PlayerProvider, usePlayer } from './scene/player'
+import { ShelfProvider, useShelf } from './scene/shelf'
 import { useView, ViewProvider } from './scene/view'
 import { ThemeProvider, useTheme } from './theme/ThemeContext'
 import { finishes, palettes, type Finish, type PaletteName } from './theme/themes'
@@ -176,6 +178,46 @@ function NowPlaying() {
   )
 }
 
+/**
+ * In front of the game cabinet: the box out of its row, its console and
+ * title, a line of Thibaut's when there is one, and arrows (or the
+ * keyboard's) to go from box to box.
+ */
+function GameBrowser() {
+  const { shown, step } = useShelf()
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') step(-1)
+      if (event.key === 'ArrowRight') step(1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [step])
+  const game = GAMES.find((entry) => entry.id === shown)
+  if (!game) return null
+  const platform = game.platform ?? CASES[game.console].name
+  const favourite = FAVOURITES.includes(game.id)
+  return (
+    <section className="record record--playing" aria-label="Le meuble de jeux">
+      <p className="record__label">
+        {favourite ? `Un favori · ${platform}` : platform} · {SHELF_ORDER.indexOf(game.id) + 1} / {SHELF_ORDER.length}
+      </p>
+      <div className="record__flip">
+        <button type="button" className="record__arrow" aria-label="Jeu précédent" onClick={() => step(-1)}>
+          ‹
+        </button>
+        <div aria-live="polite">
+          <p className="record__title">{game.title}</p>
+          {game.note && <p className="record__line">{game.note}</p>}
+        </div>
+        <button type="button" className="record__arrow" aria-label="Jeu suivant" onClick={() => step(1)}>
+          ›
+        </button>
+      </div>
+    </section>
+  )
+}
+
 /** Day or night, a two-way switch on the title label. */
 function ModeSwitch() {
   const { mode, setMode } = useLight()
@@ -197,6 +239,11 @@ function ModeSwitch() {
   )
 }
 
+function Labels() {
+  const { focus } = useView()
+  return focus === 'cabinet' ? <GameBrowser /> : <NowPlaying />
+}
+
 function Overlay() {
   const { focus, stand } = useView()
   const away = focus !== 'room'
@@ -216,7 +263,8 @@ function Overlay() {
       ) : (
         settingsShown && <Settings onHide={() => setSettingsShown(false)} />
       )}
-      <NowPlaying />
+      {/* In front of the cabinet, the game shown takes the record's label. */}
+      <Labels />
     </>
   )
 }
@@ -247,8 +295,10 @@ export default function App() {
       <LightProvider>
         <ViewProvider>
           <PlayerProvider>
-            <Stage />
-            <Overlay />
+            <ShelfProvider>
+              <Stage />
+              <Overlay />
+            </ShelfProvider>
           </PlayerProvider>
         </ViewProvider>
       </LightProvider>
