@@ -23,93 +23,6 @@ function canvasTexture(width: number, height: number, draw: (ctx: CanvasRenderin
   return texture
 }
 
-/**
- * The Gentle Mates Gigantus mat: dark cloth, a faint mirrored ornament,
- * the name across the middle in pink with its long sharp strokes, the
- * crest above it.
- */
-export function matTexture(base: string, logo: string) {
-  const W = 2048
-  const H = 910
-  return canvasTexture(W, H, (ctx) => {
-    ctx.fillStyle = base
-    ctx.fillRect(0, 0, W, H)
-    // Faint bands across the cloth.
-    ctx.fillStyle = '#ffffff'
-    for (const [y, h] of [
-      [150, 26],
-      [210, 10],
-      [700, 10],
-      [740, 26],
-    ]) {
-      ctx.globalAlpha = 0.035
-      ctx.fillRect(0, y, W, h)
-    }
-    // The ornament, drawn on one half and mirrored.
-    ctx.globalAlpha = 0.07
-    ctx.strokeStyle = '#ffffff'
-    ctx.lineWidth = 14
-    ctx.lineCap = 'round'
-    for (const flip of [1, -1]) {
-      ctx.save()
-      ctx.translate(W / 2, H / 2)
-      ctx.scale(flip, 1)
-      for (const [x0, y0, x1, y1, x2, y2, x3, y3] of [
-        [40, -330, 260, -420, 520, -300, 700, -80],
-        [40, 330, 260, 420, 560, 320, 760, 90],
-        [120, -120, 300, -40, 300, 140, 120, 260],
-        [480, -360, 640, -200, 820, -260, 900, -400],
-        [420, 380, 640, 220, 840, 300, 930, 420],
-        [0, -200, 120, -260, 180, -360, 140, -440],
-      ]) {
-        ctx.beginPath()
-        ctx.moveTo(x0, y0)
-        ctx.bezierCurveTo(x1, y1, x2, y2, x3, y3)
-        ctx.stroke()
-      }
-      ctx.restore()
-    }
-    ctx.globalAlpha = 1
-    // The crest above the name.
-    ctx.fillStyle = logo
-    ctx.beginPath()
-    ctx.arc(W / 2, 150, 46, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = base
-    ctx.font = 'italic 900 40px "Helvetica Neue", Arial, sans-serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText('M8', W / 2, 152)
-    // The name, with the long blade strokes of the logo.
-    ctx.fillStyle = logo
-    ctx.font = 'italic 700 250px Didot, "Bodoni 72", Georgia, serif'
-    const text = 'GENTLE MATES'
-    const width = ctx.measureText(text).width
-    ctx.save()
-    ctx.translate(W / 2, H / 2 + 30)
-    ctx.scale((W * 0.76) / width, 1)
-    ctx.fillText(text, 0, 0)
-    ctx.restore()
-    const blade = (x0: number, y0: number, x1: number, y1: number, w: number) => {
-      const dx = x1 - x0
-      const dy = y1 - y0
-      const n = Math.hypot(dx, dy)
-      ctx.beginPath()
-      ctx.moveTo(x0 - (dy / n) * w, y0 + (dx / n) * w)
-      ctx.lineTo(x0 + (dy / n) * w, y0 - (dx / n) * w)
-      ctx.lineTo(x1, y1)
-      ctx.fill()
-    }
-    blade(W * 0.24, H * 0.6, W * 0.08, H * 0.82, 16)
-    blade(W * 0.48, H * 0.58, W * 0.6, H * 0.9, 18)
-    blade(W * 0.52, H * 0.4, W * 0.44, H * 0.2, 12)
-    blade(W * 0.8, H * 0.6, W * 0.9, H * 0.86, 16)
-    ctx.beginPath()
-    ctx.arc(W * 0.9, H * 0.36, 34, 0, Math.PI * 2)
-    ctx.fill()
-  })
-}
-
 /** Mixes two hex colours: t = 0 is a, 1 is b. */
 function mix(a: string, b: string, t: number) {
   const ca = new THREE.Color(a)
@@ -378,10 +291,27 @@ export function gameCoverTexture(game: Game) {
   return texture
 }
 
+/** A colour's relative luminance, as WCAG reckons it. */
+function luminance(colour: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(colour.slice(i, i + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** White or near black on a colour: whichever stands out more. */
+function inkOn(colour: string) {
+  const l = luminance(colour)
+  const onWhite = 1.05 / (l + 0.05)
+  const onBlack = (l + 0.05) / (luminance('#16141a') + 0.05)
+  return onWhite >= onBlack ? '#ffffff' : '#16141a'
+}
+
 /**
  * The spine of a game box, read from the top down: the console's band,
- * then the cover squeezed to the spine's width and softened, so the
- * spine wears the cover's own colours, and the title over it.
+ * then the title on the spine's own colour, flat and sharp (a blurred
+ * cover behind it looked cheap close up).
  */
 export function gameSpineTexture(game: Game) {
   const { size, band } = CASES[game.console]
@@ -389,16 +319,9 @@ export function gameSpineTexture(game: Game) {
   const H = 1024
   const W = Math.round((H * thickness) / height)
   const bandHeight = Math.round(H * 0.14)
-  const draw = (ctx: CanvasRenderingContext2D, cover?: HTMLImageElement) => {
+  return canvasTexture(W, H, (ctx) => {
     ctx.fillStyle = game.spine
     ctx.fillRect(0, 0, W, H)
-    if (cover) {
-      ctx.filter = `blur(${Math.round(W * 0.12)}px)`
-      ctx.drawImage(cover, -W * 0.3, bandHeight - 40, W * 1.6, H - bandHeight + 80)
-      ctx.filter = 'none'
-      ctx.fillStyle = 'rgba(12, 10, 16, 0.3)'
-      ctx.fillRect(0, bandHeight, W, H - bandHeight)
-    }
     ctx.fillStyle = band[0]
     ctx.fillRect(0, 0, W, bandHeight)
     // Text runs down the spine: turn the canvas a quarter clockwise.
@@ -415,21 +338,11 @@ export function gameSpineTexture(game: Game) {
     ctx.fillStyle = band[2]
     fitted(band[1], 800, Math.round(W * 0.4), bandHeight * 0.8)
     ctx.fillText(band[1], bandHeight / 2, 0)
-    fitted(game.title, 700, Math.round(W * 0.46), (H - bandHeight) * 0.88)
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'
-    ctx.shadowBlur = W * 0.08
-    ctx.fillStyle = '#ffffff'
+    fitted(game.title, 800, Math.round(W * 0.62), (H - bandHeight) * 0.9)
+    ctx.fillStyle = inkOn(game.spine)
     ctx.fillText(game.title, bandHeight + (H - bandHeight) / 2, 0)
     ctx.restore()
-  }
-  const texture = canvasTexture(W, H, (ctx) => draw(ctx))
-  const image = new Image()
-  image.onload = () => {
-    draw((texture.image as HTMLCanvasElement).getContext('2d')!, image)
-    texture.needsUpdate = true
-  }
-  image.src = gameCoverUrl(game)
-  return texture
+  })
 }
 
 /** A small seeded random, so pixel textures come out the same every load. */
@@ -894,8 +807,7 @@ export function sceneTexture(key: TextureKey, palette: Palette): THREE.Texture {
     id = `floor:${palette.floor}:${palette.floorSeam}`
     make = () => floorTexture(palette.floor, palette.floorSeam)
   } else if (key === 'mat') {
-    id = `mat:${palette.mat}:${palette.matLogo}`
-    make = () => matTexture(palette.mat, palette.matLogo)
+    make = () => imageTexture('/mat.webp', palette.mat)
   } else if (key === 'laptop') {
     make = laptopTexture
   } else if (key === 'notebook') {

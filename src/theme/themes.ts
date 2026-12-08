@@ -33,7 +33,6 @@ export interface Palette {
   ledGlow: string
   laptop: string
   mat: string
-  matLogo: string
   keyboardRim: string
   keycap: string
   keycapAccent: string
@@ -97,8 +96,7 @@ const base: Palette = {
   lampGlow: '#ff9445',
   ledGlow: '#ff5fa2',
   laptop: '#d8d4df',
-  mat: '#1d1b22',
-  matLogo: '#e8467f',
+  mat: '#232627',
   keyboardRim: '#c8662f',
   keycap: '#3a3542',
   keycapAccent: '#ee7d3b',
