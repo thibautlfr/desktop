@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { BACK, DESK, MONITOR } from './dims'
 import { Model } from './Model'
+import { useSwitch } from './Lamps'
 import { Part } from './Part'
 import { PORTFOLIO_ORIGIN, useView } from './view'
 
@@ -57,11 +58,17 @@ function Bottle() {
   )
 }
 
-/** The round knob of the lightbar, behind the mat under the monitor. */
+/** The round knob of the lightbar, behind the mat under the monitor. A click switches the lightbar. */
 function Knob({ x }: { x: number }) {
-  const z = BACK + 0.2
+  const z = BACK + 0.16
+  const handlers = useSwitch('lightbar')
   return (
     <group position={[x, TOP, z]}>
+      {/* Drawn live or baked, the knob always answers the pointer. */}
+      <mesh position={[0, 0.02, 0]} {...handlers}>
+        <cylinderGeometry args={[0.045, 0.045, 0.05, 16]} />
+        <meshBasicMaterial visible={false} />
+      </mesh>
       <Part shape={{ cylinder: [0.034, 0.036, 0.032, 24] }} position={[0, 0.016, 0]} tint="black" />
       <Part shape={{ cylinder: [0.03, 0.03, 0.004, 24] }} position={[0, 0.033, 0]} tint="blackSoft" />
     </group>

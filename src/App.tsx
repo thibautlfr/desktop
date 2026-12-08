@@ -2,6 +2,7 @@ import { Canvas } from '@react-three/fiber'
 import { Suspense, useEffect } from 'react'
 import { BakeExporter } from './bake/BakeExporter'
 import { RECORDS } from './data/records'
+import { LightProvider, useLight } from './light/LightContext'
 import { Experience } from './scene/Experience'
 import { PlayerProvider, usePlayer } from './scene/player'
 import { useView, ViewProvider } from './scene/view'
@@ -143,6 +144,27 @@ function NowPlaying() {
   )
 }
 
+/** Day or night, a two-way switch on the title label. */
+function ModeSwitch() {
+  const { mode, setMode } = useLight()
+  return (
+    <div className="mode" role="group" aria-label="Lumière de la pièce">
+      {(['day', 'night'] as const).map((name) => (
+        <button
+          key={name}
+          type="button"
+          className="mode__option"
+          aria-pressed={mode === name}
+          onClick={() => setMode(name)}
+        >
+          <span aria-hidden="true">{name === 'day' ? '☀' : '☾'}</span>
+          {name === 'day' ? 'Jour' : 'Nuit'}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function Overlay() {
   const { focus, stand } = useView()
   const away = focus !== 'room'
@@ -152,6 +174,7 @@ function Overlay() {
       <header className={away ? 'title title--away' : 'title'}>
         <h1 className="title__name">desktop</h1>
         <p className="title__line">Le bureau de Thibaut Lefrançois, en 3D</p>
+        <ModeSwitch />
       </header>
       {away ? (
         <button type="button" className="back" onClick={stand}>
@@ -189,12 +212,14 @@ function Stage() {
 export default function App() {
   return (
     <ThemeProvider>
-      <ViewProvider>
-        <PlayerProvider>
-          <Stage />
-          <Overlay />
-        </PlayerProvider>
-      </ViewProvider>
+      <LightProvider>
+        <ViewProvider>
+          <PlayerProvider>
+            <Stage />
+            <Overlay />
+          </PlayerProvider>
+        </ViewProvider>
+      </LightProvider>
     </ThemeProvider>
   )
 }
