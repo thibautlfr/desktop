@@ -1,10 +1,12 @@
 import { Canvas } from '@react-three/fiber'
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { BakeExporter } from './bake/BakeExporter'
+import { CASES, FAVOURITES, GAMES, SHELF_ORDER } from './data/games'
 import { RECORDS } from './data/records'
 import { LightProvider, useLight } from './light/LightContext'
 import { Experience } from './scene/Experience'
 import { PlayerProvider, usePlayer } from './scene/player'
+import { ShelfProvider, useShelf } from './scene/shelf'
 import { useView, ViewProvider } from './scene/view'
 import { ThemeProvider, useTheme } from './theme/ThemeContext'
 import { finishes, palettes, type Finish, type PaletteName } from './theme/themes'
@@ -13,12 +15,44 @@ import { finishes, palettes, type Finish, type PaletteName } from './theme/theme
 const params = new URLSearchParams(window.location.search)
 const exporting = params.get('bake') === 'export'
 /** The palette and finish switches are a work tool: in dev, or with ?settings. */
-const showSettings = import.meta.env.DEV || params.has('settings')
+const settingsAvailable = import.meta.env.DEV || params.has('settings')
+const SETTINGS_HIDDEN = 'desktop:settings-hidden'
 
-function Settings() {
+/**
+ * The settings panel, unless hidden: its × hides it, the S key shows or
+ * hides it again, and the choice survives a reload.
+ */
+function useSettingsShown() {
+  const [shown, setShown] = useState(() => localStorage.getItem(SETTINGS_HIDDEN) !== '1')
+  useEffect(() => {
+    if (!settingsAvailable) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 's' || event.metaKey || event.ctrlKey || event.altKey) return
+      setShown((value) => !value)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+  useEffect(() => {
+    if (shown) localStorage.removeItem(SETTINGS_HIDDEN)
+    else localStorage.setItem(SETTINGS_HIDDEN, '1')
+  }, [shown])
+  return [settingsAvailable && shown, setShown] as const
+}
+
+function Settings({ onHide }: { onHide: () => void }) {
   const { theme, setPalette, setFinish } = useTheme()
   return (
     <section className="settings" aria-label="Réglages de la scène">
+      <button
+        type="button"
+        className="settings__hide"
+        aria-label="Masquer les réglages (S pour les rouvrir)"
+        title="Masquer les réglages (S pour les rouvrir)"
+        onClick={onHide}
+      >
+        ×
+      </button>
       <div className="settings__row">
         <span className="settings__label" id="palette-label">
           Palette
@@ -144,6 +178,46 @@ function NowPlaying() {
   )
 }
 
+/**
+ * In front of the game cabinet: the box out of its row, its console and
+ * title, a line of Thibaut's when there is one, and arrows (or the
+ * keyboard's) to go from box to box.
+ */
+function GameBrowser() {
+  const { shown, step } = useShelf()
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') step(-1)
+      if (event.key === 'ArrowRight') step(1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [step])
+  const game = GAMES.find((entry) => entry.id === shown)
+  if (!game) return null
+  const platform = game.platform ?? CASES[game.console].name
+  const favourite = FAVOURITES.includes(game.id)
+  return (
+    <section className="record record--playing" aria-label="Le meuble de jeux">
+      <p className="record__label">
+        {favourite ? `Un favori · ${platform}` : platform} · {SHELF_ORDER.indexOf(game.id) + 1} / {SHELF_ORDER.length}
+      </p>
+      <div className="record__flip">
+        <button type="button" className="record__arrow" aria-label="Jeu précédent" onClick={() => step(-1)}>
+          ‹
+        </button>
+        <div aria-live="polite">
+          <p className="record__title">{game.title}</p>
+          {game.note && <p className="record__line">{game.note}</p>}
+        </div>
+        <button type="button" className="record__arrow" aria-label="Jeu suivant" onClick={() => step(1)}>
+          ›
+        </button>
+      </div>
+    </section>
+  )
+}
+
 /** Day or night, a two-way switch on the title label. */
 function ModeSwitch() {
   const { mode, setMode } = useLight()
@@ -165,15 +239,20 @@ function ModeSwitch() {
   )
 }
 
+function Labels() {
+  const { focus } = useView()
+  return focus === 'cabinet' ? <GameBrowser /> : <NowPlaying />
+}
+
 function Overlay() {
   const { focus, stand } = useView()
   const away = focus !== 'room'
+  const [settingsShown, setSettingsShown] = useSettingsShown()
   return (
     <>
       {/* Away from the room, the title steps aside: it would cover the portfolio. */}
       <header className={away ? 'title title--away' : 'title'}>
         <h1 className="title__name">desktop</h1>
-        <p className="title__line">Le bureau de Thibaut Lefrançois, en 3D</p>
         <ModeSwitch />
       </header>
       {away ? (
@@ -182,9 +261,10 @@ function Overlay() {
           <kbd className="back__key">Échap</kbd>
         </button>
       ) : (
-        showSettings && <Settings />
+        settingsShown && <Settings onHide={() => setSettingsShown(false)} />
       )}
-      <NowPlaying />
+      {/* In front of the cabinet, the game shown takes the record's label. */}
+      <Labels />
     </>
   )
 }
@@ -215,8 +295,10 @@ export default function App() {
       <LightProvider>
         <ViewProvider>
           <PlayerProvider>
-            <Stage />
-            <Overlay />
+            <ShelfProvider>
+              <Stage />
+              <Overlay />
+            </ShelfProvider>
           </PlayerProvider>
         </ViewProvider>
       </LightProvider>

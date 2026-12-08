@@ -112,6 +112,7 @@ EMISSION = {
     "screenGlow": (None, 3.0),
     "lampGlow": (None, 4.0),
     "ledGlow": (None, 8.0),
+    "nicheGlow": (None, 6.0),
 }
 # The lamps whose glass lets their own light through.
 SEE_THROUGH = {"lampGlow", "ledGlow"}
@@ -192,7 +193,13 @@ links.new(ramp.outputs["Color"], background.inputs["Color"])
 # The lights of each lamp layer; the sun layer has the suns and the sky.
 lamp_lights = {"desk": [], "lightbar": [], "lamp": []}
 # Which layer each glowing part's own emission belongs to.
-GLOW_LAYER = {"screenOff": "desk", "screenGlow": "desk", "ledGlow": "desk", "lightbarGlow": "lightbar"}
+GLOW_LAYER = {
+    "screenOff": "desk",
+    "screenGlow": "desk",
+    "ledGlow": "desk",
+    "nicheGlow": "desk",
+    "lightbarGlow": "lightbar",
+}
 
 
 def bounds(tint):
@@ -254,6 +261,23 @@ if box:
     obj.location = (low + high) / 2
     # Three's -z (toward the wall) is Blender's +y.
     obj.rotation_euler = Vector((0, 1, 0)).to_track_quat("-Z", "Y").to_euler()
+    lamp_lights["desk"].append(obj)
+
+# The LED strip under the top of the game cabinet's niche, by its front
+# edge: a warm line of light shining down on the boxes. It runs along the
+# wall, Three's z, which is Blender's y.
+box = bounds("nicheGlow")
+if box:
+    low, high = box
+    strip = bpy.data.lights.new("NicheStrip", "AREA")
+    strip.shape = "RECTANGLE"
+    strip.size, strip.size_y = 0.01, high.y - low.y
+    strip.energy = 2.2
+    strip.color = linear("#ffd9a0")
+    obj = bpy.data.objects.new("NicheStrip", strip)
+    scene.collection.objects.link(obj)
+    # Just under the strip: an area light shines down its -Z unturned.
+    obj.location = (low + high) / 2 - Vector((0, 0, 0.004))
     lamp_lights["desk"].append(obj)
 
 # --- Which faces can ever be seen ----------------------------------------------
