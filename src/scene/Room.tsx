@@ -61,15 +61,18 @@ export function Room() {
       />
       <Floor />
 
-      {/* Desk wall, under its trim. */}
+      {/*
+        Desk wall, under its trim. Both walls are square at the bottom:
+        they meet the slab straight, like the skirting.
+      */}
       <Part
-        shape={{ box: [WIDTH + WALL, HEIGHT, WALL], radius: R }}
+        shape={{ box: [WIDTH + WALL, HEIGHT, WALL], radius: R, flatBottom: true }}
         position={[WALL / 2, HEIGHT / 2 - 0.01, BACK - WALL / 2]}
         tint="wallBack"
       />
       {/* Right wall, running on into the desk wall's corner. */}
       <Part
-        shape={{ box: [WALL, HEIGHT, DEPTH + WALL], radius: R }}
+        shape={{ box: [WALL, HEIGHT, DEPTH + WALL], radius: R, flatBottom: true }}
         position={[RIGHT + WALL / 2, HEIGHT / 2 - 0.01, -WALL / 2]}
         tint="wallRight"
       />

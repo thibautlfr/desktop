@@ -10,7 +10,8 @@ import { sceneTexture, type TextureKey } from './textures'
 type Vec3 = [number, number, number]
 
 export type Shape =
-  | { box: Vec3; radius?: number }
+  /** flatBottom: square along the bottom face, for what stands on something. */
+  | { box: Vec3; radius?: number; flatBottom?: boolean }
   | {
       cylinder: [radiusTop: number, radiusBottom: number, height: number, segments?: number]
     }
@@ -77,7 +78,7 @@ function geometryFor(shape: Shape): THREE.BufferGeometry {
     const [w, h, d] = shape.box
     const r = Math.min(shape.radius ?? 0.012, w / 2.01, h / 2.01, d / 2.01)
     const segments = r < 0.004 ? 2 : r < 0.02 ? 3 : 4
-    geometry = r > 0.0005 ? roundedBox(w, h, d, r, segments) : new THREE.BoxGeometry(w, h, d)
+    geometry = r > 0.0005 ? roundedBox(w, h, d, r, segments, shape.flatBottom) : new THREE.BoxGeometry(w, h, d)
   } else if ('cylinder' in shape) {
     const [rt, rb, h, s = 24] = shape.cylinder
     geometry = new THREE.CylinderGeometry(rt, rb, h, s)
