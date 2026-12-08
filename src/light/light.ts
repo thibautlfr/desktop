@@ -3,7 +3,7 @@
  *
  * The room's light is baked in four layers on the same UVs
  * (scripts/bake.py): the sun and the sky through an implied window; the
- * desk (the screen, the LED strips behind it and in the game cabinet); the lightbar; the VARMBLIXT
+ * desk (the screen, the LED strips behind it, in the game cabinet and over the painting); the lightbar; the VARMBLIXT
  * on the right wall. The page adds them up with the weights below.
  */
 import * as THREE from 'three'
@@ -47,7 +47,7 @@ export function mixFor(mode: Mode, switches: Switches): LightMix {
 /** How bright a glowing part is: the lightbar's strip goes dark when switched off. */
 export function glowWeight(tint: string, mix: LightMix) {
   if (tint === 'lightbarGlow') return mix.lightbar > 0 ? 1 : 0.08
-  if (tint === 'ledGlow' || tint === 'nicheGlow') return Math.min(mix.desk, 1)
+  if (tint === 'ledGlow' || tint === 'nicheGlow' || tint === 'paintingGlow') return Math.min(mix.desk, 1)
   return 1
 }
 

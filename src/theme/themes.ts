@@ -59,6 +59,8 @@ export interface Palette {
   cabinet: string
   /** The LED strip lighting the cabinet's niche. */
   nicheGlow: string
+  /** The picture light's LED strip over the uncle's canvas. */
+  paintingGlow: string
 }
 
 export interface PaletteOption {
@@ -120,6 +122,7 @@ const base: Palette = {
   crate: '#f2b83a',
   cabinet: '#f46d4f',
   nicheGlow: '#ffd9a0',
+  paintingGlow: '#ffe4bd',
 }
 
 export const palettes: Record<PaletteName, PaletteOption> = {
