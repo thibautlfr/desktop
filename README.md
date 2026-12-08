@@ -33,6 +33,16 @@ pnpm og
 
 It starts Vite, opens the default view (Shader palette, baked light) in headless Chrome, hides the settings panel and writes the screenshot, scaled down with macOS `sips`. Run it again when the room changes visibly. `CHROME` points elsewhere; `OG_WAIT` (ms, default 10000) gives the portfolio on the monitor more time to load.
 
+## Album covers and deck graphics
+
+The covers of the records in the crate (`public/covers`) and the graphics of the skate decks (`public/decks`) are fetched from their sources, noted in `src/data/records.ts` and `src/data/decks.ts`, so the room does not depend on other sites:
+
+```bash
+pnpm images
+```
+
+Covers come from Deezer's image CDN; each deck graphic is cropped from the maker's flat render (with `ffmpeg`). Run it again after adding an album or a deck.
+
 ## Baked light
 
 The room's light is computed in Blender (Cycles) and stored in lightmaps, as in [Three.js Journey](https://threejs-journey.com/): soft shadows, contact shadows, light bouncing off the coloured walls. The lightmaps hold light only, no colour, so the palettes still work on the baked room.
@@ -79,3 +89,4 @@ Vite, React, TypeScript, [React Three Fiber](https://r3f.docs.pmnd.rs/) and [dre
 | `scripts/bake.mjs`       | `pnpm bake`: export from the browser, then Blender                    |
 | `scripts/bake.py`        | The Blender side: unwrap, light, bake, denoise, export                |
 | `scripts/models/`        | `pnpm model <name>`: the objects modelled in Blender                  |
+| `scripts/images.mjs`     | `pnpm images`: the album covers and the deck graphics                 |
