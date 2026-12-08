@@ -28,7 +28,8 @@ used only to show what is on the real desk:
 
 - public/covers: album covers, (c) their artists and labels;
 - public/decks: skateboard graphics, (c) Element and Supraw;
-- public/games: video game covers, (c) their publishers.
+- public/games: video game covers, (c) their publishers;
+- public/mat.webp: the Gentle Mates mouse mat print, (c) Gentle Mates and Razer.
 
 Their sources are noted in src/data/records.ts, src/data/decks.ts and
 src/data/games.ts. To have one removed, open an issue.

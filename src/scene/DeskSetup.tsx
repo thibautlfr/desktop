@@ -350,14 +350,34 @@ function Mouse({ x, z }: { x: number; z: number }) {
   )
 }
 
+/**
+ * The Gentle Mates Gigantus mat, wearing its real print (public/mat.webp,
+ * cropped from the maker's flat visual): its proportions, and its round
+ * corners, a fillet of 2 cm, both in the cloth and in the print.
+ */
 function Mat({ x, z }: { x: number; z: number }) {
   const w = 0.9
-  const d = 0.4
+  const d = 0.39
+  const corner = 0.02
+  const edge = 0.0015
   return (
     <group position={[x, TOP + 0.002, z]}>
-      <Part shape={{ box: [w, 0.004, d], radius: 0.0015 }} tint="mat" />
       <Part
-        shape={{ plane: [w - 0.006, d - 0.006] }}
+        shape={{
+          outline: [
+            [-w / 2 + edge, -d / 2 + edge],
+            [w / 2 - edge, -d / 2 + edge],
+            [w / 2 - edge, d / 2 - edge],
+            [-w / 2 + edge, d / 2 - edge],
+          ],
+          height: 0.004,
+          radius: edge,
+          fillet: corner - edge,
+        }}
+        tint="mat"
+      />
+      <Part
+        shape={{ card: [w - 0.004, d - 0.004, corner - 0.002] }}
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, 0.0021, 0]}
         tint="#ffffff"
