@@ -8,7 +8,7 @@ The scene follows the real room: when the setup changes in real life, it changes
 
 The desk wall and the right wall of the room, seen in isometric view: the desk and everything on it, the floating shelves, the chair, the radiator, three framed album covers and the cat tree with the cat on top. Every object is a smooth low-poly volume built in code with React Three Fiber.
 
-The room is a colourful cartoon; the interface around it is paper labels held on the scene by masking tape. The default is the Shader palette with the baked light. In development (or with `?settings`), the panel at the bottom right switches palettes and finishes, as do `?palette=tomate|shader|framboise|sapin` and `?finish=baked|soft`.
+The room is a colourful cartoon; the interface around it is paper labels held on the scene by masking tape. The default is the Shader palette with the baked light. In development (or with `?settings`), the panel at the bottom right switches palettes and finishes (its × hides it, the S key shows or hides it again), as do `?palette=tomate|shader|framboise|sapin` and `?finish=baked|soft`.
 
 ## Run it
 
