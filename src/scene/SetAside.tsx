@@ -1,10 +1,10 @@
-import { DESK } from './dims'
+import { BACK, DESK } from './dims'
 import { Model } from './Model'
 import { Part } from './Part'
 
 /**
- * Objects of the real desk set aside for now: the right of the desk is
- * kept free (for a record player, maybe). Not drawn; kept to come back.
+ * Objects of the real desk set aside for now, to leave room for the record
+ * player and its crate. Not drawn; kept to come back.
  */
 
 const TOP = DESK.top
@@ -71,3 +71,31 @@ export function ThreeDS({ x, z }: { x: number; z: number }) {
 export function Controller({ x, z }: { x: number; z: number }) {
   return <Model name="controller" position={[x, TOP, z]} rotation={[0, -0.3, 0]} />
 }
+
+/** iPad in landscape on its folio, leaning back, the Pencil on top. */
+export function IPad({ x, z }: { x: number; z: number }) {
+  return (
+    <group position={[x, TOP, z]} rotation={[0, -0.2, 0]}>
+      <group rotation={[-0.32, 0, 0]}>
+        <Part shape={{ box: [0.25, 0.18, 0.008], radius: 0.006 }} position={[0, 0.09, 0]} tint="laptop" />
+        <Part shape={{ plane: [0.236, 0.166] }} position={[0, 0.09, 0.0045]} tint="#121117" />
+        <Part
+          shape={{ cylinder: [0.0045, 0.0045, 0.165, 10] }}
+          rotation={[0, 0, Math.PI / 2]}
+          position={[0, 0.185, 0]}
+          tint="#f4f2ee"
+        />
+      </group>
+      {/* The folio's fold behind it. */}
+      <Part
+        shape={{ box: [0.22, 0.12, 0.004], radius: 0.002 }}
+        position={[0, 0.05, -0.08]}
+        rotation={[0.62, 0, 0]}
+        tint="black"
+      />
+    </group>
+  )
+}
+
+/** Where the iPad stood, right of the mat. */
+export const IPAD_SPOT = { x: DESK.centerX + 0.5, z: BACK + 0.17 }
