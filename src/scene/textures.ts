@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { coverUrl, type Album } from '../data/albums'
+import { DECKS, type Deck } from '../data/decks'
 import { RECORDS } from '../data/records'
 import type { Palette } from '../theme/themes'
 import { DEPTH, WIDTH } from './dims'
@@ -332,6 +333,45 @@ export function coverTexture(album: Album) {
 }
 
 /**
+ * A skate deck's graphic (src/data/decks.ts): the maker's flat render,
+ * cropped to the deck, a hair inside its outline so no background shows
+ * on the rails. Not flipped: the deck's UVs come from its glTF model.
+ */
+export function deckTexture(deck: Deck) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 2048
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = deck.tint
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.flipY = false
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 8
+  const image = new Image()
+  image.crossOrigin = 'anonymous'
+  image.onload = () => {
+    const [x, y, w, h] = deck.crop
+    const insetX = w * 0.012
+    const insetY = h * 0.003
+    ctx.drawImage(
+      image,
+      (x + insetX) * image.naturalWidth,
+      (y + insetY) * image.naturalHeight,
+      (w - 2 * insetX) * image.naturalWidth,
+      (h - 2 * insetY) * image.naturalHeight,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    )
+    texture.needsUpdate = true
+  }
+  image.src = deck.image
+  return texture
+}
+
+/**
  * The eight QDOL cans, bottom row then top row: the can's colour, its
  * big dots, and the colour of the Pokémon printed on it (drawn here as a
  * plain round figure, not the character).
@@ -476,6 +516,7 @@ export type TextureKey =
   | 'notebook'
   | 'vinyl'
   | `record${number}`
+  | `deck${number}`
   | `can${number}`
 
 const cache = new Map<string, THREE.Texture>()
@@ -497,6 +538,8 @@ export function sceneTexture(key: TextureKey, palette: Palette): THREE.Texture {
     make = vinylTexture
   } else if (key.startsWith('record')) {
     make = () => coverTexture(RECORDS[Number(key.slice(6))])
+  } else if (key.startsWith('deck')) {
+    make = () => deckTexture(DECKS[Number(key.slice(4))])
   } else {
     make = () => canTexture(CANS[Number(key.slice(3))])
   }

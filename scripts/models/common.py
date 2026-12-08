@@ -175,18 +175,28 @@ class Surface:
         return hit
 
 
-def finish(name, preview_dir=None, views=None):
-    """Scales to metres, unwraps, exports, and renders the previews."""
+def finish(name, preview_dir=None, views=None, before_preview=None):
+    """
+    Scales to metres, unwraps, exports, and renders the previews. An object
+    that already has a UV map keeps it: its texture is laid out on it (a
+    skate deck's graphic). before_preview runs after the export, to dress
+    the previews with what must not go into the file (a reference image).
+    """
     objects = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     for o in objects:
         o.data.transform(Matrix.Scale(0.01, 4))
-        bpy.context.view_layer.objects.active = o
-        o.select_set(True)
     # A texture map, so the bake's light map lands on the second UV channel.
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.01)
-    bpy.ops.object.mode_set(mode="OBJECT")
+    unwrap = [o for o in objects if not o.data.uv_layers]
+    if unwrap:
+        for o in objects:
+            o.select_set(o in unwrap)
+        bpy.context.view_layer.objects.active = unwrap[0]
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.01)
+        bpy.ops.object.mode_set(mode="OBJECT")
+    for o in objects:
+        o.select_set(True)
     out, _ = args()
     os.makedirs(os.path.dirname(out), exist_ok=True)
     bpy.ops.export_scene.gltf(
@@ -199,6 +209,8 @@ def finish(name, preview_dir=None, views=None):
     tris = sum(len(p.vertices) - 2 for o in objects for p in o.data.polygons)
     print(f"[model] wrote {out}: {len(objects)} objects, {tris} triangles")
     if preview_dir:
+        if before_preview:
+            before_preview()
         render_previews(name, preview_dir, views or DEFAULT_VIEWS)
 
 

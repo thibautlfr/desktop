@@ -1,7 +1,9 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import * as THREE from 'three'
+import { DECKS } from '../data/decks'
 import { BACK, DEPTH, RIGHT } from './dims'
+import { Model } from './Model'
 import { Live, Part } from './Part'
 
 /** Cast-iron radiator: a row of columns between two rails, a valve. */
@@ -57,6 +59,42 @@ function Radiator() {
         position={[0, top - 0.06, -0.08]}
         tint="radiator"
       />
+    </group>
+  )
+}
+
+/**
+ * Skate decks hung above the radiator, side by side, nose up, the graphic
+ * to the room (src/data/decks.ts). Each rests on two black pegs at its
+ * trucks, far enough off the wall for its kicks, which bend back to it.
+ */
+function SkateDecks() {
+  /** The graphic side's middle, off the wall: the kicks need 6 cm. */
+  const x = RIGHT - 0.066
+  const y = 1.42
+  /** Centred over the radiator, 28 cm apart. */
+  const middle = BACK + 0.24 + 0.86 / 2
+  const pitch = 0.28
+  return (
+    <group>
+      {DECKS.map((deck, i) => (
+        <group
+          key={deck.model}
+          position={[x, y, middle + (i - (DECKS.length - 1) / 2) * pitch]}
+          rotation={[0, -Math.PI / 2, 0]}
+        >
+          <Model name={deck.model} maps={{ graphic: `deck${i}` }} />
+          {[-0.19, 0.19].map((along) => (
+            <Part
+              key={along}
+              shape={{ cylinder: [0.008, 0.008, 0.056, 12] }}
+              rotation={[Math.PI / 2, 0, 0]}
+              position={[0, along, -0.011 - 0.028]}
+              tint="black"
+            />
+          ))}
+        </group>
+      ))}
     </group>
   )
 }
@@ -249,6 +287,7 @@ export function RightWall() {
   return (
     <group>
       <Radiator />
+      <SkateDecks />
       <CatTree />
     </group>
   )
