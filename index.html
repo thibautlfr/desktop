@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="is-loading is-room-hidden">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -40,6 +40,10 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Rammetto+One&display=swap"
     />
     <style>
+      /* The loader's label (src/loader) waits for its stylesheet. */
+      .loader {
+        visibility: hidden;
+      }
       /* Read by search engines and screen readers, never drawn over the scene. */
       .about {
         position: absolute;
@@ -62,8 +66,9 @@
           overflow: auto !important;
           background: #091213 !important;
         }
-        #root {
-          display: none;
+        #root,
+        .loader {
+          display: none !important;
         }
         .about {
           position: static;
@@ -85,6 +90,24 @@
     </noscript>
   </head>
   <body>
+    <!-- The loader: the title label sticking itself together while the room
+         loads, drawn before any script runs and driven by src/loader. -->
+    <div
+      id="loader"
+      class="title loader loader--loading"
+      role="progressbar"
+      aria-label="Chargement de la pièce"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <p class="title__name loader__word" aria-hidden="true">
+        <span class="loader__ghost">desktop</span><span class="loader__letters"
+          ><span>d</span><span>e</span><span>s</span><span>k</span><span>t</span><span>o</span><span>p</span></span
+        >
+      </p>
+      <p class="loader__line" aria-hidden="true">on scotche… <span class="loader__pct">0</span>&nbsp;%</p>
+    </div>
     <div id="root"></div>
     <section class="about" aria-labelledby="about-title">
       <h2 id="about-title">desktop, le bureau de Thibaut Lefrançois en 3D</h2>
