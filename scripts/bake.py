@@ -9,7 +9,8 @@ Out: room.glb (the parts with a second UV set, the lightmaps') and two
 lightmaps, light only with no colour (the page multiplies them with the
 palette, so palettes keep working on the baked room):
 - light-sun.webp: the sun and the sky through an implied window;
-- light-desk.webp: the screen and the LED strip behind the desk;
+- light-desk.webp: the screen, the LED strips behind the desk, in the
+  game cabinet and in the picture light over the painting;
 - light-lightbar.webp: the lightbar;
 - light-lamp.webp: the VARMBLIXT on the right wall.
 The page adds them up for day or night and the lamps a visitor switched
@@ -113,6 +114,7 @@ EMISSION = {
     "lampGlow": (None, 4.0),
     "ledGlow": (None, 8.0),
     "nicheGlow": (None, 6.0),
+    "paintingGlow": (None, 4.0),
 }
 # The lamps whose glass lets their own light through.
 SEE_THROUGH = {"lampGlow", "ledGlow"}
@@ -198,6 +200,7 @@ GLOW_LAYER = {
     "screenGlow": "desk",
     "ledGlow": "desk",
     "nicheGlow": "desk",
+    "paintingGlow": "desk",
     "lightbarGlow": "lightbar",
 }
 
@@ -278,6 +281,23 @@ if box:
     scene.collection.objects.link(obj)
     # Just under the strip: an area light shines down its -Z unturned.
     obj.location = (low + high) / 2 - Vector((0, 0, 0.004))
+    lamp_lights["desk"].append(obj)
+
+# The picture light over the uncle's painting: a short warm strip under
+# its bar, turned down and back onto the canvas. Faint: a wash, not a spot.
+box = bounds("paintingGlow")
+if box:
+    low, high = box
+    strip = bpy.data.lights.new("PictureLight", "AREA")
+    strip.shape = "RECTANGLE"
+    strip.size, strip.size_y = high.x - low.x, 0.01
+    strip.energy = 2.5
+    strip.color = linear("#ffe4bd")
+    obj = bpy.data.objects.new("PictureLight", strip)
+    scene.collection.objects.link(obj)
+    obj.location = (low + high) / 2 - Vector((0, 0, 0.004))
+    # Down, and toward the wall (Three's -z is Blender's +y).
+    obj.rotation_euler = Vector((0, 0.5, -1)).normalized().to_track_quat("-Z", "Y").to_euler()
     lamp_lights["desk"].append(obj)
 
 # --- Which faces can ever be seen ----------------------------------------------

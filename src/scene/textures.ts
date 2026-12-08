@@ -259,6 +259,11 @@ export function deckTexture(deck: Deck) {
   return imageTexture(deckGraphicUrl(deck), deck.tint, false)
 }
 
+/** The uncle's canvas, cropped and set straight from a photo (public/paintings). */
+export function paintingTexture() {
+  return imageTexture('/paintings/krooked.jpg', '#6b5a33')
+}
+
 /**
  * The front of a game box (public/games), the insert's scan. A PC game
  * sold without a box gets the black PC DVD band over its key art.
@@ -782,6 +787,7 @@ export type TextureKey =
   | 'vinyl'
   | `record${number}`
   | `deck${number}`
+  | 'painting'
   | `game${number}`
   | 'grassSide'
   | 'grassTop'
@@ -808,6 +814,8 @@ export function sceneTexture(key: TextureKey, palette: Palette): THREE.Texture {
     make = notebookTexture
   } else if (key === 'vinyl') {
     make = vinylTexture
+  } else if (key === 'painting') {
+    make = paintingTexture
   } else if (key === 'grassSide') {
     make = grassSideTexture
   } else if (key === 'grassTop') {
