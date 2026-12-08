@@ -52,3 +52,13 @@ export const CHAIR = {
   z: DESK.front + 0.56,
   rotation: 0.5,
 }
+
+/** The record crate at the right end of the desk: its centre and size. */
+export const CRATE = {
+  x: DESK.right - 0.015 - 0.132,
+  z: BACK + 0.235,
+  width: 0.264,
+  depth: 0.35,
+  height: 0.17,
+  wall: 0.012,
+}

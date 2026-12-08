@@ -1,0 +1,181 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { previewUrl } from '../data/deezer'
+import { RECORDS, type Track } from '../data/records'
+
+/**
+ * The turntable and its crate: which record the visitor asked for, and the
+ * sound. The scene moves the record onto the turntable and tells the
+ * player when the stylus is down; the preview starts then.
+ */
+type Status = 'idle' | 'loading' | 'playing' | 'error'
+
+interface PlayerState {
+  /** The record asked for, or null to put it back in the crate. */
+  chosen: number | null
+  /** The track drawn on the chosen record. */
+  track: Track | null
+  /** The record under the pointer in the crate. */
+  hovered: number | null
+  status: Status
+  toggle: (index: number) => void
+  stop: () => void
+  hover: (index: number | null) => void
+  /**
+   * Flips through the crate by steps (touch screens, close to it), from the
+   * record shown, skipping the one on the turntable. 0 shows one.
+   */
+  flip: (step: number) => void
+  /** The scene: the stylus of this record is down (or lifted, with null). */
+  stylus: (index: number | null) => void
+}
+
+const PlayerContext = createContext<PlayerState | null>(null)
+
+/** A short silent WAV, played within the click so Safari lets the preview play later. */
+function silence() {
+  const samples = 800
+  const buffer = new ArrayBuffer(44 + samples * 2)
+  const view = new DataView(buffer)
+  const text = (offset: number, value: string) =>
+    [...value].forEach((c, i) => view.setUint8(offset + i, c.charCodeAt(0)))
+  text(0, 'RIFF')
+  view.setUint32(4, 36 + samples * 2, true)
+  text(8, 'WAVEfmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true)
+  view.setUint32(24, 8000, true)
+  view.setUint32(28, 16000, true)
+  view.setUint16(32, 2, true)
+  view.setUint16(34, 16, true)
+  text(36, 'data')
+  view.setUint32(40, samples * 2, true)
+  return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }))
+}
+
+export function PlayerProvider({ children }: { children: ReactNode }) {
+  const [chosen, setChosen] = useState<number | null>(null)
+  const [track, setTrack] = useState<Track | null>(null)
+  const [hovered, setHovered] = useState<number | null>(null)
+  const [status, setStatus] = useState<Status>('idle')
+  const audio = useRef<HTMLAudioElement | null>(null)
+  const silent = useRef<string | null>(null)
+  /** The preview of the chosen record, once Deezer has signed it. */
+  const preview = useRef<{ index: number; url: string } | null>(null)
+  const down = useRef<number | null>(null)
+  const chosenRef = useRef<number | null>(null)
+  /** The last track drawn on each record, not to draw it twice in a row. */
+  const last = useRef(new Map<number, number>())
+
+  const element = useCallback(() => {
+    if (!audio.current) {
+      audio.current = new Audio()
+      audio.current.preload = 'auto'
+      audio.current.volume = 0.8
+    }
+    return audio.current
+  }, [])
+
+  /** Starts the preview when both the stylus is down and Deezer has answered. */
+  const start = useCallback(() => {
+    const index = chosenRef.current
+    if (index === null || down.current !== index || preview.current?.index !== index) return
+    const player = element()
+    player.src = preview.current.url
+    player.currentTime = 0
+    player.play().then(
+      () => chosenRef.current === index && setStatus('playing'),
+      () => chosenRef.current === index && setStatus('error'),
+    )
+  }, [element])
+
+  const choose = useCallback(
+    (index: number | null) => {
+      const player = element()
+      player.pause()
+      chosenRef.current = index
+      preview.current = null
+      setChosen(index)
+      if (index === null) {
+        setTrack(null)
+        setStatus('idle')
+        return
+      }
+      const { tracks } = RECORDS[index]
+      const fresh = tracks.length > 1 ? tracks.filter((t) => t.id !== last.current.get(index)) : tracks
+      const drawn = fresh[Math.floor(Math.random() * fresh.length)]
+      last.current.set(index, drawn.id)
+      setTrack(drawn)
+      setStatus('loading')
+      // Within the click: Safari only lets a page play sound it started there.
+      silent.current ??= silence()
+      player.src = silent.current
+      player.play().catch(() => {})
+      previewUrl(drawn.id).then(
+        (url) => {
+          if (chosenRef.current !== index) return
+          preview.current = { index, url }
+          start()
+        },
+        () => chosenRef.current === index && setStatus('error'),
+      )
+    },
+    [element, start],
+  )
+
+  const stylus = useCallback(
+    (index: number | null) => {
+      down.current = index
+      start()
+    },
+    [start],
+  )
+
+  // The preview is over, or the visitor left the page: back in the crate.
+  useEffect(() => {
+    const player = element()
+    const ended = () => {
+      if (player.src !== silent.current) choose(null)
+    }
+    const hidden = () => {
+      if (document.hidden && chosenRef.current !== null) choose(null)
+    }
+    player.addEventListener('ended', ended)
+    document.addEventListener('visibilitychange', hidden)
+    window.addEventListener('pagehide', hidden)
+    return () => {
+      player.removeEventListener('ended', ended)
+      document.removeEventListener('visibilitychange', hidden)
+      window.removeEventListener('pagehide', hidden)
+    }
+  }, [element, choose])
+
+  const value = useMemo<PlayerState>(
+    () => ({
+      chosen,
+      track,
+      hovered,
+      status,
+      toggle: (index) => choose(chosenRef.current === index ? null : index),
+      stop: () => choose(null),
+      hover: setHovered,
+      flip: (step) => {
+        const n = RECORDS.length
+        let index = hovered ?? (step < 0 ? 0 : n - 1)
+        do index = (((index + (step || 1)) % n) + n) % n
+        while (index === chosenRef.current)
+        if (step === 0 && hovered !== null && hovered !== chosenRef.current) index = hovered
+        setHovered(index)
+      },
+      stylus,
+    }),
+    [chosen, track, hovered, status, choose, stylus],
+  )
+  return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>
+}
+
+export function usePlayer() {
+  const player = useContext(PlayerContext)
+  if (!player) throw new Error('usePlayer outside PlayerProvider')
+  return player
+}

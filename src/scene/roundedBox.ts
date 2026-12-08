@@ -5,8 +5,18 @@ import * as THREE from 'three'
  * part of each face is a single quad, only the edges are subdivided.
  * (three's RoundedBoxGeometry grids every face evenly: about eight times
  * the vertices for the same silhouette.)
+ *
+ * flatBottom keeps the bottom square: the sides come straight down to a
+ * flat bottom face, rounded only in plan.
  */
-export function roundedBox(width: number, height: number, depth: number, radius: number, segments: number) {
+export function roundedBox(
+  width: number,
+  height: number,
+  depth: number,
+  radius: number,
+  segments: number,
+  flatBottom = false,
+) {
   const size = [width, height, depth]
   // Along each axis: the points of the near edge then the far edge, as
   // (position of the flat part's end, direction of the rounding).
@@ -46,6 +56,13 @@ export function roundedBox(width: number, height: number, depth: number, radius:
         coords[vAxis] = axis[vAxis][j]
         n.set(coords[0][1], coords[1][1], coords[2][1]).normalize()
         p.set(coords[0][0], coords[1][0], coords[2][0]).addScaledVector(n, radius)
+        if (flatBottom && coords[1][1] < 0) {
+          // Below the bottom's rounding: round in plan only, straight down.
+          n.set(coords[0][1], 0, coords[2][1])
+          if (n.lengthSq() > 0) n.normalize()
+          p.set(coords[0][0] + n.x * radius, coords[1][0] + coords[1][1] * radius, coords[2][0] + n.z * radius)
+          if (normalAxis === 1) n.set(0, -1, 0)
+        }
         positions.push(p.x, p.y, p.z)
         normals.push(n.x, n.y, n.z)
         uvs.push(

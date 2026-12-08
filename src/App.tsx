@@ -1,7 +1,10 @@
 import { Canvas } from '@react-three/fiber'
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { BakeExporter } from './bake/BakeExporter'
+import { RECORDS } from './data/records'
+import { LightProvider, useLight } from './light/LightContext'
 import { Experience } from './scene/Experience'
+import { PlayerProvider, usePlayer } from './scene/player'
 import { useView, ViewProvider } from './scene/view'
 import { ThemeProvider, useTheme } from './theme/ThemeContext'
 import { finishes, palettes, type Finish, type PaletteName } from './theme/themes'
@@ -62,19 +65,118 @@ function Settings() {
   )
 }
 
+/**
+ * Close to the crate (touch screens): the record shown, arrows to flip
+ * through the crate, and a button to play it.
+ */
+function Browser() {
+  const { hovered, flip, toggle } = usePlayer()
+  const { stand } = useView()
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') flip(-1)
+      if (event.key === 'ArrowRight') flip(1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [flip])
+  if (hovered === null) return null
+  const record = RECORDS[hovered]
+  return (
+    <section className="record record--playing" aria-label="Le bac de vinyles">
+      <p className="record__label">
+        Dans le bac · {hovered + 1} / {RECORDS.length}
+      </p>
+      <div className="record__flip">
+        <button type="button" className="record__arrow" aria-label="Disque précédent" onClick={() => flip(-1)}>
+          ‹
+        </button>
+        <div aria-live="polite">
+          <p className="record__title">{record.title}</p>
+          <p className="record__artist">{record.artist}</p>
+        </div>
+        <button type="button" className="record__arrow" aria-label="Disque suivant" onClick={() => flip(1)}>
+          ›
+        </button>
+      </div>
+      <button
+        type="button"
+        className="record__stop"
+        onClick={() => {
+          toggle(hovered)
+          stand()
+        }}
+      >
+        Le poser sur la platine
+      </button>
+    </section>
+  )
+}
+
+/** What is on the turntable, or the record under the pointer in the crate. */
+function NowPlaying() {
+  const { chosen, track, hovered, status, stop } = usePlayer()
+  const { focus } = useView()
+  if (focus === 'crate') return <Browser />
+  const index = chosen ?? (focus === 'desk' ? null : hovered)
+  if (index === null) return null
+  const record = RECORDS[index]
+  const playing = chosen !== null
+  const line = !playing
+    ? 'Clique pour l’écouter'
+    : status === 'error'
+      ? 'Deezer ne répond pas, l’extrait ne joue pas'
+      : status === 'loading'
+        ? 'Le diamant se pose…'
+        : `♪ ${track?.title}, extrait de 30 s`
+  return (
+    <section className={playing ? 'record record--playing' : 'record'} aria-live="polite">
+      <p className="record__label">{playing ? 'Sur la platine' : 'Dans le bac'}</p>
+      <p className="record__title">{record.title}</p>
+      <p className="record__artist">{record.artist}</p>
+      <p className="record__line">{line}</p>
+      {playing && (
+        <button type="button" className="record__stop" onClick={stop}>
+          Ranger le disque
+        </button>
+      )}
+    </section>
+  )
+}
+
+/** Day or night, a two-way switch on the title label. */
+function ModeSwitch() {
+  const { mode, setMode } = useLight()
+  return (
+    <div className="mode" role="group" aria-label="Lumière de la pièce">
+      {(['day', 'night'] as const).map((name) => (
+        <button
+          key={name}
+          type="button"
+          className="mode__option"
+          aria-pressed={mode === name}
+          onClick={() => setMode(name)}
+        >
+          <span aria-hidden="true">{name === 'day' ? '☀' : '☾'}</span>
+          {name === 'day' ? 'Jour' : 'Nuit'}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function Overlay() {
-  const { seated, stand } = useView()
+  const { focus, stand } = useView()
+  const away = focus !== 'room'
   return (
     <>
-      {/* Seated, the title steps aside: it would cover the portfolio. */}
-      <header className={seated ? 'title title--away' : 'title'}>
+      {/* Away from the room, the title steps aside: it would cover the portfolio. */}
+      <header className={away ? 'title title--away' : 'title'}>
         <h1 className="title__name">desktop</h1>
         <p className="title__line">Le bureau de Thibaut Lefrançois, en 3D</p>
-        <p className="title__hint">
-          <span aria-hidden="true">→ </span>Clique sur l'écran pour t'asseoir
-        </p>
+        <ModeSwitch />
       </header>
-      {seated ? (
+      {away ? (
         <button type="button" className="back" onClick={stand}>
           Revenir à la pièce
           <kbd className="back__key">Échap</kbd>
@@ -82,6 +184,7 @@ function Overlay() {
       ) : (
         showSettings && <Settings />
       )}
+      <NowPlaying />
     </>
   )
 }
@@ -109,10 +212,14 @@ function Stage() {
 export default function App() {
   return (
     <ThemeProvider>
-      <ViewProvider>
-        <Stage />
-        <Overlay />
-      </ViewProvider>
+      <LightProvider>
+        <ViewProvider>
+          <PlayerProvider>
+            <Stage />
+            <Overlay />
+          </PlayerProvider>
+        </ViewProvider>
+      </LightProvider>
     </ThemeProvider>
   )
 }

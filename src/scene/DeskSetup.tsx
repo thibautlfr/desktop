@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { BACK, DESK, MONITOR } from './dims'
 import { Model } from './Model'
+import { useSwitch } from './Lamps'
 import { Part } from './Part'
 import { PORTFOLIO_ORIGIN, useView } from './view'
 
@@ -57,38 +58,19 @@ function Bottle() {
   )
 }
 
-/** The round knob of the lightbar, behind the mat under the monitor. */
+/** The round knob of the lightbar, behind the mat under the monitor. A click switches the lightbar. */
 function Knob({ x }: { x: number }) {
-  const z = BACK + 0.2
+  const z = BACK + 0.16
+  const handlers = useSwitch('lightbar')
   return (
     <group position={[x, TOP, z]}>
+      {/* Drawn live or baked, the knob always answers the pointer. */}
+      <mesh position={[0, 0.02, 0]} {...handlers}>
+        <cylinderGeometry args={[0.045, 0.045, 0.05, 16]} />
+        <meshBasicMaterial visible={false} />
+      </mesh>
       <Part shape={{ cylinder: [0.034, 0.036, 0.032, 24] }} position={[0, 0.016, 0]} tint="black" />
       <Part shape={{ cylinder: [0.03, 0.03, 0.004, 24] }} position={[0, 0.033, 0]} tint="blackSoft" />
-    </group>
-  )
-}
-
-/** iPad in landscape on its folio, leaning back, the Pencil on top. */
-function IPad({ x, z }: { x: number; z: number }) {
-  return (
-    <group position={[x, TOP, z]} rotation={[0, -0.2, 0]}>
-      <group rotation={[-0.32, 0, 0]}>
-        <Part shape={{ box: [0.25, 0.18, 0.008], radius: 0.006 }} position={[0, 0.09, 0]} tint="laptop" />
-        <Part shape={{ plane: [0.236, 0.166] }} position={[0, 0.09, 0.0045]} tint="#121117" />
-        <Part
-          shape={{ cylinder: [0.0045, 0.0045, 0.165, 10] }}
-          rotation={[0, 0, Math.PI / 2]}
-          position={[0, 0.185, 0]}
-          tint="#f4f2ee"
-        />
-      </group>
-      {/* The folio's fold behind it. */}
-      <Part
-        shape={{ box: [0.22, 0.12, 0.004], radius: 0.002 }}
-        position={[0, 0.05, -0.08]}
-        rotation={[0.62, 0, 0]}
-        tint="black"
-      />
     </group>
   )
 }
@@ -213,7 +195,7 @@ function usePortfolioScreen(seated: boolean) {
  */
 function Monitor() {
   const { width: w, height: h, x, y, z } = MONITOR
-  const { seated, sit } = useView()
+  const { focus, seated, sit } = useView()
   // The iframe is laid out at 1280 x 720 CSS px and scaled to the panel:
   // drei maps 1px to distanceFactor / 400 units.
   const panelWidth = w - 0.016
@@ -270,7 +252,7 @@ function Monitor() {
         </mesh>
       )}
       {/* Click target over the panel, drawn or baked, to sit down. */}
-      {!seated && (
+      {focus === 'room' && (
         <mesh
           position={[0, 0, 0.012]}
           onClick={(event) => {
@@ -399,7 +381,6 @@ export function DeskSetup() {
       <Mat x={c - 0.12} z={DESK.front - 0.22} />
       <Keyboard x={c - 0.1} z={DESK.front - 0.25} />
       <Mouse x={c + 0.22} z={DESK.front - 0.22} />
-      <IPad x={c + 0.5} z={BACK + 0.17} />
     </group>
   )
 }
