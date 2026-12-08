@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { coverUrl, type Album } from '../data/albums'
-import { DECKS, type Deck } from '../data/decks'
+import { DECKS, deckGraphicUrl, type Deck } from '../data/decks'
 import { RECORDS } from '../data/records'
 import type { Palette } from '../theme/themes'
 import { DEPTH, WIDTH } from './dims'
@@ -306,69 +306,43 @@ export function laptopTexture() {
 }
 
 /**
- * An album cover from Deezer. A dark square stands in until the image
- * has loaded, or if it cannot.
+ * A texture that shows a flat colour until the image at `url` has loaded,
+ * or if it cannot.
  */
-export function coverTexture(album: Album) {
-  const placeholder = document.createElement('canvas')
-  placeholder.width = placeholder.height = 4
-  const ctx = placeholder.getContext('2d')!
-  ctx.fillStyle = '#1d1b22'
+function imageTexture(url: string, placeholder: string, flipY = true) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 4
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = placeholder
   ctx.fillRect(0, 0, 4, 4)
-  const texture = new THREE.Texture<HTMLCanvasElement | HTMLImageElement>(placeholder)
+  const texture = new THREE.Texture<HTMLCanvasElement | HTMLImageElement>(canvas)
+  texture.flipY = flipY
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 8
   texture.needsUpdate = true
   const image = new Image()
-  image.crossOrigin = 'anonymous'
   image.onload = () => {
     // The GPU storage was sized for the placeholder: free it so the next
-    // upload allocates it at the cover's size.
+    // upload allocates it at the image's size.
     texture.dispose()
     texture.image = image
     texture.needsUpdate = true
   }
-  image.src = coverUrl(album)
+  image.src = url
   return texture
 }
 
+/** An album cover (public/covers). */
+export function coverTexture(album: Album) {
+  return imageTexture(coverUrl(album), '#1d1b22')
+}
+
 /**
- * A skate deck's graphic (src/data/decks.ts): the maker's flat render,
- * cropped to the deck, a hair inside its outline so no background shows
- * on the rails. Not flipped: the deck's UVs come from its glTF model.
+ * A skate deck's graphic (public/decks). Not flipped: the deck's UVs
+ * come from its glTF model.
  */
 export function deckTexture(deck: Deck) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 512
-  canvas.height = 2048
-  const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = deck.tint
-  ctx.fillRect(0, 0, canvas.width, canvas.height)
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.flipY = false
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 8
-  const image = new Image()
-  image.crossOrigin = 'anonymous'
-  image.onload = () => {
-    const [x, y, w, h] = deck.crop
-    const insetX = w * 0.012
-    const insetY = h * 0.003
-    ctx.drawImage(
-      image,
-      (x + insetX) * image.naturalWidth,
-      (y + insetY) * image.naturalHeight,
-      (w - 2 * insetX) * image.naturalWidth,
-      (h - 2 * insetY) * image.naturalHeight,
-      0,
-      0,
-      canvas.width,
-      canvas.height,
-    )
-    texture.needsUpdate = true
-  }
-  image.src = deck.image
-  return texture
+  return imageTexture(deckGraphicUrl(deck), deck.tint, false)
 }
 
 /**
