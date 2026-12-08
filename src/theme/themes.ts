@@ -53,6 +53,8 @@ export interface Palette {
   rose: string
   stem: string
   pinkCan: string
+  turntable: string
+  crate: string
 }
 
 export interface PaletteOption {
@@ -110,6 +112,8 @@ const base: Palette = {
   rose: '#ff2e4c',
   stem: '#1fae5b',
   pinkCan: '#ef5fae',
+  turntable: '#f4efe4',
+  crate: '#f2b83a',
 }
 
 export const palettes: Record<PaletteName, PaletteOption> = {

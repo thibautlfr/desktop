@@ -75,31 +75,6 @@ function Knob({ x }: { x: number }) {
   )
 }
 
-/** iPad in landscape on its folio, leaning back, the Pencil on top. */
-function IPad({ x, z }: { x: number; z: number }) {
-  return (
-    <group position={[x, TOP, z]} rotation={[0, -0.2, 0]}>
-      <group rotation={[-0.32, 0, 0]}>
-        <Part shape={{ box: [0.25, 0.18, 0.008], radius: 0.006 }} position={[0, 0.09, 0]} tint="laptop" />
-        <Part shape={{ plane: [0.236, 0.166] }} position={[0, 0.09, 0.0045]} tint="#121117" />
-        <Part
-          shape={{ cylinder: [0.0045, 0.0045, 0.165, 10] }}
-          rotation={[0, 0, Math.PI / 2]}
-          position={[0, 0.185, 0]}
-          tint="#f4f2ee"
-        />
-      </group>
-      {/* The folio's fold behind it. */}
-      <Part
-        shape={{ box: [0.22, 0.12, 0.004], radius: 0.002 }}
-        position={[0, 0.05, -0.08]}
-        rotation={[0.62, 0, 0]}
-        tint="black"
-      />
-    </group>
-  )
-}
-
 /** One pole: an arm to the monitor, an arm to the MacBook tray. */
 function MonitorArm({ poleX }: { poleX: number }) {
   const z = BACK + 0.07
@@ -220,7 +195,7 @@ function usePortfolioScreen(seated: boolean) {
  */
 function Monitor() {
   const { width: w, height: h, x, y, z } = MONITOR
-  const { seated, sit } = useView()
+  const { focus, seated, sit } = useView()
   // The iframe is laid out at 1280 x 720 CSS px and scaled to the panel:
   // drei maps 1px to distanceFactor / 400 units.
   const panelWidth = w - 0.016
@@ -277,7 +252,7 @@ function Monitor() {
         </mesh>
       )}
       {/* Click target over the panel, drawn or baked, to sit down. */}
-      {!seated && (
+      {focus === 'room' && (
         <mesh
           position={[0, 0, 0.012]}
           onClick={(event) => {
@@ -406,7 +381,6 @@ export function DeskSetup() {
       <Mat x={c - 0.12} z={DESK.front - 0.22} />
       <Keyboard x={c - 0.1} z={DESK.front - 0.25} />
       <Mouse x={c + 0.22} z={DESK.front - 0.22} />
-      <IPad x={c + 0.5} z={BACK + 0.17} />
     </group>
   )
 }

@@ -9,12 +9,13 @@ import { useTheme } from '../theme/ThemeContext'
 import { Chair } from './Chair'
 import { Desk } from './Desk'
 import { DeskSetup } from './DeskSetup'
-import { BACK, DESK, MONITOR, RIGHT } from './dims'
+import { BACK, CRATE, DESK, MONITOR, RIGHT } from './dims'
 import { Lamps, VARMBLIXT } from './Lamps'
 import { RightWall } from './RightWall'
 import { Room } from './Room'
 import { Shelves } from './Shelves'
-import { useView } from './view'
+import { useView, type Focus } from './view'
+import { Vinyls } from './Vinyls'
 
 const BASE_AZIMUTH = -Math.PI / 4
 const TARGET = new THREE.Vector3(0.05, 0.98, -0.05)
@@ -148,6 +149,10 @@ const ROOM_DIRECTION = new THREE.Vector3(-6, 5.4, 6).sub(TARGET).normalize()
 const SCREEN = new THREE.Vector3(MONITOR.x, MONITOR.y + 0.004, MONITOR.z + 0.01)
 const SEAT_DISTANCE = 0.55
 const SIT_SECONDS = 2.2
+/** On a touch screen, close to the record crate: from the front left, a little above. */
+// Aimed below the crate's middle: it sits in the upper part of the screen, clear of the label.
+const CRATE_TARGET = new THREE.Vector3(CRATE.x - 0.03, DESK.top + 0.08, CRATE.z)
+const CRATE_DISTANCE = 1.5
 const STAND_SECONDS = 1.8
 
 /** Distance that fits the room in the viewport at ROOM_FOV. */
@@ -160,6 +165,13 @@ function roomDistance(aspect: number) {
 function seatFov(aspect: number) {
   const vertical = 2 * Math.atan((MONITOR.height * 1.2) / 2 / SEAT_DISTANCE)
   const horizontal = 2 * Math.atan((MONITOR.width * 1.06) / 2 / SEAT_DISTANCE)
+  return THREE.MathUtils.radToDeg(Math.max(vertical, 2 * Math.atan(Math.tan(horizontal / 2) / aspect)))
+}
+
+/** Vertical field of view that fits the crate and its records, both stacks. */
+function crateFov(aspect: number) {
+  const vertical = 2 * Math.atan(0.8 / 2 / CRATE_DISTANCE)
+  const horizontal = 2 * Math.atan(0.66 / 2 / CRATE_DISTANCE)
   return THREE.MathUtils.radToDeg(Math.max(vertical, 2 * Math.atan(Math.tan(horizontal / 2) / aspect)))
 }
 
@@ -229,12 +241,14 @@ function CameraRig() {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera
   const size = useThree((state) => state.size)
-  const { seated, progress } = useView()
+  const { focus, progress } = useView()
   const aspect = size.width / size.height
   const fit = roomDistance(aspect)
   // The room shot the visitor left from, to come back to it.
   const room = useRef<Shot | null>(null)
   const move = useRef<{ from: number; to: number; start: number; seconds: number } | null>(null)
+  // Where the camera went from the room, to come back from there.
+  const away = useRef<Exclude<Focus, 'room'>>('desk')
 
   // Fit the room on load and on resize, keeping the visitor's angle.
   useEffect(() => {
@@ -254,16 +268,18 @@ function CameraRig() {
 
   useEffect(() => {
     // Already in the room: nothing to play.
-    if (!seated && progress.current === 0 && !move.current) return
-    if (seated && progress.current === 0 && controls.current) room.current = shotOf(camera, controls.current.target)
+    const going = focus !== 'room'
+    if (!going && progress.current === 0 && !move.current) return
+    if (going) away.current = focus
+    if (going && progress.current === 0 && controls.current) room.current = shotOf(camera, controls.current.target)
     if (controls.current) controls.current.enabled = false
     move.current = {
       from: progress.current,
-      to: seated ? 1 : 0,
+      to: going ? 1 : 0,
       start: performance.now(),
-      seconds: seated ? SIT_SECONDS : STAND_SECONDS,
+      seconds: going ? SIT_SECONDS : STAND_SECONDS,
     }
-  }, [seated, camera, progress])
+  }, [focus, camera, progress])
 
   useFrame(() => {
     const m = move.current
@@ -272,11 +288,14 @@ function CameraRig() {
       return
     }
     const roomShot = room.current ?? { ...shotOf(camera, TARGET), fov: ROOM_FOV, distance: fit }
-    const seatShot: Shot = { target: SCREEN, azimuth: 0, elevation: 0, distance: SEAT_DISTANCE, fov: seatFov(aspect) }
+    const closeShot: Shot =
+      away.current === 'desk'
+        ? { target: SCREEN, azimuth: 0, elevation: 0, distance: SEAT_DISTANCE, fov: seatFov(aspect) }
+        : { target: CRATE_TARGET, azimuth: -0.95, elevation: 0.5, distance: CRATE_DISTANCE, fov: crateFov(aspect) }
     const t = Math.min(1, (performance.now() - m.start) / (m.seconds * 1000))
     progress.current = m.from + (m.to - m.from) * easeInOut(t)
-    frame(camera, roomShot, seatShot, progress.current)
-    fitDepth(camera, camera.position.distanceTo(SCREEN))
+    frame(camera, roomShot, closeShot, progress.current)
+    fitDepth(camera, camera.position.distanceTo(closeShot.target))
     if (t < 1) return
     move.current = null
     if (m.to === 0 && controls.current) {
@@ -318,6 +337,7 @@ export function Experience() {
       <Shelves />
       <Chair />
       <RightWall />
+      <Vinyls />
       <Lamps />
       <Effects />
     </>

@@ -15,7 +15,7 @@ import { Live, Part } from './Part'
 export const VARMBLIXT = {
   diameter: 0.3,
   depth: 0.11,
-  /** On the right wall, between the prints and the cat tree. */
+  /** On the right wall, between the radiator and the cat tree. */
   y: 1.5,
   z: 0.42,
 }
