@@ -45,7 +45,7 @@ const INSET = 0.012
 const BAYS: [Console, number][] = [
   ['wii', 0.09],
   ['switch2', 0.08],
-  ['xbox360', 0.215],
+  ['xbox360', 0.2],
   ['xbox', 0.08],
   ['ds', 0.195],
 ]
@@ -145,7 +145,7 @@ function pile(ids: [string, number][], z: number): Placed[] {
 /**
  * The niche, by console from the radiator's side: the Wii, Switch 2 and
  * Xbox boxes standing, the last of each leaning on the others; the Xbox
- * 360 boxes in a pile, Skate 3 standing by it; the PC boxes in a pile
+ * 360 boxes in a pile, Skate 3 on top; the PC boxes in a pile
  * with the DS and 3DS ones on them. The arrows' order is SHELF_ORDER's.
  */
 const NICHE: Placed[] = [
@@ -155,12 +155,12 @@ const NICHE: Placed[] = [
   ...pile(
     [
       ['watch-dogs', -0.03],
-      ['minecraft', 0.025],
-      ['splinter-cell-blacklist', -0.015],
+      ['splinter-cell-blacklist', 0.02],
+      ['minecraft', -0.015],
+      ['skate-3', 0.035],
     ],
     startOf('xbox360'),
   ),
-  { id: 'skate-3', standing: true, z: startOf('xbox360') + 0.197, lean: 0, nudge: 0.001 },
   ...pile(
     [
       ['dofus', 0.02],
@@ -642,7 +642,10 @@ export function GameCabinet() {
     <group>
       <Cabinet />
       <NicheLight />
-      <OnTop />
+      {/* Small and close up: drawn live, sharp, though their shadows are baked. */}
+      <Live>
+        <OnTop />
+      </Live>
       {/* The boxes move: drawn live over the bake. */}
       <Live>
         <Niche />

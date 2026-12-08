@@ -14,6 +14,7 @@ import { Lamps, VARMBLIXT } from './Lamps'
 import { RightWall } from './RightWall'
 import { CABINET, GameCabinet } from './GameCabinet'
 import { Room } from './Room'
+import { Painting } from './Painting'
 import { Shelves } from './Shelves'
 import { useView, type Focus } from './view'
 import { Vinyls } from './Vinyls'
@@ -358,6 +359,7 @@ export function Experience() {
       <Desk />
       <DeskSetup />
       <Shelves />
+      <Painting />
       <Chair />
       <RightWall />
       <GameCabinet />

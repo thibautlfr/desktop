@@ -1,7 +1,6 @@
 import { BACK, DESK } from './dims'
 import { Model } from './Model'
 import { Part } from './Part'
-import { CANS } from './textures'
 
 const DEPTH = 0.15
 const THICK = 0.026
@@ -60,32 +59,6 @@ function Shelf({
         </group>
       ))}
       <group position={[0, THICK / 2, 0]}>{children}</group>
-    </group>
-  )
-}
-
-/** The eight QDOL Pokémon cans, stacked two rows of four. */
-function Cans() {
-  const r = 0.033
-  const h = 0.115
-  return (
-    <group>
-      {CANS.map((_, i) => {
-        const row = Math.floor(i / 4)
-        const col = i % 4
-        return (
-          // The figure is printed on the far side of the texture: turn it
-          // to face the room.
-          <group
-            key={i}
-            position={[-0.105 + col * 0.07, h / 2 + row * (h + 0.003), 0.01]}
-            rotation={[0, Math.PI - 0.3, 0]}
-          >
-            <Part shape={{ cylinder: [r, r, h, 24] }} tint="#ffffff" map={`can${i}`} />
-            <Part shape={{ cylinder: [r * 0.82, r, 0.006, 24] }} position={[0, h / 2 + 0.003, 0]} tint="chrome" />
-          </group>
-        )
-      })}
     </group>
   )
 }
@@ -199,9 +172,6 @@ export function Shelves() {
   const c = DESK.centerX
   return (
     <group>
-      <Shelf x={c - 0.95} y={1.6}>
-        <Cans />
-      </Shelf>
       <Shelf x={c - 0.12} y={1.72} length={0.44}>
         <Porsche />
       </Shelf>
