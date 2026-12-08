@@ -125,7 +125,7 @@ function NowPlaying() {
   const line = !playing
     ? 'Clique pour l’écouter'
     : status === 'error'
-      ? 'Deezer ne répond pas, l’extrait ne joue pas'
+      ? `${track?.title}, sans le son : Deezer ne répond pas`
       : status === 'loading'
         ? 'Le diamant se pose…'
         : `♪ ${track?.title}, extrait de 30 s`
