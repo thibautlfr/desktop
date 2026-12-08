@@ -1,8 +1,8 @@
 import { createContext, forwardRef, useContext, useMemo, type ReactNode } from 'react'
 import * as THREE from 'three'
 import type { ThreeElements } from '@react-three/fiber'
-import { useDaylight } from '../light/DaylightContext'
-import { glowColor } from '../light/sun'
+import { glowColor } from '../light/light'
+import { useLight } from '../light/LightContext'
 import { useTheme } from '../theme/ThemeContext'
 import type { Palette } from '../theme/themes'
 import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -209,10 +209,10 @@ export const Part = forwardRef<THREE.Mesh, PartProps>(function Part(
 ) {
   const { theme } = useTheme()
   const live = useContext(LiveContext)
-  const { daylight } = useDaylight()
+  const { mix } = useLight()
   const tinted = useTint(tint)
   // The export hands Blender the lamps at full: it bakes them lit.
-  const color = glow && !EXPORTING ? glowColor(tint, tinted, daylight) : tinted
+  const color = glow && !EXPORTING ? glowColor(tint, tinted, mix) : tinted
   const geometry = useMemo(() => geometryFor(shape), [shape])
   const texture = map ? sceneTexture(map, theme.palette) : null
   const bake: BakeInfo = { tint, map, glow, live, cull }

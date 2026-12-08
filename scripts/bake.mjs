@@ -4,7 +4,7 @@
  * 1. Starts Vite, opens the page in headless Chrome with ?bake=export:
  *    the page posts every static part to bake/scene.glb.
  * 2. Runs scripts/bake.py in Blender, which writes public/bake/room.glb
- *    and the two light layers, public/bake/light-sun.webp and light-lamps.webp.
+ *    and the light layers, public/bake/light-{sun,desk,lightbar,lamp}.webp.
  *
  * Run it now and then, once several objects have changed. Env: BLENDER,
  * CHROME, BAKE_SIZE (lightmap px, default 4096), BAKE_SAMPLES (default 512).

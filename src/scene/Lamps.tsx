@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
-import { useDaylight } from '../light/DaylightContext'
+import type { ThreeEvent } from '@react-three/fiber'
+import { useLight } from '../light/LightContext'
+import type { Switches } from '../light/light'
 import { BACK, DESK, RIGHT } from './dims'
 import { Live, Part } from './Part'
 
@@ -38,21 +40,45 @@ function donutProfile(): [number, number][] {
   return points
 }
 
+/** Pointer handlers that make a lamp a switch: a click turns it on or off. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function useSwitch(lamp: keyof Switches) {
+  const { toggle } = useLight()
+  return {
+    onClick: (event: ThreeEvent<MouseEvent>) => {
+      event.stopPropagation()
+      toggle(lamp)
+    },
+    onPointerOver: (event: ThreeEvent<PointerEvent>) => {
+      event.stopPropagation()
+      document.body.style.cursor = 'pointer'
+    },
+    onPointerOut: () => (document.body.style.cursor = ''),
+  }
+}
+
 /**
  * The glass is drawn live, shaded by the room's lights: by day it is
- * orange glass with its highlights, at night it glows. Its light on the
- * room is baked in the lamp layer (scripts/bake.py).
+ * orange glass with its highlights, lit it glows. Its light on the room
+ * is baked in its own layer (scripts/bake.py). A click switches it.
  */
 function Varmblixt() {
   const profile = useMemo(donutProfile, [])
-  const { daylight } = useDaylight()
-  const glow = 0.08 + 0.85 * daylight.night
+  const { mix, switches } = useLight()
+  const handlers = useSwitch('lamp')
+  const glow = switches.lamp ? (mix.night ? 0.93 : 0.22) : 0
   return (
     // The lamp's axis (the lathe's y) points out of the wall, toward -x.
     <group position={[RIGHT, VARMBLIXT.y, VARMBLIXT.z]} rotation={[0, 0, Math.PI / 2]}>
       <Part shape={{ cylinder: [0.07, 0.07, 0.008, 32] }} position={[0, 0.004, 0]} tint="metal" />
       <Live>
-        <Part shape={{ lathe: profile, segments: 56 }} position={[0, 0.006, 0]} tint="lampGlow" emissive={glow} />
+        <Part
+          shape={{ lathe: profile, segments: 56 }}
+          position={[0, 0.006, 0]}
+          tint="lampGlow"
+          emissive={glow}
+          {...handlers}
+        />
       </Live>
     </group>
   )

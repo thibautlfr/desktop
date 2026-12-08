@@ -9,9 +9,11 @@ Out: room.glb (the parts with a second UV set, the lightmaps') and two
 lightmaps, light only with no colour (the page multiplies them with the
 palette, so palettes keep working on the baked room):
 - light-sun.webp: the sun and the sky through an implied window;
-- light-lamps.webp: the lightbar, the screen, the LED strip behind the
-  desk and the VARMBLIXT on the right wall.
-The page adds them up with the weights of the hour (src/light/sun.ts).
+- light-desk.webp: the screen and the LED strip behind the desk;
+- light-lightbar.webp: the lightbar;
+- light-lamp.webp: the VARMBLIXT on the right wall.
+The page adds them up for day or night and the lamps a visitor switched
+on (src/light/light.ts).
 
 Light only means a DIFFUSE bake without its colour pass: direct and
 indirect light as they reach each surface, with the soft shadows, the
@@ -133,6 +135,7 @@ def material_for(o):
         color, strength = EMISSION.get(tint, (None, 1.0))
         bsdf.inputs["Emission Color"].default_value = (*linear(color or albedo), 1)
         bsdf.inputs["Emission Strength"].default_value = strength
+    mat["tint"] = tint
     materials[key] = mat
     return mat
 
@@ -186,7 +189,10 @@ ramp.color_ramp.elements[1].position = 0.62
 ramp.color_ramp.elements[1].color = (*linear("#f5ede0"), 1)
 links.new(ramp.outputs["Color"], background.inputs["Color"])
 
-lamp_lights = []
+# The lights of each lamp layer; the sun layer has the suns and the sky.
+lamp_lights = {"desk": [], "lightbar": [], "lamp": []}
+# Which layer each glowing part's own emission belongs to.
+GLOW_LAYER = {"screenOff": "desk", "screenGlow": "desk", "ledGlow": "desk", "lightbarGlow": "lightbar"}
 
 
 def bounds(tint):
@@ -217,7 +223,7 @@ if lightbar:
     scene.collection.objects.link(obj)
     obj.location = centre + Vector((0, -0.02, -0.01))
     obj.rotation_euler = Vector((0, -0.3, -1)).normalized().to_track_quat("-Z", "Y").to_euler()
-    lamp_lights.append(obj)
+    lamp_lights["lightbar"].append(obj)
 
 # The VARMBLIXT: a soft orange ball of light inside its glass, which casts
 # no shadow, so the light leaves it all round.
@@ -231,7 +237,7 @@ if box:
     obj = bpy.data.objects.new("Varmblixt", point)
     scene.collection.objects.link(obj)
     obj.location = (low + high) / 2
-    lamp_lights.append(obj)
+    lamp_lights["lamp"].append(obj)
 
 # The LED strip on the worktop's back edge: a thin line of light facing
 # the wall, which spreads up and down it from behind the desk.
@@ -248,7 +254,7 @@ if box:
     obj.location = (low + high) / 2
     # Three's -z (toward the wall) is Blender's +y.
     obj.rotation_euler = Vector((0, 1, 0)).to_track_quat("-Z", "Y").to_euler()
-    lamp_lights.append(obj)
+    lamp_lights["desk"].append(obj)
 
 # --- Which faces can ever be seen ----------------------------------------------
 # The camera only turns a little around the corner and always looks down:
@@ -369,16 +375,18 @@ sky_strength = background.inputs["Strength"].default_value
 
 
 def light_only(layer):
-    """Switch the scene to one layer's lights: the sun and sky, or the lamps."""
+    """Switch the scene to one layer's lights: the sun and sky, or one lamp."""
     sun = layer == "sun"
     for obj in sun_lights:
         obj.hide_render = not sun
-    for obj in lamp_lights:
-        obj.hide_render = sun
+    for name, objects in lamp_lights.items():
+        for obj in objects:
+            obj.hide_render = name != layer
     background.inputs["Strength"].default_value = sky_strength if sun else 0
     for mat in glowing:
+        mine = GLOW_LAYER.get(mat.get("tint"), "desk") == layer
         mat.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = (
-            0 if sun else glow_strength[mat.name]
+            glow_strength[mat.name] if mine else 0
         )
 
 
@@ -485,7 +493,7 @@ def write_layer(image, name):
     log("wrote", out_image.filepath_raw)
 
 
-for layer in ("sun", "lamps"):
+for layer in ("sun", "desk", "lightbar", "lamp"):
     write_layer(bake_layer(layer), f"light-{layer}")
 
 bpy.data.objects.remove(proxy)

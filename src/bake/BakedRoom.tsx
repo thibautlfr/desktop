@@ -1,9 +1,10 @@
 import { useGLTF, useTexture } from '@react-three/drei'
-import { useMemo } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { useDaylight } from '../light/DaylightContext'
-import { glowColor, type Daylight } from '../light/sun'
+import { glowColor, type LightMix } from '../light/light'
+import { useLight } from '../light/LightContext'
 import { useTheme } from '../theme/ThemeContext'
 import type { Palette } from '../theme/themes'
 import type { Tint } from '../scene/Part'
@@ -12,9 +13,8 @@ import { sceneTexture, type TextureKey } from '../scene/textures'
 const ROOM = '/bake/room.glb'
 /** The Draco decoder, served from public/draco (copied from three). */
 const DRACO = '/draco/'
-/** The two light layers of the bake: the sun and sky, and the lamps. */
-const SUN_MAP = '/bake/light-sun.webp'
-const LAMP_MAP = '/bake/light-lamps.webp'
+/** The light layers of the bake (scripts/bake.py). */
+const MAPS = ['sun', 'desk', 'lightbar', 'lamp'].map((layer) => `/bake/light-${layer}.webp`)
 
 /** The bake stores light divided by this, to fit brighter than white in 8 bits. */
 const LIGHT_RANGE = 2
@@ -61,36 +61,57 @@ function batch(scene: THREE.Object3D): Batch[] {
 }
 
 /**
- * Shared by every baked material: the hour changes them all at once.
- * The lamp layer rides along the sun's lightMap, on the same UVs.
+ * Shared by every baked material, so one switch changes them all. The
+ * sun layer is the material's lightMap; the other layers ride along on
+ * the same UVs.
  */
 const layers = {
+  deskMap: { value: null as THREE.Texture | null },
+  lightbarMap: { value: null as THREE.Texture | null },
   lampMap: { value: null as THREE.Texture | null },
   sunTint: { value: new THREE.Color(1, 1, 1) },
-  lampWeight: { value: 1 },
+  /** desk, lightbar, lamp. */
+  weights: { value: new THREE.Vector3(1, 1, 1) },
 }
 
-function setLayers(daylight: Daylight) {
-  layers.sunTint.value.copy(daylight.sun)
-  layers.lampWeight.value = daylight.lamps
-}
-
-/** The basic material, with its lightmap turned into the sum of both layers. */
+/** The basic material, with its lightmap turned into the sum of the layers. */
 function addLayers(shader: THREE.WebGLProgramParametersWithUniforms) {
   Object.assign(shader.uniforms, layers)
   shader.fragmentShader = shader.fragmentShader
     .replace(
       '#include <lightmap_pars_fragment>',
       `#include <lightmap_pars_fragment>
+uniform sampler2D deskMap;
+uniform sampler2D lightbarMap;
 uniform sampler2D lampMap;
 uniform vec3 sunTint;
-uniform float lampWeight;`,
+uniform vec3 weights;`,
     )
     .replace(
       'vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );',
       `vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );
-		lightMapTexel.rgb = lightMapTexel.rgb * sunTint + texture2D( lampMap, vLightMapUv ).rgb * lampWeight;`,
+		lightMapTexel.rgb = lightMapTexel.rgb * sunTint
+			+ texture2D( deskMap, vLightMapUv ).rgb * weights.x
+			+ texture2D( lightbarMap, vLightMapUv ).rgb * weights.y
+			+ texture2D( lampMap, vLightMapUv ).rgb * weights.z;`,
     )
+}
+
+/** A switch fades in this long: a lamp turning on, the night falling. */
+const FADE = 0.35
+
+/** Eases the shared uniforms toward the mix every frame. */
+function useLayerFade(mix: LightMix) {
+  const target = useRef({ sun: new THREE.Color(), weights: new THREE.Vector3() })
+  target.current.sun.copy(mix.sun)
+  target.current.weights.set(mix.desk, mix.lightbar, mix.lamp)
+  const started = useRef(false)
+  useFrame((_, delta) => {
+    const t = started.current ? 1 - Math.exp(-delta / (FADE / 3)) : 1
+    started.current = true
+    layers.sunTint.value.lerp(target.current.sun, t)
+    layers.weights.value.lerp(target.current.weights, t)
+  })
 }
 
 function prepare(texture: THREE.Texture) {
@@ -107,16 +128,18 @@ function prepare(texture: THREE.Texture) {
 /**
  * The room with its light baked in Blender (scripts/bake.py). The light
  * is separate from the colours, which still come from the palette, so the
- * palettes keep working on the baked room. It comes in two layers, added
- * up with the weights of the hour in La Rochelle (src/light/sun.ts).
+ * palettes keep working on the baked room. It comes in layers, added up
+ * for day or night and the lamps switched on (src/light/light.ts).
  */
 export function BakedRoom() {
   const { theme } = useTheme()
-  const { daylight } = useDaylight()
+  const { mix } = useLight()
   const gltf = useGLTF(ROOM, DRACO)
-  const [lightMap, lampMap] = useTexture([SUN_MAP, LAMP_MAP], (textures) => textures.forEach(prepare))
+  const [lightMap, deskMap, lightbarMap, lampMap] = useTexture(MAPS, (textures) => textures.forEach(prepare))
+  layers.deskMap.value = deskMap
+  layers.lightbarMap.value = lightbarMap
   layers.lampMap.value = lampMap
-  setLayers(daylight)
+  useLayerFade(mix)
   const batches = useMemo(() => batch(gltf.scene), [gltf.scene])
 
   return (
@@ -124,7 +147,7 @@ export function BakedRoom() {
       {batches.map(({ extras, geometry }, i) => {
         const map = extras.map ? sceneTexture(extras.map, theme.palette) : null
         const base = map ? '#ffffff' : colorOf(extras.tint, theme.palette)
-        const color = extras.glow ? glowColor(extras.tint, base, daylight) : base
+        const color = extras.glow ? glowColor(extras.tint, base, mix) : base
         return (
           <mesh key={i} geometry={geometry}>
             {extras.glow ? (

@@ -1,8 +1,7 @@
 import { Canvas } from '@react-three/fiber'
 import { Suspense } from 'react'
 import { BakeExporter } from './bake/BakeExporter'
-import { DaylightProvider, useDaylight } from './light/DaylightContext'
-import { formatTime } from './light/sun'
+import { LightProvider, useLight } from './light/LightContext'
 import { Experience } from './scene/Experience'
 import { useView, ViewProvider } from './scene/view'
 import { ThemeProvider, useTheme } from './theme/ThemeContext'
@@ -16,7 +15,6 @@ const showSettings = import.meta.env.DEV || params.has('settings')
 
 function Settings() {
   const { theme, setPalette, setFinish } = useTheme()
-  const { minutes, forced, setForced } = useDaylight()
   return (
     <section className="settings" aria-label="Réglages de la scène">
       <div className="settings__row">
@@ -61,31 +59,28 @@ function Settings() {
           ))}
         </div>
       </div>
-      <div className="settings__row">
-        <label className="settings__label" htmlFor="time">
-          Heure
-        </label>
-        <input
-          id="time"
-          className="settings__range"
-          type="range"
-          min={0}
-          max={1439}
-          step={5}
-          value={minutes}
-          onChange={(event) => setForced(Number(event.target.value))}
-        />
-        <button
-          type="button"
-          className="switch__option"
-          aria-pressed={forced === null}
-          title="Suivre l’heure de La Rochelle"
-          onClick={() => setForced(null)}
-        >
-          {forced === null ? `Auto · ${formatTime(minutes)}` : formatTime(minutes)}
-        </button>
-      </div>
     </section>
+  )
+}
+
+/** Day or night, a two-way switch on the title label. */
+function ModeSwitch() {
+  const { mode, setMode } = useLight()
+  return (
+    <div className="mode" role="group" aria-label="Lumière de la pièce">
+      {(['day', 'night'] as const).map((name) => (
+        <button
+          key={name}
+          type="button"
+          className="mode__option"
+          aria-pressed={mode === name}
+          onClick={() => setMode(name)}
+        >
+          <span aria-hidden="true">{name === 'day' ? '☀' : '☾'}</span>
+          {name === 'day' ? 'Jour' : 'Nuit'}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -100,6 +95,7 @@ function Overlay() {
         <p className="title__hint">
           <span aria-hidden="true">→ </span>Clique sur l'écran pour t'asseoir
         </p>
+        <ModeSwitch />
       </header>
       {seated ? (
         <button type="button" className="back" onClick={stand}>
@@ -136,12 +132,12 @@ function Stage() {
 export default function App() {
   return (
     <ThemeProvider>
-      <DaylightProvider>
+      <LightProvider>
         <ViewProvider>
           <Stage />
           <Overlay />
         </ViewProvider>
-      </DaylightProvider>
+      </LightProvider>
     </ThemeProvider>
   )
 }
