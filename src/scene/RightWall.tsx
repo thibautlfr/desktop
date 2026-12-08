@@ -61,32 +61,6 @@ function Radiator() {
   )
 }
 
-/** Three album covers printed on acrylic, square, above the radiator (src/data/albums.ts). */
-function Prints() {
-  const x = RIGHT - 0.005
-  const size = 0.31
-  const layout: { z: number; y: number }[] = [
-    { z: BACK + 0.6, y: 1.74 },
-    { z: BACK + 0.57, y: 1.33 },
-    { z: BACK + 1.0, y: 1.52 },
-  ]
-  return (
-    <group>
-      {layout.map((p, i) => (
-        <group key={i} position={[x, p.y, p.z]} rotation={[0, -Math.PI / 2, 0]}>
-          <Part shape={{ box: [size, size, 0.008], radius: 0.002 }} tint="black" />
-          <Part
-            shape={{ plane: [size - 0.002, size - 0.002] }}
-            position={[0, 0, 0.0042]}
-            tint="#ffffff"
-            map={`print${i}`}
-          />
-        </group>
-      ))}
-    </group>
-  )
-}
-
 /**
  * Thibaut's cat: a black alley cat, sitting up on the top bed and
  * watching the room. Smooth volumes, at the detail level of the dog in
@@ -275,7 +249,6 @@ export function RightWall() {
   return (
     <group>
       <Radiator />
-      <Prints />
       <CatTree />
     </group>
   )

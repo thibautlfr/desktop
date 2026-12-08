@@ -32,7 +32,7 @@ export const RECORDS: Vinyl[] = [
     tracks: [{ id: 2647066962, title: 'ALED' }],
   },
   {
-    // The album's own cover, not the singles' one printed on the wall.
+    // The album's own cover, not the singles' one (the man with the roses).
     artist: 'Josman',
     title: 'M.A.N (Black Roses & Lost Feelings)',
     deezer: 302453847,

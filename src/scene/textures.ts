@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { coverUrl, WALL_COVERS, type Album } from '../data/albums'
+import { coverUrl, type Album } from '../data/albums'
 import { RECORDS } from '../data/records'
 import type { Palette } from '../theme/themes'
 import { DEPTH, WIDTH } from './dims'
@@ -475,7 +475,6 @@ export type TextureKey =
   | 'laptop'
   | 'notebook'
   | 'vinyl'
-  | `print${number}`
   | `record${number}`
   | `can${number}`
 
@@ -498,8 +497,6 @@ export function sceneTexture(key: TextureKey, palette: Palette): THREE.Texture {
     make = vinylTexture
   } else if (key.startsWith('record')) {
     make = () => coverTexture(RECORDS[Number(key.slice(6))])
-  } else if (key.startsWith('print')) {
-    make = () => coverTexture(WALL_COVERS[Number(key.slice(5))])
   } else {
     make = () => canTexture(CANS[Number(key.slice(3))])
   }
