@@ -4,11 +4,13 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, type ComponentRef } from 'react'
 import * as THREE from 'three'
 import { BakedRoom } from '../bake/BakedRoom'
+import { useLight } from '../light/LightContext'
 import { useTheme } from '../theme/ThemeContext'
 import { Chair } from './Chair'
 import { Desk } from './Desk'
 import { DeskSetup } from './DeskSetup'
-import { BACK, DESK, MONITOR } from './dims'
+import { BACK, DESK, MONITOR, RIGHT } from './dims'
+import { Lamps, VARMBLIXT } from './Lamps'
 import { RightWall } from './RightWall'
 import { Room } from './Room'
 import { Shelves } from './Shelves'
@@ -19,13 +21,21 @@ const TARGET = new THREE.Vector3(0.05, 0.98, -0.05)
 
 function Lights() {
   const { theme } = useTheme()
+  const { mix } = useLight()
   const l = theme.lighting
+  // The live lights follow the baked sun layer: daylight or moonlight.
+  const sunColor = new THREE.Color(l.sun.color).multiply(mix.sun)
+  const sunStrength = Math.max(sunColor.r, sunColor.g, sunColor.b)
+  const sky = new THREE.Color(theme.sky).multiply(mix.sun)
+  const skyStrength = Math.max(sky.r, sky.g, sky.b)
   return (
     <>
-      <hemisphereLight args={[theme.sky, theme.ground, l.hemisphere]} />
+      <hemisphereLight
+        args={[sky.multiplyScalar(1 / skyStrength), theme.ground, l.hemisphere * Math.max(skyStrength, 0.25)]}
+      />
       <directionalLight
-        color={l.sun.color}
-        intensity={l.sun.intensity}
+        color={sunColor.clone().multiplyScalar(1 / sunStrength)}
+        intensity={l.sun.intensity * sunStrength}
         position={l.sun.position}
         castShadow={theme.finish !== 'baked'}
         shadow-mapSize={[2048, 2048]}
@@ -40,15 +50,32 @@ function Lights() {
         shadow-radius={7}
         shadow-blurSamples={16}
       />
-      <directionalLight color={l.fill.color} intensity={l.fill.intensity} position={l.fill.position} />
+      <directionalLight color={l.fill.color} intensity={l.fill.intensity * sunStrength} position={l.fill.position} />
       {/* The lightbar washes the desk under the monitor. */}
       <pointLight
         color={l.lightbar.color}
-        intensity={l.lightbar.intensity}
+        intensity={l.lightbar.intensity * (1 + mix.night) * (mix.lightbar > 0 ? 1 : 0)}
         distance={1.1}
         decay={2}
         position={[DESK.centerX - 0.2, DESK.top + 0.5, BACK + 0.32]}
       />
+      {/* The night lamps: the VARMBLIXT, the LED strip on the wall behind the desk. */}
+      <pointLight
+        color={theme.palette.lampGlow}
+        intensity={l.lamp * mix.lamp * mix.night}
+        distance={2.4}
+        decay={2}
+        position={[RIGHT - 0.25, VARMBLIXT.y, VARMBLIXT.z]}
+      />
+      {theme.finish === 'soft' && (
+        <pointLight
+          color={theme.palette.ledGlow}
+          intensity={l.lamp * 0.6 * mix.desk * mix.night}
+          distance={1.6}
+          decay={2}
+          position={[DESK.centerX, DESK.top - 0.1, BACK + 0.05]}
+        />
+      )}
       {theme.finish === 'soft' && <SoftEnvironment />}
     </>
   )
@@ -60,8 +87,10 @@ function Lights() {
  */
 function SoftEnvironment() {
   const { theme } = useTheme()
+  const { mix } = useLight()
+  const strength = Math.max(mix.sun.r, mix.sun.g, mix.sun.b)
   return (
-    <Environment resolution={128} frames={1} environmentIntensity={0.55}>
+    <Environment resolution={128} frames={1} environmentIntensity={0.55 * Math.max(strength, 0.1)}>
       <Lightformer
         form="rect"
         intensity={2.2}
@@ -289,6 +318,7 @@ export function Experience() {
       <Shelves />
       <Chair />
       <RightWall />
+      <Lamps />
       <Effects />
     </>
   )

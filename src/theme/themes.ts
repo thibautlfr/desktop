@@ -27,6 +27,10 @@ export interface Palette {
   screenOff: string
   screenGlow: string
   lightbarGlow: string
+  /** The IKEA VARMBLIXT on the right wall: lit orange glass. */
+  lampGlow: string
+  /** The LED strip on the back edge of the desk. */
+  ledGlow: string
   laptop: string
   mat: string
   matLogo: string
@@ -82,6 +86,8 @@ const base: Palette = {
   screenOff: INK,
   screenGlow: '#36e0a5',
   lightbarGlow: '#fff1a8',
+  lampGlow: '#ff9445',
+  ledGlow: '#ff5fa2',
   laptop: '#d8d4df',
   mat: '#1d1b22',
   matLogo: '#e8467f',
@@ -182,6 +188,8 @@ export interface Lighting {
   }
   /** The warm light under the monitor lightbar. */
   lightbar: { color: string; intensity: number }
+  /** The VARMBLIXT's light on what moves, at night. */
+  lamp: number
 }
 
 export const lighting: Record<Finish, Lighting> = {
@@ -192,12 +200,14 @@ export const lighting: Record<Finish, Lighting> = {
     sun: { color: '#fff0dc', intensity: 1.6, position: [-3, 6.5, 3.5] },
     fill: { color: '#ffe6f0', intensity: 0.3, position: [4, 2.5, 5] },
     lightbar: { color: '#fff4d6', intensity: 0 },
+    lamp: 1.2,
   },
   soft: {
     hemisphere: 1.25,
     sun: { color: '#fff0dc', intensity: 1.9, position: [-3, 6.5, 3.5] },
     fill: { color: '#ffe6f0', intensity: 0.35, position: [4, 2.5, 5] },
     lightbar: { color: '#fff4d6', intensity: 0.45 },
+    lamp: 1.5,
   },
 }
 

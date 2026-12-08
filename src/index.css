@@ -134,6 +134,44 @@ body {
   color: var(--coral);
 }
 
+/* Day or night: two halves of a strip on the label, the chosen one inked. */
+.mode {
+  display: inline-flex;
+  margin-top: 14px;
+  border: 2px solid var(--ink);
+  pointer-events: auto;
+}
+
+.mode__option {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-snap),
+    color 160ms var(--ease-snap);
+}
+
+.mode__option[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.mode__option:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
 .back {
   position: fixed;
   right: 28px;
@@ -239,6 +277,8 @@ body {
   display: flex;
   flex-wrap: wrap;
 }
+
+
 
 .switch__option {
   appearance: none;

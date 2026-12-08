@@ -1,6 +1,7 @@
 import { Canvas } from '@react-three/fiber'
 import { Suspense } from 'react'
 import { BakeExporter } from './bake/BakeExporter'
+import { LightProvider, useLight } from './light/LightContext'
 import { Experience } from './scene/Experience'
 import { useView, ViewProvider } from './scene/view'
 import { ThemeProvider, useTheme } from './theme/ThemeContext'
@@ -62,6 +63,27 @@ function Settings() {
   )
 }
 
+/** Day or night, a two-way switch on the title label. */
+function ModeSwitch() {
+  const { mode, setMode } = useLight()
+  return (
+    <div className="mode" role="group" aria-label="Lumière de la pièce">
+      {(['day', 'night'] as const).map((name) => (
+        <button
+          key={name}
+          type="button"
+          className="mode__option"
+          aria-pressed={mode === name}
+          onClick={() => setMode(name)}
+        >
+          <span aria-hidden="true">{name === 'day' ? '☀' : '☾'}</span>
+          {name === 'day' ? 'Jour' : 'Nuit'}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function Overlay() {
   const { seated, stand } = useView()
   return (
@@ -73,6 +95,7 @@ function Overlay() {
         <p className="title__hint">
           <span aria-hidden="true">→ </span>Clique sur l'écran pour t'asseoir
         </p>
+        <ModeSwitch />
       </header>
       {seated ? (
         <button type="button" className="back" onClick={stand}>
@@ -109,10 +132,12 @@ function Stage() {
 export default function App() {
   return (
     <ThemeProvider>
-      <ViewProvider>
-        <Stage />
-        <Overlay />
-      </ViewProvider>
+      <LightProvider>
+        <ViewProvider>
+          <Stage />
+          <Overlay />
+        </ViewProvider>
+      </LightProvider>
     </ThemeProvider>
   )
 }
