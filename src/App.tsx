@@ -114,7 +114,7 @@ function Browser() {
 
 /** What is on the turntable, or the record under the pointer in the crate. */
 function NowPlaying() {
-  const { chosen, hovered, status, stop } = usePlayer()
+  const { chosen, track, hovered, status, stop } = usePlayer()
   const { focus } = useView()
   if (focus === 'crate') return <Browser />
   const index = chosen ?? (focus === 'desk' ? null : hovered)
@@ -127,7 +127,7 @@ function NowPlaying() {
       ? 'Deezer ne répond pas, l’extrait ne joue pas'
       : status === 'loading'
         ? 'Le diamant se pose…'
-        : `♪ ${record.trackTitle}, extrait de 30 s`
+        : `♪ ${track?.title}, extrait de 30 s`
   return (
     <section className={playing ? 'record record--playing' : 'record'} aria-live="polite">
       <p className="record__label">{playing ? 'Sur la platine' : 'Dans le bac'}</p>

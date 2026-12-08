@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { previewUrl } from '../data/deezer'
-import { RECORDS } from '../data/records'
+import { RECORDS, type Track } from '../data/records'
 
 /**
  * The turntable and its crate: which record the visitor asked for, and the
@@ -12,6 +12,8 @@ type Status = 'idle' | 'loading' | 'playing' | 'error'
 interface PlayerState {
   /** The record asked for, or null to put it back in the crate. */
   chosen: number | null
+  /** The track drawn on the chosen record. */
+  track: Track | null
   /** The record under the pointer in the crate. */
   hovered: number | null
   status: Status
@@ -53,6 +55,7 @@ function silence() {
 
 export function PlayerProvider({ children }: { children: ReactNode }) {
   const [chosen, setChosen] = useState<number | null>(null)
+  const [track, setTrack] = useState<Track | null>(null)
   const [hovered, setHovered] = useState<number | null>(null)
   const [status, setStatus] = useState<Status>('idle')
   const audio = useRef<HTMLAudioElement | null>(null)
@@ -61,6 +64,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const preview = useRef<{ index: number; url: string } | null>(null)
   const down = useRef<number | null>(null)
   const chosenRef = useRef<number | null>(null)
+  /** The last track drawn on each record, not to draw it twice in a row. */
+  const last = useRef(new Map<number, number>())
 
   const element = useCallback(() => {
     if (!audio.current) {
@@ -92,15 +97,21 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       preview.current = null
       setChosen(index)
       if (index === null) {
+        setTrack(null)
         setStatus('idle')
         return
       }
+      const { tracks } = RECORDS[index]
+      const fresh = tracks.length > 1 ? tracks.filter((t) => t.id !== last.current.get(index)) : tracks
+      const drawn = fresh[Math.floor(Math.random() * fresh.length)]
+      last.current.set(index, drawn.id)
+      setTrack(drawn)
       setStatus('loading')
       // Within the click: Safari only lets a page play sound it started there.
       silent.current ??= silence()
       player.src = silent.current
       player.play().catch(() => {})
-      previewUrl(RECORDS[index].track).then(
+      previewUrl(drawn.id).then(
         (url) => {
           if (chosenRef.current !== index) return
           preview.current = { index, url }
@@ -142,6 +153,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const value = useMemo<PlayerState>(
     () => ({
       chosen,
+      track,
       hovered,
       status,
       toggle: (index) => choose(chosenRef.current === index ? null : index),
@@ -157,7 +169,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       },
       stylus,
     }),
-    [chosen, hovered, status, choose, stylus],
+    [chosen, track, hovered, status, choose, stylus],
   )
   return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>
 }
