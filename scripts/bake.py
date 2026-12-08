@@ -5,9 +5,13 @@ Bakes the room's light in Blender (run by scripts/bake.mjs).
 
 In: the room exported by the page, one mesh per part, each with its glTF
 extras (tint, albedo, glow, live, cull, map).
-Out: room.glb (the parts with a second UV set, the lightmap's) and
-lightmap.webp (light only, no colour: the page multiplies it with the
-palette, so palettes keep working on the baked room).
+Out: room.glb (the parts with a second UV set, the lightmaps') and two
+lightmaps, light only with no colour (the page multiplies them with the
+palette, so palettes keep working on the baked room):
+- light-sun.webp: the sun and the sky through an implied window;
+- light-lamps.webp: the lightbar, the screen, the LED strip behind the
+  desk and the VARMBLIXT on the right wall.
+The page adds them up with the weights of the hour (src/light/sun.ts).
 
 Light only means a DIFFUSE bake without its colour pass: direct and
 indirect light as they reach each surface, with the soft shadows, the
@@ -104,7 +108,11 @@ EMISSION = {
     "screenOff": ("#f5ede0", 1.2),
     "lightbarGlow": (None, 6.0),
     "screenGlow": (None, 3.0),
+    "lampGlow": (None, 4.0),
+    "ledGlow": (None, 8.0),
 }
+# The lamps whose glass lets their own light through.
+SEE_THROUGH = {"lampGlow", "ledGlow"}
 materials = {}
 
 
@@ -132,6 +140,8 @@ def material_for(o):
 for o in parts:
     o.data.materials.clear()
     o.data.materials.append(material_for(o))
+    if o.get("tint") in SEE_THROUGH:
+        o.visible_shadow = False
 
 # --- Light -------------------------------------------------------------------
 
@@ -150,9 +160,9 @@ def add_sun(name, from_three, strength, color, angle):
 
 # Key light from the front left, the side the camera looks from: soft
 # shadows thrown onto the two walls.
-add_sun("Sun", (-3, 6.5, 3.5), 2.5, "#fff0dc", math.radians(9))
+sun_lights = [add_sun("Sun", (-3, 6.5, 3.5), 2.5, "#fff0dc", math.radians(9))]
 # A faint pink fill from the right, to open the shadows.
-add_sun("Fill", (4, 2.5, 5), 0.35, "#ffe6f0", math.radians(30))
+sun_lights.append(add_sun("Fill", (4, 2.5, 5), 0.35, "#ffe6f0", math.radians(30)))
 
 # Sky: warm ivory above, the oak floor's tone below.
 world = bpy.data.worlds.new("Sky")
@@ -176,6 +186,20 @@ ramp.color_ramp.elements[1].position = 0.62
 ramp.color_ramp.elements[1].color = (*linear("#f5ede0"), 1)
 links.new(ramp.outputs["Color"], background.inputs["Color"])
 
+lamp_lights = []
+
+
+def bounds(tint):
+    """The world-space box of every part of a tint, or None."""
+    found = [o for o in parts if o.get("tint") == tint]
+    if not found:
+        return None
+    corners = [o.matrix_world @ Vector(c) for o in found for c in o.bound_box]
+    low = Vector((min(c.x for c in corners), min(c.y for c in corners), min(c.z for c in corners)))
+    high = Vector((max(c.x for c in corners), max(c.y for c in corners), max(c.z for c in corners)))
+    return low, high
+
+
 # The lightbar washes the desk below the monitor, warm, tilted forward.
 lightbar = next((o for o in parts if o.get("tint") == "lightbarGlow"), None)
 if lightbar:
@@ -190,6 +214,38 @@ if lightbar:
     scene.collection.objects.link(obj)
     obj.location = centre + Vector((0, -0.02, -0.01))
     obj.rotation_euler = Vector((0, -0.6, -1)).normalized().to_track_quat("-Z", "Y").to_euler()
+    lamp_lights.append(obj)
+
+# The VARMBLIXT: a soft orange ball of light inside its glass, which casts
+# no shadow, so the light leaves it all round.
+box = bounds("lampGlow")
+if box:
+    low, high = box
+    point = bpy.data.lights.new("Varmblixt", "POINT")
+    point.shadow_soft_size = 0.13
+    point.energy = 9
+    point.color = linear("#ff9a4a")
+    obj = bpy.data.objects.new("Varmblixt", point)
+    scene.collection.objects.link(obj)
+    obj.location = (low + high) / 2
+    lamp_lights.append(obj)
+
+# The LED strip on the worktop's back edge: a thin line of light facing
+# the wall, which spreads up and down it from behind the desk.
+box = bounds("ledGlow")
+if box:
+    low, high = box
+    strip = bpy.data.lights.new("LedStrip", "AREA")
+    strip.shape = "RECTANGLE"
+    strip.size, strip.size_y = high.x - low.x, 0.01
+    strip.energy = 30
+    strip.color = linear("#ff5fa2")
+    obj = bpy.data.objects.new("LedStrip", strip)
+    scene.collection.objects.link(obj)
+    obj.location = (low + high) / 2
+    # Three's -z (toward the wall) is Blender's +y.
+    obj.rotation_euler = Vector((0, 1, 0)).to_track_quat("-Z", "Y").to_euler()
+    lamp_lights.append(obj)
 
 # --- Which faces can ever be seen ----------------------------------------------
 # The camera only turns a little around the corner and always looks down:
@@ -283,16 +339,9 @@ for o in parts:
 
 # --- Bake ------------------------------------------------------------------------
 
-image = bpy.data.images.new("Lightmap", SIZE, SIZE, alpha=False, float_buffer=True)
-for mat in {o.active_material for o in baked}:
-    tree = mat.node_tree
-    node = tree.nodes.new("ShaderNodeTexImage")
-    node.image = image
-    tree.nodes.active = node
-
 # Cycles bakes object by object over the whole image: hundreds of parts
 # would take hundreds of passes. Bake one joined copy instead, the parts
-# themselves hidden meanwhile (same UVs, so the lightmap fits them).
+# themselves hidden meanwhile (same UVs, so the lightmaps fit them).
 copies = []
 for o in baked:
     copy = o.copy()
@@ -310,29 +359,56 @@ proxy = bpy.context.view_layer.objects.active
 # rays leaving them hit their own facets and draw dark lines.
 proxy.cycles.shadow_terminator_offset = 0.15
 proxy.cycles.shadow_terminator_geometry_offset = 0.3
-log(f"baking {SIZE}px at {SAMPLES} samples")
-started = time.time()
-bpy.ops.object.bake(
-    type="DIFFUSE",
-    pass_filter={"DIRECT", "INDIRECT"},
-    # Fill the gaps between islands with their edge colour, so the
-    # denoiser never sees black next to an island.
-    margin=16,
-    margin_type="EXTEND",
-    use_clear=True,
-    target="IMAGE_TEXTURES",
-    uv_layer="Lightmap",
-)
-log(f"baked in {time.time() - started:.0f} s")
-bpy.data.objects.remove(proxy)
-for o in baked:
-    o.hide_render = False
+
+glowing = [m for m in materials.values() if m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value > 0]
+glow_strength = {m.name: m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value for m in glowing}
+sky_strength = background.inputs["Strength"].default_value
+
+
+def light_only(layer):
+    """Switch the scene to one layer's lights: the sun and sky, or the lamps."""
+    sun = layer == "sun"
+    for obj in sun_lights:
+        obj.hide_render = not sun
+    for obj in lamp_lights:
+        obj.hide_render = sun
+    background.inputs["Strength"].default_value = sky_strength if sun else 0
+    for mat in glowing:
+        mat.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = (
+            0 if sun else glow_strength[mat.name]
+        )
+
+
+def bake_layer(layer):
+    light_only(layer)
+    image = bpy.data.images.new(f"Light-{layer}", SIZE, SIZE, alpha=False, float_buffer=True)
+    for mat in {proxy.active_material, *proxy.data.materials}:
+        tree = mat.node_tree
+        node = tree.nodes.get("Bake") or tree.nodes.new("ShaderNodeTexImage")
+        node.name = "Bake"
+        node.image = image
+        tree.nodes.active = node
+    log(f"baking {layer}: {SIZE}px at {SAMPLES} samples")
+    started = time.time()
+    bpy.ops.object.bake(
+        type="DIFFUSE",
+        pass_filter={"DIRECT", "INDIRECT"},
+        # Fill the gaps between islands with their edge colour, so the
+        # denoiser never sees black next to an island.
+        margin=16,
+        margin_type="EXTEND",
+        use_clear=True,
+        target="IMAGE_TEXTURES",
+        uv_layer="Lightmap",
+    )
+    log(f"baked {layer} in {time.time() - started:.0f} s")
+    return image
 
 
 def denoise(source):
     """Open Image Denoise through the compositor of an empty scene."""
-    path = os.path.join(bpy.app.tempdir, "denoised.exr")
-    raw = os.path.join(bpy.app.tempdir, "raw.exr")
+    path = os.path.join(bpy.app.tempdir, f"denoised-{source.name}.exr")
+    raw = os.path.join(bpy.app.tempdir, f"raw-{source.name}.exr")
     source.filepath_raw = raw
     source.file_format = "OPEN_EXR"
     source.save()
@@ -368,41 +444,50 @@ def denoise(source):
     return pixels
 
 
-pixels = np.empty(SIZE * SIZE * 4, dtype=np.float32)
-image.pixels.foreach_get(pixels)
-try:
-    clean = denoise(image)
-    if np.isfinite(clean).all() and clean[0::4].max() > 0:
-        pixels = clean
-        log("denoised")
-    else:
-        log("denoise gave an empty image, keeping the raw bake")
-except Exception as error:  # noqa: BLE001
-    log("denoise failed, keeping the raw bake:", error)
+def write_layer(image, name):
+    pixels = np.empty(SIZE * SIZE * 4, dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    try:
+        clean = denoise(image)
+        if np.isfinite(clean).all() and clean[0::4].max() > 0:
+            pixels = clean
+            log("denoised")
+        else:
+            log("denoise gave an empty image, keeping the raw bake")
+    except Exception as error:  # noqa: BLE001
+        log("denoise failed, keeping the raw bake:", error)
 
-light = pixels.reshape(-1, 4)[:, :3] * EXPOSURE
-covered = light.max(axis=1) > 0
-log(
-    "light: median %.2f, p95 %.2f, max %.2f"
-    % (np.median(light[covered]), np.percentile(light[covered], 95), light.max())
-)
+    light = pixels.reshape(-1, 4)[:, :3] * EXPOSURE
+    covered = light.max(axis=1) > 0
+    log(
+        "%s: median %.2f, p95 %.2f, max %.2f"
+        % (name, np.median(light[covered]), np.percentile(light[covered], 95), light.max())
+    )
 
-# Encode: divide by the range, then sRGB, into 8 bits.
-v = np.clip(light / LIGHT_RANGE, 0, 1)
-v = np.where(v <= 0.0031308, v * 12.92, 1.055 * np.power(v, 1 / 2.4) - 0.055)
-encoded = np.ones((SIZE * SIZE, 4), dtype=np.float32)
-encoded[:, :3] = v
-out_image = bpy.data.images.new("LightmapOut", SIZE, SIZE, alpha=False)
-out_image.colorspace_settings.name = "Non-Color"
-out_image.pixels.foreach_set(encoded.ravel())
-os.makedirs(OUT, exist_ok=True)
-out_image.filepath_raw = os.path.join(OUT, "lightmap.webp")
-out_image.file_format = "WEBP"
-try:
-    out_image.save(quality=92)
-except TypeError:
-    out_image.save()
-log("wrote", out_image.filepath_raw)
+    # Encode: divide by the range, then sRGB, into 8 bits.
+    v = np.clip(light / LIGHT_RANGE, 0, 1)
+    v = np.where(v <= 0.0031308, v * 12.92, 1.055 * np.power(v, 1 / 2.4) - 0.055)
+    encoded = np.ones((SIZE * SIZE, 4), dtype=np.float32)
+    encoded[:, :3] = v
+    out_image = bpy.data.images.new(f"{name}-out", SIZE, SIZE, alpha=False)
+    out_image.colorspace_settings.name = "Non-Color"
+    out_image.pixels.foreach_set(encoded.ravel())
+    os.makedirs(OUT, exist_ok=True)
+    out_image.filepath_raw = os.path.join(OUT, f"{name}.webp")
+    out_image.file_format = "WEBP"
+    try:
+        out_image.save(quality=92)
+    except TypeError:
+        out_image.save()
+    log("wrote", out_image.filepath_raw)
+
+
+for layer in ("sun", "lamps"):
+    write_layer(bake_layer(layer), f"light-{layer}")
+
+bpy.data.objects.remove(proxy)
+for o in baked:
+    o.hide_render = False
 
 # --- Export ------------------------------------------------------------------------
 

@@ -240,6 +240,13 @@ body {
   flex-wrap: wrap;
 }
 
+.settings__range {
+  flex: 1 1 auto;
+  min-width: 140px;
+  margin: 0 4px 0 2px;
+  accent-color: var(--teal);
+}
+
 .switch__option {
   appearance: none;
   display: inline-flex;

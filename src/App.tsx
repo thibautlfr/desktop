@@ -1,6 +1,8 @@
 import { Canvas } from '@react-three/fiber'
 import { Suspense } from 'react'
 import { BakeExporter } from './bake/BakeExporter'
+import { DaylightProvider, useDaylight } from './light/DaylightContext'
+import { formatTime } from './light/sun'
 import { Experience } from './scene/Experience'
 import { useView, ViewProvider } from './scene/view'
 import { ThemeProvider, useTheme } from './theme/ThemeContext'
@@ -14,6 +16,7 @@ const showSettings = import.meta.env.DEV || params.has('settings')
 
 function Settings() {
   const { theme, setPalette, setFinish } = useTheme()
+  const { minutes, forced, setForced } = useDaylight()
   return (
     <section className="settings" aria-label="Réglages de la scène">
       <div className="settings__row">
@@ -57,6 +60,30 @@ function Settings() {
             </button>
           ))}
         </div>
+      </div>
+      <div className="settings__row">
+        <label className="settings__label" htmlFor="time">
+          Heure
+        </label>
+        <input
+          id="time"
+          className="settings__range"
+          type="range"
+          min={0}
+          max={1439}
+          step={5}
+          value={minutes}
+          onChange={(event) => setForced(Number(event.target.value))}
+        />
+        <button
+          type="button"
+          className="switch__option"
+          aria-pressed={forced === null}
+          title="Suivre l’heure de La Rochelle"
+          onClick={() => setForced(null)}
+        >
+          {forced === null ? `Auto · ${formatTime(minutes)}` : formatTime(minutes)}
+        </button>
       </div>
     </section>
   )
@@ -109,10 +136,12 @@ function Stage() {
 export default function App() {
   return (
     <ThemeProvider>
-      <ViewProvider>
-        <Stage />
-        <Overlay />
-      </ViewProvider>
+      <DaylightProvider>
+        <ViewProvider>
+          <Stage />
+          <Overlay />
+        </ViewProvider>
+      </DaylightProvider>
     </ThemeProvider>
   )
 }

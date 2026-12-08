@@ -35,17 +35,19 @@ It starts Vite, opens the default view (Shader palette, baked light) in headless
 
 ## Baked light
 
-The room's light is computed in Blender (Cycles) and stored in a lightmap, as in [Three.js Journey](https://threejs-journey.com/): soft shadows, contact shadows, light bouncing off the coloured walls. The lightmap holds light only, no colour, so the palettes still work on the baked room.
+The room's light is computed in Blender (Cycles) and stored in lightmaps, as in [Three.js Journey](https://threejs-journey.com/): soft shadows, contact shadows, light bouncing off the coloured walls. The lightmaps hold light only, no colour, so the palettes still work on the baked room.
+
+The light follows the time of day in La Rochelle. It is baked in two layers, on the same UVs: the sun and the sky (`light-sun.webp`), and the lamps (`light-lamps.webp`: the lightbar, the screen, the LED strip behind the desk, the VARMBLIXT on the right wall). The page adds them up, the sun layer tinted and weighted by the sun's elevation over La Rochelle (white at noon, golden at sunrise and sunset, a pink dusk, the blue hour, faint moonlight), the lamp layer fuller at night (`src/light/sun.ts`). The hour is read on load and followed while the page stays open. `?time=22:00` holds the room at that hour, and the settings panel has a slider for it.
 
 ```bash
 pnpm bake
 ```
 
 1. Vite and headless Chrome open the page with `?bake=export`, which sends every static part, with its transform applied and its role (tint, texture, glow…) as glTF extras, to `bake/scene.glb`.
-2. Blender runs `scripts/bake.py`: it drops the faces the camera can never see, unwraps a second UV set, sets the sun, the sky and the lightbar, bakes direct and indirect diffuse light, denoises it and writes `public/bake/room.glb` (Draco) and `public/bake/lightmap.webp`.
-3. The page draws the baked room from those files, merged by look into a few dozen meshes, and keeps live only what moves (the cat) and the portfolio on the monitor.
+2. Blender runs `scripts/bake.py`: it drops the faces the camera can never see, unwraps a second UV set, sets the sun and the sky, then the lamps, bakes direct and indirect diffuse light once for each, denoises them and writes `public/bake/room.glb` (Draco), `public/bake/light-sun.webp` and `public/bake/light-lamps.webp`.
+3. The page draws the baked room from those files, merged by look into a few dozen meshes, and keeps live only what moves (the cat), the lamp's glass and the portfolio on the monitor.
 
-Run it now and then, once several objects have changed. `pnpm bake --draft` bakes at 2048 px and 128 samples in under a minute, to check the light while working; `pnpm bake` bakes at full quality (4096 px, 512 samples, about four minutes on an M1 Pro), before publishing. It bakes on the GPU only, so the Mac stays usable. It needs Blender 5.1 (`BLENDER` to point elsewhere) and Chrome (`CHROME`); `BAKE_SIZE` and `BAKE_SAMPLES` override the quality.
+Run it now and then, once several objects have changed. `pnpm bake --draft` bakes at 2048 px and 128 samples in about a minute, to check the light while working; `pnpm bake` bakes at full quality (4096 px, 512 samples, about four minutes on an M1 Pro), before publishing. It bakes on the GPU only, so the Mac stays usable. It needs Blender 5.1 (`BLENDER` to point elsewhere) and Chrome (`CHROME`); `BAKE_SIZE` and `BAKE_SAMPLES` override the quality.
 
 ## Modelled objects
 

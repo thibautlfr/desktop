@@ -1,6 +1,8 @@
 import { createContext, forwardRef, useContext, useMemo, type ReactNode } from 'react'
 import * as THREE from 'three'
 import type { ThreeElements } from '@react-three/fiber'
+import { useDaylight } from '../light/DaylightContext'
+import { glowColor } from '../light/sun'
 import { useTheme } from '../theme/ThemeContext'
 import type { Palette } from '../theme/themes'
 import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -26,6 +28,8 @@ export type Shape =
   /** Flat faces facing +z: screens, prints, the mat's cloth. */
   | { plane: [width: number, height: number] }
   | { circle: [radius: number, segments?: number] }
+  /** A profile [radius, height] turned round the y axis: glass, lamps. */
+  | { lathe: [r: number, y: number][]; segments?: number }
   /**
    * A flat outline in the floor's plane (x, z), stood up to a height with
    * every edge rounded: pieces no box can make in one, like the L of the
@@ -113,6 +117,9 @@ function geometryFor(shape: Shape): THREE.BufferGeometry {
     geometry = mergeVertices(toCreasedNormals(geometry, Math.PI / 5))
   } else if ('plane' in shape) {
     geometry = new THREE.PlaneGeometry(...shape.plane)
+  } else if ('lathe' in shape) {
+    const points = shape.lathe.map(([r, y]) => new THREE.Vector2(r, y))
+    geometry = new THREE.LatheGeometry(points, shape.segments ?? 48)
   } else if ('circle' in shape) {
     const [r, s = 24] = shape.circle
     geometry = new THREE.CircleGeometry(r, s)
@@ -129,6 +136,8 @@ function geometryFor(shape: Shape): THREE.BufferGeometry {
  * room comes from the bake, and only cast shadows into it.
  */
 const LiveContext = createContext(false)
+
+const EXPORTING = new URLSearchParams(window.location.search).get('bake') === 'export'
 
 export function Live({ children }: { children: ReactNode }) {
   return <LiveContext.Provider value>{children}</LiveContext.Provider>
@@ -159,18 +168,22 @@ interface SurfaceProps {
   map?: THREE.Texture | null
   /** Lit from inside: screens, the lightbar. Ignores the scene's lights. */
   glow?: boolean
+  /** Lit glass: shaded by the scene's lights, and glowing this much on top. */
+  emissive?: number
   side?: THREE.Side
 }
 
-export function Surface({ color, map, glow, side }: SurfaceProps) {
+export function Surface({ color, map, glow, emissive, side }: SurfaceProps) {
   if (glow)
     return <meshBasicMaterial color={map ? '#ffffff' : color} map={map ?? null} toneMapped={false} side={side} />
   return (
     <meshStandardMaterial
       color={map ? '#ffffff' : color}
       map={map ?? null}
-      roughness={0.78}
+      roughness={emissive === undefined ? 0.78 : 0.25}
       metalness={0}
+      emissive={emissive ? color : '#000000'}
+      emissiveIntensity={emissive ?? 0}
       side={side}
     />
   )
@@ -183,18 +196,23 @@ export interface PartProps extends MeshProps {
   tint: Tint
   map?: TextureKey
   glow?: boolean
+  /** See Surface: glass lit from inside, drawn live. */
+  emissive?: number
   cull?: 'up'
   children?: ReactNode
 }
 
 /** One smooth low-poly piece of the room, dressed by the current style. */
 export const Part = forwardRef<THREE.Mesh, PartProps>(function Part(
-  { shape, tint, map, glow, cull, children, ...props },
+  { shape, tint, map, glow, emissive, cull, children, ...props },
   ref,
 ) {
   const { theme } = useTheme()
   const live = useContext(LiveContext)
-  const color = useTint(tint)
+  const { daylight } = useDaylight()
+  const tinted = useTint(tint)
+  // The export hands Blender the lamps at full: it bakes them lit.
+  const color = glow && !EXPORTING ? glowColor(tint, tinted, daylight) : tinted
   const geometry = useMemo(() => geometryFor(shape), [shape])
   const texture = map ? sceneTexture(map, theme.palette) : null
   const bake: BakeInfo = { tint, map, glow, live, cull }
@@ -204,7 +222,7 @@ export const Part = forwardRef<THREE.Mesh, PartProps>(function Part(
 
   return (
     <mesh ref={ref} geometry={geometry} castShadow={!glow} receiveShadow userData={{ bake }} {...props}>
-      <Surface color={color} map={texture} glow={glow} />
+      <Surface color={color} map={texture} glow={glow} emissive={emissive} />
       {children}
     </mesh>
   )
