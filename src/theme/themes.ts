@@ -6,12 +6,15 @@
  * the palette (?palette=) and the finish (?finish=).
  */
 
-export type PaletteName = 'tomate' | 'shader' | 'framboise' | 'sapin'
+export type PaletteName = 'brique' | 'tomate' | 'shader' | 'framboise' | 'sapin'
 export type Finish = 'baked' | 'soft'
 
 /** Every colour the scene uses, by role. Objects ask for a role, never a hex. */
 export interface Palette {
+  /** The page around the room, by day. */
   background: string
+  /** The page around the room, by night. */
+  backgroundNight: string
   wallBack: string
   wallRight: string
   wallCap: string
@@ -78,6 +81,7 @@ const INK = '#16141a'
 /** What every palette shares: the real setup stays black, walnut and white. */
 const base: Palette = {
   background: '#ffc93c',
+  backgroundNight: INK,
   wallBack: '#ff5a36',
   wallRight: '#2d5bff',
   wallCap: '#fff3d6',
@@ -124,6 +128,27 @@ const base: Palette = {
 }
 
 export const palettes: Record<PaletteName, PaletteOption> = {
+  brique: {
+    name: 'brique',
+    label: 'Brique',
+    note: 'Mur brique, mur sauge ; fond lichen le jour, vert très sombre la nuit.',
+    palette: {
+      ...base,
+      background: '#b9c2b5',
+      backgroundNight: '#1b2420',
+      wallBack: '#c4553a',
+      wallRight: '#8fb39a',
+      wallCap: '#f5ede0',
+      floor: '#e9b27a',
+      floorSeam: '#bd8048',
+      slab: '#2b3a31',
+      screenGlow: '#8fb39a',
+      lightbarGlow: '#f5ede0',
+      sisal: '#f5ede0',
+    },
+    sky: '#f5ede0',
+    ground: '#e9b27a',
+  },
   tomate: {
     name: 'tomate',
     label: 'Tomate',
@@ -139,6 +164,7 @@ export const palettes: Record<PaletteName, PaletteOption> = {
     palette: {
       ...base,
       background: '#091213',
+      backgroundNight: '#091213',
       wallBack: '#f2785c',
       wallRight: '#12a594',
       wallCap: '#f5ede0',
@@ -159,6 +185,7 @@ export const palettes: Record<PaletteName, PaletteOption> = {
     palette: {
       ...base,
       background: '#ffe2c6',
+      backgroundNight: '#1f0c14',
       wallBack: '#e8336b',
       wallRight: '#ffb21f',
       wallCap: '#fff6ea',
@@ -176,6 +203,7 @@ export const palettes: Record<PaletteName, PaletteOption> = {
     palette: {
       ...base,
       background: '#f3ecdf',
+      backgroundNight: '#10251e',
       wallBack: '#1f6b52',
       wallRight: '#f2b83a',
       wallCap: '#fff6e2',

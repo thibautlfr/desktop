@@ -49,7 +49,7 @@ async function exportScene() {
       '--enable-unsafe-swiftshader',
       '--window-size=1280,860',
       `--user-data-dir=${profile}`,
-      `http://localhost:${PORT}/?bake=export&palette=shader&finish=soft`,
+      `http://localhost:${PORT}/?bake=export&palette=brique&finish=soft`,
     ],
     { stdio: 'ignore' },
   )

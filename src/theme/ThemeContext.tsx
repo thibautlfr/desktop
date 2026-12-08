@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { isFinish, isPaletteName, makeTheme, type Finish, type PaletteName, type Theme } from './themes'
 
 interface ThemeState {
@@ -21,7 +21,7 @@ function writeParam(name: string, value: string) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [palette, setPaletteState] = useState<PaletteName>(() => readParam('palette', isPaletteName, 'shader'))
+  const [palette, setPaletteState] = useState<PaletteName>(() => readParam('palette', isPaletteName, 'brique'))
   const [finish, setFinishState] = useState<Finish>(() => readParam('finish', isFinish, 'baked'))
   const theme = useMemo(() => makeTheme(palette, finish), [palette, finish])
 
@@ -34,10 +34,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setFinishState(next)
     writeParam('finish', next)
   }, [])
-
-  useEffect(() => {
-    document.documentElement.style.setProperty('--scene-background', theme.palette.background)
-  }, [theme.palette.background])
 
   return <ThemeContext.Provider value={{ theme, setPalette, setFinish }}>{children}</ThemeContext.Provider>
 }
