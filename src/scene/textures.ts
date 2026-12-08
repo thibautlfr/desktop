@@ -3,6 +3,7 @@ import { coverUrl, type Album } from '../data/albums'
 import { DECKS, deckGraphicUrl, type Deck } from '../data/decks'
 import { CASES, GAMES, gameCoverUrl, type Game } from '../data/games'
 import { RECORDS } from '../data/records'
+import { trackImage } from '../loader/track'
 import type { Palette } from '../theme/themes'
 import { DEPTH, WIDTH } from './dims'
 import { floorBoards } from './floor'
@@ -242,6 +243,7 @@ function imageTexture(url: string, placeholder: string, flipY = true) {
     texture.image = image
     texture.needsUpdate = true
   }
+  trackImage(image, url)
   image.src = url
   return texture
 }
@@ -287,6 +289,7 @@ export function gameCoverTexture(game: Game) {
     ctx.fillText(band[1], 18, 23)
     texture.needsUpdate = true
   }
+  trackImage(image, gameCoverUrl(game))
   image.src = gameCoverUrl(game)
   return texture
 }

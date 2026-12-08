@@ -4,6 +4,8 @@ import { BakeExporter } from './bake/BakeExporter'
 import { CASES, FAVOURITES, GAMES, SHELF_ORDER } from './data/games'
 import { RECORDS } from './data/records'
 import { LightProvider, useLight } from './light/LightContext'
+import { Loader } from './loader/Loader'
+import { SceneReady } from './loader/ready'
 import { Experience } from './scene/Experience'
 import { PlayerProvider, usePlayer } from './scene/player'
 import { ShelfProvider, useShelf } from './scene/shelf'
@@ -283,6 +285,7 @@ function Stage() {
         <Suspense fallback={null}>
           <Experience />
           {exporting && <BakeExporter />}
+          <SceneReady />
         </Suspense>
       </Canvas>
     </div>
@@ -298,6 +301,7 @@ export default function App() {
             <ShelfProvider>
               <Stage />
               <Overlay />
+              <Loader />
             </ShelfProvider>
           </PlayerProvider>
         </ViewProvider>
