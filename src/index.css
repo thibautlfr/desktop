@@ -73,7 +73,8 @@ body {
 /* A strip of masking tape across the top edge of a label. */
 .title::before,
 .back::before,
-.settings::before {
+.settings::before,
+.record::before {
   content: '';
   position: absolute;
   top: -11px;
@@ -125,6 +126,10 @@ body {
   margin: 10px 0 0;
   font-size: 0.9375rem;
   font-weight: 600;
+}
+
+.title__hint + .title__hint {
+  margin-top: 4px;
 }
 
 .title__hint {
@@ -185,6 +190,84 @@ body {
   font: inherit;
   font-size: 0.75rem;
   font-weight: 700;
+}
+
+/* The record in hand: bottom left, like a sleeve's sticker. */
+.record {
+  position: fixed;
+  left: 28px;
+  bottom: 28px;
+  width: 248px;
+  max-width: calc(100vw - 56px);
+  margin: 0;
+  padding: 16px 18px 14px;
+  background: var(--paper);
+  box-shadow: var(--lift);
+  rotate: -1deg;
+  pointer-events: none;
+  animation: stick 420ms var(--ease-stick) backwards;
+}
+
+.record::before {
+  right: 22px;
+  width: 58px;
+  rotate: 5deg;
+}
+
+.record--playing {
+  pointer-events: auto;
+}
+
+.record p {
+  margin: 0;
+}
+
+.record__label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--coral);
+}
+
+.record__title {
+  margin-top: 6px !important;
+  font-family: 'Rammetto One', 'Instrument Sans', system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  color: var(--teal);
+}
+
+.record__artist {
+  margin-top: 2px !important;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.record__line {
+  margin-top: 8px !important;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.record__stop {
+  appearance: none;
+  margin: 12px 0 0;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--pink);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.record__stop:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
 }
 
 /* Stuck on: dropped from a little higher, settling at its angle. */
@@ -302,6 +385,14 @@ body {
     bottom: 20px;
   }
 
+  /* Above the "back to the room" button, which takes the bottom when seated. */
+  .record {
+    left: 16px;
+    bottom: 84px;
+    width: auto;
+    right: 16px;
+  }
+
   .settings {
     left: 16px;
     right: 16px;
@@ -327,6 +418,7 @@ body {
   body,
   .title,
   .back,
+  .record,
   .switch__option {
     animation: none;
     transition: none;

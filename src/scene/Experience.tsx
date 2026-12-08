@@ -13,6 +13,7 @@ import { RightWall } from './RightWall'
 import { Room } from './Room'
 import { Shelves } from './Shelves'
 import { useView } from './view'
+import { Vinyls } from './Vinyls'
 
 const BASE_AZIMUTH = -Math.PI / 4
 const TARGET = new THREE.Vector3(0.05, 0.98, -0.05)
@@ -289,6 +290,7 @@ export function Experience() {
       <Shelves />
       <Chair />
       <RightWall />
+      <Vinyls />
       <Effects />
     </>
   )

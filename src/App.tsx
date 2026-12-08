@@ -1,7 +1,9 @@
 import { Canvas } from '@react-three/fiber'
 import { Suspense } from 'react'
 import { BakeExporter } from './bake/BakeExporter'
+import { RECORDS } from './data/records'
 import { Experience } from './scene/Experience'
+import { PlayerProvider, usePlayer } from './scene/player'
 import { useView, ViewProvider } from './scene/view'
 import { ThemeProvider, useTheme } from './theme/ThemeContext'
 import { finishes, palettes, type Finish, type PaletteName } from './theme/themes'
@@ -62,6 +64,36 @@ function Settings() {
   )
 }
 
+/** What is on the turntable, or the record under the pointer in the crate. */
+function NowPlaying() {
+  const { chosen, hovered, status, stop } = usePlayer()
+  const { seated } = useView()
+  const index = chosen ?? (seated ? null : hovered)
+  if (index === null) return null
+  const record = RECORDS[index]
+  const playing = chosen !== null
+  const line = !playing
+    ? 'Clique pour l’écouter'
+    : status === 'error'
+      ? 'Deezer ne répond pas, l’extrait ne joue pas'
+      : status === 'loading'
+        ? 'Le diamant se pose…'
+        : `♪ ${record.trackTitle}, extrait de 30 s`
+  return (
+    <section className={playing ? 'record record--playing' : 'record'} aria-live="polite">
+      <p className="record__label">{playing ? 'Sur la platine' : 'Dans le bac'}</p>
+      <p className="record__title">{record.title}</p>
+      <p className="record__artist">{record.artist}</p>
+      <p className="record__line">{line}</p>
+      {playing && (
+        <button type="button" className="record__stop" onClick={stop}>
+          Ranger le disque
+        </button>
+      )}
+    </section>
+  )
+}
+
 function Overlay() {
   const { seated, stand } = useView()
   return (
@@ -73,6 +105,9 @@ function Overlay() {
         <p className="title__hint">
           <span aria-hidden="true">→ </span>Clique sur l'écran pour t'asseoir
         </p>
+        <p className="title__hint">
+          <span aria-hidden="true">→ </span>Fouille dans le bac de vinyles
+        </p>
       </header>
       {seated ? (
         <button type="button" className="back" onClick={stand}>
@@ -82,6 +117,7 @@ function Overlay() {
       ) : (
         showSettings && <Settings />
       )}
+      <NowPlaying />
     </>
   )
 }
@@ -110,8 +146,10 @@ export default function App() {
   return (
     <ThemeProvider>
       <ViewProvider>
-        <Stage />
-        <Overlay />
+        <PlayerProvider>
+          <Stage />
+          <Overlay />
+        </PlayerProvider>
       </ViewProvider>
     </ThemeProvider>
   )
