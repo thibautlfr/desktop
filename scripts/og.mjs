@@ -1,7 +1,7 @@
 /**
  * pnpm og: render the link preview (public/og.jpg, 1200 × 630) from the scene.
  *
- * Starts Vite, opens the default view (Shader palette, baked light) in
+ * Starts Vite, opens the default view (Shader palette, baked light, at 13:00) in
  * headless Chrome at twice the size, hides the settings panel, takes a
  * screenshot through the DevTools protocol and lets macOS `sips` scale it
  * down to 1200 × 630 and encode it as JPEG.
@@ -95,7 +95,7 @@ try {
     mobile: false,
   })
   const loaded = page.once('Page.loadEventFired')
-  await page.send('Page.navigate', { url: `http://localhost:${PORT}/?palette=shader&finish=baked` })
+  await page.send('Page.navigate', { url: `http://localhost:${PORT}/?palette=shader&finish=baked&time=13:00` })
   await loaded
   await sleep(WAIT)
   // The preview shows the room and its title, not the settings panel.
