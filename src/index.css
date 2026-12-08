@@ -406,15 +406,16 @@ body {
     font-size: 1.75rem;
   }
 
+  /* At the top, where the title was: the bottom is the record label's. */
   .back {
+    top: 20px;
     right: 16px;
-    bottom: 20px;
+    bottom: auto;
   }
 
-  /* Above the "back to the room" button, which takes the bottom when seated. */
   .record {
     left: 16px;
-    bottom: 84px;
+    bottom: 20px;
     width: auto;
     right: 16px;
   }
