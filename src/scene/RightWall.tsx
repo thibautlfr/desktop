@@ -189,12 +189,7 @@ function Cat() {
             </group>
           ))}
         </group>
-        <Part
-          shape={{ sphere: [0.008, 12] }}
-          scale={[1.3, 0.8, 1]}
-          position={[0, -0.014, -0.069]}
-          tint="catNose"
-        />
+        <Part shape={{ sphere: [0.008, 12] }} scale={[1.3, 0.8, 1]} position={[0, -0.014, -0.069]} tint="catNose" />
       </group>
     </group>
   )
@@ -208,6 +203,46 @@ function Post({ position, height, radius = 0.04 }: { position: [number, number];
       position={[position[0], height / 2, position[1]]}
       tint="sisal"
     />
+  )
+}
+
+/**
+ * A carpeted panel standing on its bottom edge, facing +z, an arched
+ * doorway cut up from the bottom: the walls of the cat tree's house.
+ */
+function ArchedPanel({
+  width,
+  height,
+  doorWidth,
+  doorHeight,
+  thickness = 0.025,
+}: {
+  width: number
+  height: number
+  doorWidth: number
+  doorHeight: number
+  thickness?: number
+}) {
+  // Sharp edges: rounded, the panels' thin rims came out of the bake as
+  // dark dashes.
+  const half = width / 2
+  const door = doorWidth / 2
+  const spring = doorHeight - door
+  const arch: [number, number][] = Array.from({ length: 13 }, (_, i) => {
+    const angle = Math.PI - (i / 12) * Math.PI
+    return [Math.cos(angle) * door, spring + Math.sin(angle) * door]
+  })
+  const outline: [number, number][] = [
+    [-half, 0],
+    [-door, 0],
+    ...arch,
+    [door, 0],
+    [half, 0],
+    [half, height],
+    [-half, height],
+  ]
+  return (
+    <Part shape={{ outline, height: thickness, radius: 0, fillet: 0 }} rotation={[-Math.PI / 2, 0, 0]} tint="catTree" />
   )
 }
 
@@ -227,11 +262,20 @@ function CatTree() {
       {/* House on two legs, its arched door to the room. */}
       <Post position={[0.08, -0.2]} height={houseY} radius={0.035} />
       <Post position={[-0.1, -0.2]} height={houseY} radius={0.035} />
+      {/* Open like the real one: carpeted panels, an arched doorway on the
+          desk side and one on the room side, so the inside shows dark. The
+          panels butt against each other: where they went through one
+          another, the bake drew black seams. */}
       <group position={[0, houseY, -0.12]}>
-        <Part shape={{ box: [0.34, 0.28, 0.3], radius: 0.03 }} position={[0, 0.14, 0]} tint="catTree" />
-        <group position={[-0.171, 0.11, 0]} rotation={[0, -Math.PI / 2, 0]}>
-          <Part shape={{ circle: [0.07, 24] }} position={[0, 0.03, 0]} tint="#3d3a44" />
-          <Part shape={{ plane: [0.14, 0.09] }} position={[0, -0.02, 0]} tint="#3d3a44" />
+        <Part shape={{ box: [0.34, 0.03, 0.3], radius: 0.01 }} position={[0, 0.015, 0]} tint="catTree" />
+        <Part shape={{ box: [0.34, 0.03, 0.3], radius: 0.012 }} position={[0, 0.265, 0]} tint="catTree" />
+        <Part shape={{ box: [0.34, 0.22, 0.025], radius: 0.008 }} position={[0, 0.14, -0.1375]} tint="catTree" />
+        <Part shape={{ box: [0.025, 0.22, 0.25], radius: 0.008 }} position={[0.1575, 0.14, 0]} tint="catTree" />
+        <group position={[-0.1575, 0.03, 0]} rotation={[0, -Math.PI / 2, 0]}>
+          <ArchedPanel width={0.25} height={0.22} doorWidth={0.14} doorHeight={0.17} />
+        </group>
+        <group position={[0, 0.03, 0.1375]}>
+          <ArchedPanel width={0.34} height={0.22} doorWidth={0.19} doorHeight={0.17} />
         </group>
       </group>
       {/* The tall post from the floor to the bed, the short one on the house. */}
