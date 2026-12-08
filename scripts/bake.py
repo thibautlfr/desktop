@@ -201,6 +201,8 @@ def bounds(tint):
 
 
 # The lightbar washes the desk below the monitor, warm, tilted forward.
+# Its beam is narrow, like the real one's asymmetric optics: it lights the
+# worktop, not the floor (a bar this thin drew a hard shadow line there).
 lightbar = next((o for o in parts if o.get("tint") == "lightbarGlow"), None)
 if lightbar:
     corners = [lightbar.matrix_world @ Vector(c) for c in lightbar.bound_box]
@@ -208,12 +210,13 @@ if lightbar:
     area = bpy.data.lights.new("Lightbar", "AREA")
     area.shape = "RECTANGLE"
     area.size, area.size_y = 0.42, 0.03
-    area.energy = 14
+    area.energy = 20
+    area.spread = math.radians(46)
     area.color = linear("#ffe2b0")
     obj = bpy.data.objects.new("Lightbar", area)
     scene.collection.objects.link(obj)
     obj.location = centre + Vector((0, -0.02, -0.01))
-    obj.rotation_euler = Vector((0, -0.6, -1)).normalized().to_track_quat("-Z", "Y").to_euler()
+    obj.rotation_euler = Vector((0, -0.3, -1)).normalized().to_track_quat("-Z", "Y").to_euler()
     lamp_lights.append(obj)
 
 # The VARMBLIXT: a soft orange ball of light inside its glass, which casts
@@ -223,7 +226,7 @@ if box:
     low, high = box
     point = bpy.data.lights.new("Varmblixt", "POINT")
     point.shadow_soft_size = 0.13
-    point.energy = 9
+    point.energy = 16
     point.color = linear("#ff9a4a")
     obj = bpy.data.objects.new("Varmblixt", point)
     scene.collection.objects.link(obj)

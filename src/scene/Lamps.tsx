@@ -15,7 +15,7 @@ export const VARMBLIXT = {
   depth: 0.11,
   /** On the right wall, between the prints and the cat tree. */
   y: 1.5,
-  z: 0.2,
+  z: 0.42,
 }
 
 /** The glass's profile, [radius, distance from the wall], back to dimple. */

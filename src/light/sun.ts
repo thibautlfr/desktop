@@ -87,8 +87,8 @@ export interface Daylight {
  * a pink dusk, the blue hour, then a faint blue moonlight.
  */
 const SUN_KEYS: [elevation: number, color: string, strength: number][] = [
-  [-14, '#3c5aa8', 0.07],
-  [-8, '#4a6cc0', 0.12],
+  [-14, '#5068b4', 0.2],
+  [-8, '#5878c6', 0.24],
   [-4, '#c49cc0', 0.3],
   [0, '#ffb487', 0.6],
   [6, '#ffdcb6', 0.88],
@@ -114,7 +114,7 @@ export function daylightAt(elevation: number): Daylight {
   }
   // Dusk to dark: from the sun on the horizon to the end of civil twilight.
   const night = smooth(THREE.MathUtils.clamp((2 - elevation) / 8, 0, 1))
-  return { elevation, sun, lamps: THREE.MathUtils.lerp(0.3, 1, night), night }
+  return { elevation, sun, lamps: THREE.MathUtils.lerp(0.3, 1.3, night), night }
 }
 
 /** The glowing parts that dim by day: the lamps someone switches on at night. */
