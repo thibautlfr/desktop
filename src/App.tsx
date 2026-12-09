@@ -7,6 +7,7 @@ import { LightProvider, useLight } from './light/LightContext'
 import { Loader } from './loader/Loader'
 import { SceneReady } from './loader/ready'
 import { Experience } from './scene/Experience'
+import { FlatScreen } from './scene/flatScreen'
 import { PlayerProvider, usePlayer } from './scene/player'
 import { ShelfProvider, useShelf } from './scene/shelf'
 import { useView, ViewProvider } from './scene/view'
@@ -300,6 +301,7 @@ export default function App() {
           <PlayerProvider>
             <ShelfProvider>
               <Stage />
+              <FlatScreen />
               <Overlay />
               <Loader />
             </ShelfProvider>
