@@ -19,6 +19,9 @@ import { REVOLUTION, needleDrop, needleLift, surface } from './surface'
 /** Seconds of lead-in groove between the stylus landing and the music. */
 const LEAD_IN = 0.9
 
+/** Seconds the music takes to rise once it starts. */
+const FADE_IN = 1.5
+
 /** A soft-clipping curve, unity gain for quiet sounds: tanh(k x) / k. */
 function saturation(k = 2.5, samples = 2048) {
   const curve = new Float32Array(samples)
@@ -38,6 +41,8 @@ function buffer(ctx: AudioContext, channels: Float32Array[]) {
 interface Graph {
   ctx: AudioContext
   master: GainNode
+  /** The music alone, for its fades: the crackles go on under it. */
+  music: GainNode
   bed: GainNode
   noises: GainNode
   highpass: BiquadFilterNode
@@ -146,6 +151,28 @@ export class TurntableSound {
     return Math.max(0, this.landed + LEAD_IN - graph.ctx.currentTime)
   }
 
+  /** The music rises from silence, as it starts. */
+  fadeIn(seconds = FADE_IN) {
+    this.fade(1, seconds)
+  }
+
+  /** The music fades away; returns the seconds it takes, 0 without Web Audio (pause at once). */
+  fadeOut(seconds: number) {
+    return this.fade(0, seconds) ? seconds : 0
+  }
+
+  private fade(to: number, seconds: number) {
+    const graph = this.running()
+    if (!graph) return false
+    const { gain } = graph.music
+    const now = graph.ctx.currentTime
+    const from = gain.value
+    gain.cancelScheduledValues(now)
+    gain.setValueAtTime(from, now)
+    gain.linearRampToValueAtTime(to, now + seconds)
+    return true
+  }
+
   private play(sound: AudioBuffer, at: number) {
     const graph = this.graph
     if (!graph) return
@@ -198,8 +225,9 @@ export class TurntableSound {
     wowRate.start()
     flutterRate.start()
 
+    const music = new GainNode(ctx, { gain: 0 })
     const master = new GainNode(ctx, { gain: 0 })
-    delay.connect(master)
+    delay.connect(music).connect(master)
     const bed = new GainNode(ctx, { gain: 0 })
     const noises = new GainNode(ctx, { gain: 0 })
     bed.connect(master)
@@ -210,6 +238,7 @@ export class TurntableSound {
     return {
       ctx,
       master,
+      music,
       bed,
       noises,
       highpass,
