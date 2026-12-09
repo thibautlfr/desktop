@@ -30,7 +30,7 @@ export interface Palette {
   screenOff: string
   screenGlow: string
   lightbarGlow: string
-  /** The IKEA VARMBLIXT on the right wall: lit orange glass. */
+  /** The IKEA VARMBLIXT over the turntable: lit orange glass. */
   lampGlow: string
   /** The LED strip on the back edge of the desk. */
   ledGlow: string
@@ -54,7 +54,6 @@ export interface Palette {
   catNose: string
   rose: string
   stem: string
-  pinkCan: string
   turntable: string
   crate: string
   /** The game cabinet on the right wall, lacquered. */
@@ -127,7 +126,6 @@ const base: Palette = {
   catNose: '#ff7aa2',
   rose: '#ff2e4c',
   stem: '#1fae5b',
-  pinkCan: '#ef5fae',
   turntable: '#f4efe4',
   crate: '#f2b83a',
   cabinet: '#f46d4f',

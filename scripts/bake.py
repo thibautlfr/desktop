@@ -12,7 +12,7 @@ palette, so palettes keep working on the baked room):
 - light-desk.webp: the screen, the LED strips behind the desk, in the
   game cabinet and in the picture light over the painting;
 - light-lightbar.webp: the lightbar;
-- light-lamp.webp: the VARMBLIXT on the right wall.
+- light-lamp.webp: the VARMBLIXT over the turntable.
 The page adds them up for day or night and the lamps a visitor switched
 on (src/light/light.ts).
 
@@ -286,21 +286,26 @@ if box:
     obj.location = (low + high) / 2 - Vector((0, 0, 0.004))
     lamp_lights["desk"].append(obj)
 
-# The picture light over the uncle's painting: a short warm strip under
-# its bar, turned down and back onto the canvas. Faint: a wash, not a spot.
-box = bounds("paintingGlow")
-if box:
-    low, high = box
+# The picture lights over the uncle's painting and over the flag: one per
+# strip, a short warm line under its bar, turned down and back onto the
+# wall. Faint: a wash, not a spot.
+for o in (o for o in parts if o.get("tint") == "paintingGlow"):
+    corners = [o.matrix_world @ Vector(c) for c in o.bound_box]
+    low = Vector((min(c.x for c in corners), min(c.y for c in corners), min(c.z for c in corners)))
+    high = Vector((max(c.x for c in corners), max(c.y for c in corners), max(c.z for c in corners)))
+    along_x = high.x - low.x >= high.y - low.y
     strip = bpy.data.lights.new("PictureLight", "AREA")
     strip.shape = "RECTANGLE"
-    strip.size, strip.size_y = high.x - low.x, 0.01
+    strip.size, strip.size_y = max(high.x - low.x, high.y - low.y), 0.01
     strip.energy = 2.5
     strip.color = linear("#ffe4bd")
     obj = bpy.data.objects.new("PictureLight", strip)
     scene.collection.objects.link(obj)
     obj.location = (low + high) / 2 - Vector((0, 0, 0.004))
-    # Down, and toward the wall (Three's -z is Blender's +y).
-    obj.rotation_euler = Vector((0, 0.5, -1)).normalized().to_track_quat("-Z", "Y").to_euler()
+    # Down, and toward the wall: the desk wall is Blender's +y (Three's -z),
+    # the right wall Blender's +x.
+    toward = Vector((0, 0.5, -1)) if along_x else Vector((0.5, 0, -1))
+    obj.rotation_euler = toward.normalized().to_track_quat("-Z", "Y").to_euler()
     lamp_lights["desk"].append(obj)
 
 # --- Which faces can ever be seen ----------------------------------------------

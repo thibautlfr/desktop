@@ -12,6 +12,7 @@ import {
   grassSideTexture,
   grassTopTexture,
 } from './cabinetTop'
+import { lanyardTexture } from './badge'
 import { floorTexture } from './floor'
 import { coverTexture, deckTexture, gameCoverTexture, imageTexture, paintingTexture } from './images'
 import { laptopTexture } from './laptop'
@@ -22,7 +23,7 @@ import { vinylTexture } from './vinyl'
 /*
  * The scene's textures: canvas textures drawn at load (no image files to
  * ship, and each palette redraws them in its own colours), and the image
- * files of the covers, decks, painting, mat and worktop.
+ * files of the covers, decks, painting, flag, badge, mat and worktop.
  */
 
 /**
@@ -39,6 +40,10 @@ export type TextureKey =
   | `record${number}`
   | `deck${number}`
   | 'painting'
+  | 'flag'
+  | 'badgeFront'
+  | 'badgeBack'
+  | 'lanyard'
   | `game${number}`
   | 'grassSide'
   | 'grassTop'
@@ -69,6 +74,14 @@ export function sceneTexture(key: TextureKey, palette: Palette): THREE.Texture {
     make = vinylTexture
   } else if (key === 'painting') {
     make = paintingTexture
+  } else if (key === 'flag') {
+    make = () => imageTexture('/flag.webp', '#e8e4de')
+  } else if (key === 'badgeFront') {
+    make = () => imageTexture('/badge-front.webp', '#a99af0')
+  } else if (key === 'badgeBack') {
+    make = () => imageTexture('/badge-back.webp', '#a99af0')
+  } else if (key === 'lanyard') {
+    make = lanyardTexture
   } else if (key === 'grassSide') {
     make = grassSideTexture
   } else if (key === 'grassTop') {

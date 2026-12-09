@@ -30,6 +30,9 @@ used only to show what is on the real desk:
 - public/decks: skateboard graphics, (c) Element and Supraw;
 - public/games: video game covers, (c) their publishers;
 - public/mat.webp: the Gentle Mates mouse mat print, (c) Gentle Mates and Razer;
+- public/flag.webp: the Gentle Mates Worlds 2025 flag, (c) Gentle Mates;
+- public/badge-front.webp, public/badge-back.webp: the Three.js Conf (Paris
+  2026) attendee badge, photographed, (c) the Three.js Conf and its designers;
 - public/worktop.webp: made from IKEA's walnut-effect laminate swatch, (c) IKEA.
 
 Their sources are noted in src/data/records.ts, src/data/decks.ts and

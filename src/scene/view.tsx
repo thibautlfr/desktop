@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { track } from '../analytics'
 
 /**
  * Where the visitor is: looking at the room, seated at the desk with the
@@ -56,7 +57,10 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       focus,
       seated,
       progress,
-      sit: () => setFocus('desk'),
+      sit: () => {
+        setFocus('desk')
+        track('desktop:screen')
+      },
       browse: () => setFocus('crate'),
       browseGames: () => setFocus('cabinet'),
       stand: () => setFocus('room'),

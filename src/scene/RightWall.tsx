@@ -214,7 +214,7 @@ function ArchedPanel({
 /**
  * The grey cat tree in the corner: a house with an arched door raised
  * on posts, a step on the room side, the round bed on top with the cat
- * in it, toys hanging. The fluffy round bed lies on the floor in front.
+ * in it, toys hanging.
  */
 function CatTree() {
   const x = RIGHT - 0.28
@@ -277,16 +277,6 @@ function CatTree() {
         {/* A grey pompom hanging on a string. */}
         <Part shape={{ cylinder: [0.002, 0.002, 0.16, 6] }} position={[-0.05, -0.08, 0.2]} tint="sisal" />
         <Part shape={{ sphere: [0.03, 12] }} position={[-0.05, -0.17, 0.2]} tint="catTree" />
-      </group>
-      {/* The fluffy round bed on the floor. */}
-      <group position={[-0.56, 0, 0.0]}>
-        <Part shape={{ cylinder: [0.27, 0.25, 0.05, 36] }} position={[0, 0.025, 0]} tint="#a8999b" />
-        <Part
-          shape={{ torus: [0.21, 0.065, Math.PI * 2, 12, 40] }}
-          rotation={[-Math.PI / 2, 0, 0]}
-          position={[0, 0.07, 0]}
-          tint="#a8999b"
-        />
       </group>
     </group>
   )

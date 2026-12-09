@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { BACK, DESK } from './dims'
+import { Hint } from './hints'
 import { Model } from './Model'
 import { useSwitch } from './Lamps'
 import { Monitor } from './Monitor'
@@ -66,8 +67,10 @@ function Knob({ x }: { x: number }) {
         <cylinderGeometry args={[0.045, 0.045, 0.05, 16]} />
         <meshBasicMaterial visible={false} />
       </mesh>
-      <Part shape={{ cylinder: [0.034, 0.036, 0.032, 24] }} position={[0, 0.016, 0]} tint="black" />
-      <Part shape={{ cylinder: [0.03, 0.03, 0.004, 24] }} position={[0, 0.033, 0]} tint="blackSoft" />
+      <Hint id="lightbar">
+        <Part shape={{ cylinder: [0.034, 0.036, 0.032, 24] }} position={[0, 0.016, 0]} tint="black" />
+        <Part shape={{ cylinder: [0.03, 0.03, 0.004, 24] }} position={[0, 0.033, 0]} tint="blackSoft" />
+      </Hint>
     </group>
   )
 }
