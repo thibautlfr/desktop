@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, type ComponentRef } from 'react'
 import * as THREE from 'three'
 import { CRATE, DESK, MONITOR } from './dims'
-import { CABINET } from './GameCabinet'
+import { CABINET } from './cabinet/dims'
 import { useView, type Focus } from './view'
 
 const BASE_AZIMUTH = -Math.PI / 4
