@@ -16,7 +16,7 @@ function CrateBrowser() {
   return (
     <section className="record record--playing" aria-label="The record crate">
       <p className="record__label">
-        In the crate · {hovered + 1} / {RECORDS.length}
+        In the crate · {hovered + 1}&nbsp;/&nbsp;{RECORDS.length}
       </p>
       <div className="record__flip">
         <button type="button" className="record__arrow" aria-label="Previous record" onClick={() => flip(-1)}>

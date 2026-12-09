@@ -17,7 +17,9 @@ export function GameBrowser() {
   return (
     <section className="record record--playing" aria-label="The game cabinet">
       <p className="record__label">
-        {favourite ? `A favourite · ${platform}` : platform} · {SHELF_ORDER.indexOf(game.id) + 1} / {SHELF_ORDER.length}
+        {/* The count is held together: it never splits over two lines. */}
+        {favourite ? `A favourite · ${platform}` : platform} · {SHELF_ORDER.indexOf(game.id) + 1}&nbsp;/&nbsp;
+        {SHELF_ORDER.length}
       </p>
       <div className="record__flip">
         <button type="button" className="record__arrow" aria-label="Previous game" onClick={() => step(-1)}>
