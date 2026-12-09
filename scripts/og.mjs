@@ -1,16 +1,21 @@
 /**
- * pnpm og: render the link preview (public/og.jpg, 1200 × 630) from the scene.
+ * pnpm og: render the link preview (public/og.jpg, 1200 × 630).
  *
- * Starts Vite, opens the default view (brique palette, baked light, by day) in
- * headless Chrome at twice the size, hides the settings panel, takes a
- * screenshot through the DevTools protocol and lets macOS `sips` scale it
- * down to 1200 × 630 and encode it as JPEG.
+ * Two steps, both in headless Chrome:
+ *  1. The room alone, by day and at night: the default view (brique palette,
+ *     baked light) in a square window so the room fills it, the labels
+ *     hidden and the page see-through, so the room comes out cut out.
+ *  2. The card, scripts/og/card.html: the two rooms set on it, the room's
+ *     own taped labels around them. Captured at twice the size, then macOS
+ *     `sips` scales it down and encodes it as JPEG.
  *
  * Run it again when the room changes visibly. Env: CHROME, OG_WAIT (ms to
  * let the scene and the portfolio on the monitor load, default 10000).
+ * The rooms are kept in bake/og/ (not committed) to work on the card:
+ * `pnpm og --card` lays the card out again from them, without the scene.
  */
 import { execFileSync, spawn } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'vite'
@@ -20,7 +25,12 @@ const WAIT = Number(process.env.OG_WAIT ?? 10_000)
 const PORT = 5198
 const WIDTH = 1200
 const HEIGHT = 630
+/** The room's window: square, so the room fills it. */
+const ROOM = 900
+const SCALE = 2
+const ROOMS = 'bake/og'
 const OUT = 'public/og.jpg'
+const CARD_ONLY = process.argv.includes('--card')
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -66,6 +76,38 @@ function connect(url) {
   })
 }
 
+/** Opens url in a window of width × height, waits, and returns a PNG. */
+async function capture(port, { url, width, height, wait, css = '' }) {
+  const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json()
+  const page = await connect(webSocketDebuggerUrl)
+  try {
+    await page.send('Page.enable')
+    await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: SCALE, mobile: false })
+    // See-through where the page paints nothing.
+    await page.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } })
+    const loaded = page.once('Page.loadEventFired')
+    await page.send('Page.navigate', { url })
+    await loaded
+    await sleep(wait)
+    if (css) {
+      await page.send('Runtime.evaluate', {
+        expression: `document.head.insertAdjacentHTML('beforeend', ${JSON.stringify(`<style>${css}</style>`)})`,
+      })
+      await sleep(300)
+    }
+    const { data } = await page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
+    return Buffer.from(data, 'base64')
+  } finally {
+    page.close()
+  }
+}
+
+/** The room alone: no labels, no page colour behind it. */
+const ROOM_CSS = `
+  html, body, #root { background: transparent !important; }
+  .title, .settings, .back, .loader { display: none !important; }
+`
+
 const server = await createServer({ server: { port: PORT, strictPort: true }, logLevel: 'warn' })
 await server.listen()
 const profile = mkdtempSync(join(tmpdir(), 'desktop-og-'))
@@ -85,32 +127,32 @@ const chrome = spawn(
 const shot = join(profile, 'og.png')
 try {
   const port = await devtoolsPort(profile)
-  const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()
-  const page = await connect(targets.find((target) => target.type === 'page').webSocketDebuggerUrl)
-  await page.send('Page.enable')
-  await page.send('Emulation.setDeviceMetricsOverride', {
-    width: WIDTH,
-    height: HEIGHT,
-    deviceScaleFactor: 2,
-    mobile: false,
-  })
-  const loaded = page.once('Page.loadEventFired')
-  await page.send('Page.navigate', { url: `http://localhost:${PORT}/?palette=brique&finish=baked&light=day` })
-  await loaded
-  await sleep(WAIT)
-  // The preview shows the room and its title, not the settings panel.
-  await page.send('Runtime.evaluate', {
-    expression: `document.head.insertAdjacentHTML('beforeend',
-      '<style>.settings, .back, .title__hint { display: none !important; }</style>')`,
-  })
-  await sleep(300)
-  const { data } = await page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
-  writeFileSync(shot, Buffer.from(data, 'base64'))
-  page.close()
+  const base = `http://localhost:${PORT}`
+  mkdirSync(ROOMS, { recursive: true })
+
+  if (!CARD_ONLY || !existsSync(join(ROOMS, 'day.png'))) {
+    for (const light of ['day', 'night']) {
+      const png = await capture(port, {
+        // hints-hold=-3: no glint caught halfway over an object.
+        url: `${base}/?palette=brique&finish=baked&light=${light}&hints-hold=-3`,
+        width: ROOM,
+        height: ROOM,
+        wait: WAIT,
+        css: ROOM_CSS,
+      })
+      writeFileSync(join(ROOMS, `${light}.png`), png)
+      console.log(`Captured the room by ${light === 'day' ? 'day' : 'night'}`)
+    }
+  }
+
+  writeFileSync(
+    shot,
+    await capture(port, { url: `${base}/scripts/og/card.html`, width: WIDTH, height: HEIGHT, wait: 1500 }),
+  )
   execFileSync('sips', [
     '-z', String(HEIGHT), String(WIDTH),
     '-s', 'format', 'jpeg',
-    '-s', 'formatOptions', '82',
+    '-s', 'formatOptions', '86',
     shot,
     '--out', OUT,
   ], { stdio: 'ignore' })

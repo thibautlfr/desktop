@@ -1,0 +1,224 @@
+<!doctype html>
+<!--
+  The link preview's card (pnpm og, scripts/og.mjs): 1200 × 630, captured
+  at twice the size. The same room by day and at night, cut along its
+  corner, and the room's own taped labels: the title, what it is, the
+  address. The rooms are bake/og/day.png and night.png, written by pnpm og.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Rammetto+One&display=swap"
+    />
+    <style>
+      /* The room's colours and labels (src/index.css). */
+      :root {
+        --day: #b9c2b5;
+        --night: #1b2420;
+        --paper: #f5ede0;
+        --ink: #091213;
+        --ink-soft: #3d4547;
+        --teal: #0f8f80;
+        --coral: #e0603f;
+        --pink: #ff5fa2;
+        --tape: rgba(255, 201, 60, 0.86);
+        --lift: 0 10px 22px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.16);
+        /* Where the room's corner falls: day to its left, night to its right. */
+        --split: 832px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+
+      body {
+        position: relative;
+        font-family: 'Instrument Sans', system-ui, sans-serif;
+        color: var(--ink);
+        background: linear-gradient(90deg, var(--day) var(--split), var(--night) var(--split));
+      }
+
+      .room {
+        position: absolute;
+        left: 482px;
+        top: -38px;
+        width: 700px;
+        height: 700px;
+      }
+
+      .room img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .room .night {
+        clip-path: inset(0 0 0 calc(var(--split) - 482px));
+      }
+
+      .room .day {
+        clip-path: inset(0 calc(700px - (var(--split) - 482px)) 0 0);
+      }
+
+      /* A label of ivory paper, held by a strip of masking tape. */
+      .label {
+        position: absolute;
+        background: var(--paper);
+        box-shadow: var(--lift);
+      }
+
+      .label::before {
+        content: '';
+        position: absolute;
+        top: -13px;
+        left: 50%;
+        height: 26px;
+        background: var(--tape);
+      }
+
+      .title {
+        left: 58px;
+        top: 88px;
+        padding: 30px 40px 32px;
+        rotate: -2deg;
+      }
+
+      .title::before {
+        width: 116px;
+        margin-left: -58px;
+        rotate: 4deg;
+      }
+
+      .title h1 {
+        margin: 0;
+        font-family: 'Rammetto One', 'Instrument Sans', system-ui, sans-serif;
+        font-weight: 400;
+        font-size: 78px;
+        line-height: 1;
+        color: var(--teal);
+      }
+
+      .about {
+        left: 84px;
+        top: 292px;
+        width: 360px;
+        padding: 22px 26px 22px;
+        rotate: 1.2deg;
+      }
+
+      .about::before {
+        width: 74px;
+        margin-left: -37px;
+        left: 22%;
+        rotate: -5deg;
+      }
+
+      .about p {
+        margin: 0;
+        font-size: 25px;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
+      .about p + p {
+        margin-top: 12px;
+        font-size: 19px;
+        font-weight: 500;
+        color: var(--ink-soft);
+      }
+
+      .about em {
+        font-style: normal;
+        color: var(--coral);
+      }
+
+      /* The address, written on a strip of tape. */
+      .address {
+        position: absolute;
+        left: 70px;
+        bottom: 58px;
+        padding: 9px 18px 10px;
+        background: var(--tape);
+        rotate: -1.5deg;
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+
+      /* Day | Night, as on the title of the room, across the cut. */
+      .mode {
+        position: absolute;
+        left: calc(var(--split) - 92px);
+        bottom: 34px;
+        display: flex;
+        border: 2px solid var(--ink);
+        background: var(--paper);
+        box-shadow: var(--lift);
+        rotate: -1deg;
+        font-size: 19px;
+        font-weight: 600;
+      }
+
+      .mode span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+      }
+
+      .mode span + span {
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      .mode svg {
+        width: 15px;
+        height: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="room">
+      <img class="day" src="/bake/og/day.png" alt="" />
+      <img class="night" src="/bake/og/night.png" alt="" />
+    </div>
+
+    <header class="label title"><h1>desktop</h1></header>
+
+    <div class="label about">
+      <p>Thibaut Lefrançois’s home office, rebuilt in <em>3D</em>.</p>
+      <p>Sit at the desk to use his portfolio, play a record, browse his games.</p>
+    </div>
+
+    <div class="address">desktop.thibaut-lefrancois.com</div>
+
+    <div class="mode" aria-hidden="true">
+      <span>
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <circle cx="8" cy="8" r="3" />
+          <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3" />
+          </g>
+        </svg>
+        Day
+      </span>
+      <span>
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M10.5 1.5a6.5 6.5 0 1 0 4 11.6A6 6 0 0 1 10.5 1.5Z" /></svg>
+        Night
+      </span>
+    </div>
+  </body>
+</html>
