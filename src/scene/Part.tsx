@@ -36,7 +36,9 @@ export type Shape =
    * trim on top of the walls. The outline is the footprint shrunk by the
    * radius on every side; the rounding grows it back.
    */
-  | { outline: [x: number, z: number][]; height: number; radius: number }
+  | { outline: [x: number, z: number][]; height: number; radius: number; fillet?: number }
+  /** A flat rounded rectangle facing +z, its UVs spread 0 to 1: the mat's print. */
+  | { card: [width: number, height: number, radius: number] }
 
 /** A palette role, or a raw colour for the few one-off cases. */
 export type Tint = keyof Palette | `#${string}`
@@ -60,7 +62,7 @@ function roundedFootprint(outline: [number, number][], fillet = 0.004) {
     const toPrevious = previous.clone().sub(point).normalize()
     const toNext = next.clone().sub(point).normalize()
     const turn = toPrevious.x * toNext.y - toPrevious.y * toNext.x
-    const outward = clockwise ? turn > 0 : turn < 0
+    const outward = fillet > 0 && (clockwise ? turn > 0 : turn < 0)
     const start = outward ? point.clone().addScaledVector(toPrevious, fillet) : point
     if (i === 0) footprint.moveTo(start.x, start.y)
     else footprint.lineTo(start.x, start.y)
@@ -99,10 +101,10 @@ function geometryFor(shape: Shape): THREE.BufferGeometry {
     const [r, h, s = 16] = shape.cone
     geometry = new THREE.ConeGeometry(r, h, s)
   } else if ('outline' in shape) {
-    const { outline, height, radius } = shape
-    geometry = new THREE.ExtrudeGeometry(roundedFootprint(outline), {
+    const { outline, height, radius, fillet } = shape
+    geometry = new THREE.ExtrudeGeometry(roundedFootprint(outline, fillet), {
       depth: Math.max(height - 2 * radius, 0.0005),
-      bevelEnabled: true,
+      bevelEnabled: radius > 0,
       bevelThickness: radius,
       bevelSize: radius,
       bevelSegments: 12,
@@ -115,6 +117,23 @@ function geometryFor(shape: Shape): THREE.BufferGeometry {
     // island, and loose slivers each got an island thinner than a texel.
     geometry.deleteAttribute('uv')
     geometry = mergeVertices(toCreasedNormals(geometry, Math.PI / 5))
+  } else if ('card' in shape) {
+    const [w, h, r] = shape.card
+    const card = new THREE.Shape()
+    card.moveTo(-w / 2 + r, -h / 2)
+    card.lineTo(w / 2 - r, -h / 2)
+    card.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r)
+    card.lineTo(w / 2, h / 2 - r)
+    card.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2)
+    card.lineTo(-w / 2 + r, h / 2)
+    card.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r)
+    card.lineTo(-w / 2, -h / 2 + r)
+    card.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2)
+    geometry = new THREE.ShapeGeometry(card, 8)
+    // ShapeGeometry's UVs are its positions: spread them over the image.
+    const position = geometry.getAttribute('position')
+    const uv = geometry.getAttribute('uv')
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, position.getX(i) / w + 0.5, position.getY(i) / h + 0.5)
   } else if ('plane' in shape) {
     geometry = new THREE.PlaneGeometry(...shape.plane)
   } else if ('lathe' in shape) {

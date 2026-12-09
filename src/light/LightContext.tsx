@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useTheme } from '../theme/ThemeContext'
 import { isMode, mixFor, type LightMix, type Mode, type Switches } from './light'
 
 interface LightState {
@@ -44,10 +45,18 @@ export function LightProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  // The page around the room follows the light: the palette's day or night ground.
+  const { theme } = useTheme()
+  const mode = chosen ?? system
+  const background = mode === 'night' ? theme.palette.backgroundNight : theme.palette.background
+  useEffect(() => {
+    document.documentElement.style.setProperty('--scene-background', background)
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => (meta.content = background))
+  }, [background])
+
   const value = useMemo(() => {
-    const mode = chosen ?? system
     return { mode, mix: mixFor(mode, switches), switches, setMode: setChosen, toggle }
-  }, [chosen, system, switches, toggle])
+  }, [mode, switches, toggle])
 
   return <LightContext.Provider value={value}>{children}</LightContext.Provider>
 }

@@ -1,6 +1,9 @@
 import * as THREE from 'three'
 import { coverUrl, type Album } from '../data/albums'
+import { DECKS, deckGraphicUrl, type Deck } from '../data/decks'
+import { CASES, GAMES, gameCoverUrl, type Game } from '../data/games'
 import { RECORDS } from '../data/records'
+import { trackImage } from '../loader/track'
 import type { Palette } from '../theme/themes'
 import { DEPTH, WIDTH } from './dims'
 import { floorBoards } from './floor'
@@ -19,93 +22,6 @@ function canvasTexture(width: number, height: number, draw: (ctx: CanvasRenderin
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 8
   return texture
-}
-
-/**
- * The Gentle Mates Gigantus mat: dark cloth, a faint mirrored ornament,
- * the name across the middle in pink with its long sharp strokes, the
- * crest above it.
- */
-export function matTexture(base: string, logo: string) {
-  const W = 2048
-  const H = 910
-  return canvasTexture(W, H, (ctx) => {
-    ctx.fillStyle = base
-    ctx.fillRect(0, 0, W, H)
-    // Faint bands across the cloth.
-    ctx.fillStyle = '#ffffff'
-    for (const [y, h] of [
-      [150, 26],
-      [210, 10],
-      [700, 10],
-      [740, 26],
-    ]) {
-      ctx.globalAlpha = 0.035
-      ctx.fillRect(0, y, W, h)
-    }
-    // The ornament, drawn on one half and mirrored.
-    ctx.globalAlpha = 0.07
-    ctx.strokeStyle = '#ffffff'
-    ctx.lineWidth = 14
-    ctx.lineCap = 'round'
-    for (const flip of [1, -1]) {
-      ctx.save()
-      ctx.translate(W / 2, H / 2)
-      ctx.scale(flip, 1)
-      for (const [x0, y0, x1, y1, x2, y2, x3, y3] of [
-        [40, -330, 260, -420, 520, -300, 700, -80],
-        [40, 330, 260, 420, 560, 320, 760, 90],
-        [120, -120, 300, -40, 300, 140, 120, 260],
-        [480, -360, 640, -200, 820, -260, 900, -400],
-        [420, 380, 640, 220, 840, 300, 930, 420],
-        [0, -200, 120, -260, 180, -360, 140, -440],
-      ]) {
-        ctx.beginPath()
-        ctx.moveTo(x0, y0)
-        ctx.bezierCurveTo(x1, y1, x2, y2, x3, y3)
-        ctx.stroke()
-      }
-      ctx.restore()
-    }
-    ctx.globalAlpha = 1
-    // The crest above the name.
-    ctx.fillStyle = logo
-    ctx.beginPath()
-    ctx.arc(W / 2, 150, 46, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = base
-    ctx.font = 'italic 900 40px "Helvetica Neue", Arial, sans-serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText('M8', W / 2, 152)
-    // The name, with the long blade strokes of the logo.
-    ctx.fillStyle = logo
-    ctx.font = 'italic 700 250px Didot, "Bodoni 72", Georgia, serif'
-    const text = 'GENTLE MATES'
-    const width = ctx.measureText(text).width
-    ctx.save()
-    ctx.translate(W / 2, H / 2 + 30)
-    ctx.scale((W * 0.76) / width, 1)
-    ctx.fillText(text, 0, 0)
-    ctx.restore()
-    const blade = (x0: number, y0: number, x1: number, y1: number, w: number) => {
-      const dx = x1 - x0
-      const dy = y1 - y0
-      const n = Math.hypot(dx, dy)
-      ctx.beginPath()
-      ctx.moveTo(x0 - (dy / n) * w, y0 + (dx / n) * w)
-      ctx.lineTo(x0 + (dy / n) * w, y0 - (dx / n) * w)
-      ctx.lineTo(x1, y1)
-      ctx.fill()
-    }
-    blade(W * 0.24, H * 0.6, W * 0.08, H * 0.82, 16)
-    blade(W * 0.48, H * 0.58, W * 0.6, H * 0.9, 18)
-    blade(W * 0.52, H * 0.4, W * 0.44, H * 0.2, 12)
-    blade(W * 0.8, H * 0.6, W * 0.9, H * 0.86, 16)
-    ctx.beginPath()
-    ctx.arc(W * 0.9, H * 0.36, 34, 0, Math.PI * 2)
-    ctx.fill()
-  })
 }
 
 /** Mixes two hex colours: t = 0 is a, 1 is b. */
@@ -305,30 +221,427 @@ export function laptopTexture() {
 }
 
 /**
- * An album cover from Deezer. A dark square stands in until the image
- * has loaded, or if it cannot.
+ * A texture that shows a flat colour until the image at `url` has loaded,
+ * or if it cannot.
  */
-export function coverTexture(album: Album) {
-  const placeholder = document.createElement('canvas')
-  placeholder.width = placeholder.height = 4
-  const ctx = placeholder.getContext('2d')!
-  ctx.fillStyle = '#1d1b22'
+function imageTexture(url: string, placeholder: string, flipY = true) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 4
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = placeholder
   ctx.fillRect(0, 0, 4, 4)
-  const texture = new THREE.Texture<HTMLCanvasElement | HTMLImageElement>(placeholder)
+  const texture = new THREE.Texture<HTMLCanvasElement | HTMLImageElement>(canvas)
+  texture.flipY = flipY
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 8
   texture.needsUpdate = true
   const image = new Image()
-  image.crossOrigin = 'anonymous'
   image.onload = () => {
     // The GPU storage was sized for the placeholder: free it so the next
-    // upload allocates it at the cover's size.
+    // upload allocates it at the image's size.
     texture.dispose()
     texture.image = image
     texture.needsUpdate = true
   }
-  image.src = coverUrl(album)
+  trackImage(image, url)
+  image.src = url
   return texture
+}
+
+/** An album cover (public/covers). */
+export function coverTexture(album: Album) {
+  return imageTexture(coverUrl(album), '#1d1b22')
+}
+
+/**
+ * A skate deck's graphic (public/decks). Not flipped: the deck's UVs
+ * come from its glTF model.
+ */
+export function deckTexture(deck: Deck) {
+  return imageTexture(deckGraphicUrl(deck), deck.tint, false)
+}
+
+/** The uncle's canvas, cropped and set straight from a photo (public/paintings). */
+export function paintingTexture() {
+  return imageTexture('/paintings/krooked.jpg', '#6b5a33')
+}
+
+/**
+ * The front of a game box (public/games), the insert's scan. A PC game
+ * sold without a box gets the black PC DVD band over its key art.
+ */
+export function gameCoverTexture(game: Game) {
+  const { plastic, band } = CASES[game.console]
+  if (!game.pcBand) return imageTexture(gameCoverUrl(game), plastic)
+  const texture = canvasTexture(512, 720, (ctx) => {
+    ctx.fillStyle = plastic
+    ctx.fillRect(0, 0, 512, 720)
+  })
+  const image = new Image()
+  image.onload = () => {
+    const ctx = (texture.image as HTMLCanvasElement).getContext('2d')!
+    ctx.drawImage(image, 0, 0, 512, 720)
+    ctx.fillStyle = band[0]
+    ctx.fillRect(0, 0, 512, 44)
+    ctx.fillStyle = band[2]
+    ctx.font = '800 30px "Helvetica Neue", Arial, sans-serif'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(band[1], 18, 23)
+    texture.needsUpdate = true
+  }
+  trackImage(image, gameCoverUrl(game))
+  image.src = gameCoverUrl(game)
+  return texture
+}
+
+/** A colour's relative luminance, as WCAG reckons it. */
+function luminance(colour: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(colour.slice(i, i + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** White or near black on a colour: whichever stands out more. */
+function inkOn(colour: string) {
+  const l = luminance(colour)
+  const onWhite = 1.05 / (l + 0.05)
+  const onBlack = (l + 0.05) / (luminance('#16141a') + 0.05)
+  return onWhite >= onBlack ? '#ffffff' : '#16141a'
+}
+
+/**
+ * The spine of a game box, read from the top down: the console's band,
+ * then the title on the spine's own colour, flat and sharp (a blurred
+ * cover behind it looked cheap close up).
+ */
+export function gameSpineTexture(game: Game) {
+  const { size, band } = CASES[game.console]
+  const [height, , thickness] = size
+  const H = 1024
+  const W = Math.round((H * thickness) / height)
+  const bandHeight = Math.round(H * 0.14)
+  return canvasTexture(W, H, (ctx) => {
+    ctx.fillStyle = game.spine
+    ctx.fillRect(0, 0, W, H)
+    ctx.fillStyle = band[0]
+    ctx.fillRect(0, 0, W, bandHeight)
+    // Text runs down the spine: turn the canvas a quarter clockwise.
+    ctx.save()
+    ctx.translate(W / 2, 0)
+    ctx.rotate(Math.PI / 2)
+    ctx.textBaseline = 'middle'
+    ctx.textAlign = 'center'
+    const fitted = (text: string, weight: number, size: number, room: number) => {
+      ctx.font = `${weight} ${size}px "Helvetica Neue", Arial, sans-serif`
+      const fit = room / ctx.measureText(text).width
+      if (fit < 1) ctx.font = `${weight} ${Math.floor(size * fit)}px "Helvetica Neue", Arial, sans-serif`
+    }
+    ctx.fillStyle = band[2]
+    fitted(band[1], 800, Math.round(W * 0.4), bandHeight * 0.8)
+    ctx.fillText(band[1], bandHeight / 2, 0)
+    fitted(game.title, 800, Math.round(W * 0.62), (H - bandHeight) * 0.9)
+    ctx.fillStyle = inkOn(game.spine)
+    ctx.fillText(game.title, bandHeight + (H - bandHeight) / 2, 0)
+    ctx.restore()
+  })
+}
+
+/** A small seeded random, so pixel textures come out the same every load. */
+function seeded(seed: number) {
+  return () => {
+    seed = (seed * 16807) % 2147483647
+    return (seed - 1) / 2147483646
+  }
+}
+
+/** Pixel art: a 16 × 16 grid, kept sharp when magnified. */
+function pixelTexture(draw: (put: (x: number, y: number, colour: string) => void) => void) {
+  const texture = canvasTexture(16, 16, (ctx) =>
+    draw((x, y, colour) => {
+      ctx.fillStyle = colour
+      ctx.fillRect(x, y, 1, 1)
+    }),
+  )
+  texture.magFilter = THREE.NearestFilter
+  texture.minFilter = THREE.NearestFilter
+  texture.generateMipmaps = false
+  return texture
+}
+
+const DIRT = ['#866043', '#79553a', '#9b7653', '#6b4a2f']
+const GRASS = ['#5d9c3a', '#4f8a30', '#6fb24a', '#64a43e']
+
+/** The side of a block of grass and dirt: dirt, grass hanging over its top edge. */
+function grassSideTexture() {
+  const random = seeded(7)
+  return pixelTexture((put) => {
+    for (let x = 0; x < 16; x++) {
+      const fringe = 3 + Math.floor(random() * 2.4)
+      for (let y = 0; y < 16; y++) {
+        const palette = y < fringe ? GRASS : DIRT
+        put(x, y, palette[Math.floor(random() * palette.length)])
+      }
+    }
+  })
+}
+
+/** The top of the block: grass. */
+function grassTopTexture() {
+  const random = seeded(11)
+  return pixelTexture((put) => {
+    for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) put(x, y, GRASS[Math.floor(random() * GRASS.length)])
+  })
+}
+
+/**
+ * The Emerald Dofus, after its official art (refs/models/dofus): a lime
+ * green egg, glossy, a fat yellow S-shaped dragon curled on its front,
+ * flecks of light. Drawn round the egg: across, the way round (u, the
+ * front at 0.75, facing the room); down, from its top.
+ */
+function dofusTexture() {
+  const W = 1024
+  const H = 512
+  // A point of the front, in the picture's terms (x from -1 to 1 across
+  // the egg seen face on, y from 0 at its top to 1), on the canvas.
+  const at = (x: number, y: number): [number, number] => [
+    W * (0.75 + Math.asin(Math.max(-1, Math.min(1, x))) / (2 * Math.PI)),
+    H * y,
+  ]
+  const random = seeded(5)
+  return canvasTexture(W, H, (ctx) => {
+    const body = ctx.createLinearGradient(0, 0, 0, H)
+    body.addColorStop(0, '#cdeb3c')
+    body.addColorStop(0.45, '#a2d424')
+    body.addColorStop(1, '#6fae16')
+    ctx.fillStyle = body
+    ctx.fillRect(0, 0, W, H)
+    // Deeper green inside the glass, round the dragon.
+    const depth = ctx.createRadialGradient(...at(0.05, 0.55), 20, ...at(0.05, 0.55), 220)
+    depth.addColorStop(0, 'rgba(78, 140, 18, 0.55)')
+    depth.addColorStop(1, 'rgba(78, 140, 18, 0)')
+    ctx.fillStyle = depth
+    ctx.fillRect(0, 0, W, H)
+    // The dragon: its head up on the right, its body an S, its tail curled in.
+    const path: [number, number][] = [
+      [0.42, 0.22],
+      [0.2, 0.12],
+      [-0.18, 0.15],
+      [-0.42, 0.32],
+      [-0.25, 0.48],
+      [0.2, 0.54],
+      [0.44, 0.68],
+      [0.28, 0.86],
+      [-0.12, 0.88],
+      [-0.32, 0.76],
+      [-0.16, 0.66],
+      [0.02, 0.72],
+    ]
+    const spline = new THREE.SplineCurve(path.map(([x, y]) => new THREE.Vector2(x, y)))
+    const points = spline.getSpacedPoints(160)
+    const stroke = (colour: string, scale: number, dx = 0, dy = 0) => {
+      ctx.strokeStyle = colour
+      ctx.lineCap = 'round'
+      ctx.lineJoin = 'round'
+      for (let i = 1; i < points.length; i++) {
+        const t = i / points.length
+        ctx.lineWidth = (100 - 66 * t) * scale
+        ctx.beginPath()
+        ctx.moveTo(...at(points[i - 1].x + dx, points[i - 1].y + dy))
+        ctx.lineTo(...at(points[i].x + dx, points[i].y + dy))
+        ctx.stroke()
+      }
+    }
+    stroke('rgba(52, 96, 10, 0.75)', 1.15, 0.03, 0.02)
+    stroke('#dbe83a', 1)
+    stroke('#f3f78c', 0.45, -0.02, -0.006)
+    // Its head: a round knob at the top of the S.
+    ctx.fillStyle = '#dbe83a'
+    ctx.beginPath()
+    ctx.arc(...at(0.42, 0.22), 58, 0, Math.PI * 2)
+    ctx.fill()
+    // Flecks of light round the dragon.
+    ctx.fillStyle = 'rgba(244, 250, 150, 0.9)'
+    for (let i = 0; i < 30; i++) {
+      ctx.beginPath()
+      ctx.arc(...at(random() * 1.6 - 0.8, 0.1 + random() * 0.8), 2 + random() * 5, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    // The glint on its glass, high on the left.
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)'
+    ctx.beginPath()
+    ctx.ellipse(...at(-0.55, 0.2), 16, 34, 0.5, 0, Math.PI * 2)
+    ctx.fill()
+  })
+}
+
+/**
+ * The Game Boy's screen, 40 × 36 pixels in its four greens: a pixel
+ * landscape of our own (hills, a cloud, bricks, a little hero), no game's.
+ */
+function gameboyScreenTexture() {
+  const [light, pale, mid, dark] = ['#9bbc0f', '#8bac0f', '#306230', '#0f380f']
+  const W = 40
+  const H = 36
+  const texture = canvasTexture(W, H, (ctx) => {
+    const put = (x: number, y: number, w: number, h: number, colour: string) => {
+      ctx.fillStyle = colour
+      ctx.fillRect(x, y, w, h)
+    }
+    put(0, 0, W, H, light)
+    // A cloud, two hills, the ground in bricks.
+    put(26, 5, 8, 2, pale)
+    put(28, 4, 4, 1, pale)
+    for (let i = 0; i < 9; i++) put(2 + i, 27 - Math.min(i, 8 - i), 1, Math.min(i, 8 - i) + 1, pale)
+    for (let i = 0; i < 13; i++) put(20 + i, 27 - Math.min(i, 12 - i), 1, Math.min(i, 12 - i) + 1, pale)
+    put(0, 28, W, 8, mid)
+    for (let y = 28; y < H; y += 4) for (let x = (y / 2) % 4; x < W; x += 4) put(x, y, 1, 4, dark)
+    put(0, 28, W, 1, dark)
+    // Floating blocks and a coin.
+    put(22, 15, 4, 4, mid)
+    put(26, 15, 4, 4, dark)
+    put(30, 15, 4, 4, mid)
+    put(27, 10, 2, 3, mid)
+    // The hero, eight pixels tall.
+    put(9, 20, 4, 3, dark)
+    put(10, 21, 1, 1, light)
+    put(9, 23, 4, 3, mid)
+    put(9, 26, 1, 2, dark)
+    put(12, 26, 1, 2, dark)
+    // The score along the top.
+    for (let i = 0; i < 6; i++) put(2 + i * 3, 1, 2, 3, mid)
+  })
+  texture.magFilter = THREE.NearestFilter
+  texture.minFilter = THREE.NearestFilter
+  texture.generateMipmaps = false
+  return texture
+}
+
+/**
+ * Three trading cards, evoked: the yellow border, the panel in the
+ * type's colour, a picture window with a round creature of our own, lines
+ * for the name and the attacks. No real card, no real Pokémon.
+ */
+const CARDS: [panel: string, light: string, creature: string, sky: string][] = [
+  ['#e9804a', '#f7c9a0', '#f2643a', '#ffd9a8'],
+  ['#5d8fd8', '#bcd4f4', '#4fa3e8', '#d9ecff'],
+  ['#e6c43c', '#f8eaa0', '#f5d63c', '#fff3c4'],
+]
+
+function cardTexture([panel, light, creature, sky]: (typeof CARDS)[number]) {
+  const W = 252
+  const H = 352
+  return canvasTexture(W, H, (ctx) => {
+    ctx.fillStyle = '#f2cf3a'
+    ctx.beginPath()
+    ctx.roundRect(0, 0, W, H, 14)
+    ctx.fill()
+    const inner = ctx.createLinearGradient(0, 0, W, H)
+    inner.addColorStop(0, light)
+    inner.addColorStop(1, panel)
+    ctx.fillStyle = inner
+    ctx.beginPath()
+    ctx.roundRect(12, 12, W - 24, H - 24, 6)
+    ctx.fill()
+    // The name and the HP.
+    ctx.fillStyle = 'rgba(30, 30, 30, 0.8)'
+    ctx.fillRect(26, 26, 96, 12)
+    ctx.fillRect(178, 26, 30, 12)
+    ctx.fillStyle = panel
+    ctx.beginPath()
+    ctx.arc(220, 32, 9, 0, Math.PI * 2)
+    ctx.fill()
+    // The picture, framed in silver: sky, ground, the creature.
+    ctx.fillStyle = '#c9c9cc'
+    ctx.fillRect(22, 46, W - 44, 140)
+    const picture = ctx.createLinearGradient(0, 50, 0, 182)
+    picture.addColorStop(0, sky)
+    picture.addColorStop(1, light)
+    ctx.fillStyle = picture
+    ctx.fillRect(27, 51, W - 54, 130)
+    ctx.fillStyle = panel
+    ctx.globalAlpha = 0.45
+    ctx.beginPath()
+    ctx.ellipse(W / 2, 176, 90, 16, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.globalAlpha = 1
+    ctx.fillStyle = creature
+    ctx.beginPath()
+    ctx.ellipse(W / 2, 130, 36, 40, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.beginPath()
+    ctx.moveTo(W / 2 - 30, 108)
+    ctx.lineTo(W / 2 - 22, 72)
+    ctx.lineTo(W / 2 - 8, 96)
+    ctx.moveTo(W / 2 + 30, 108)
+    ctx.lineTo(W / 2 + 22, 72)
+    ctx.lineTo(W / 2 + 8, 96)
+    ctx.fill()
+    ctx.fillStyle = '#1e1e1e'
+    for (const x of [-13, 13]) {
+      ctx.beginPath()
+      ctx.arc(W / 2 + x, 122, 4.5, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    // Two attacks, their energy dots and lines of text.
+    for (const y of [214, 268]) {
+      ctx.fillStyle = panel
+      ctx.beginPath()
+      ctx.arc(38, y, 8, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.fillStyle = 'rgba(30, 30, 30, 0.75)'
+      ctx.fillRect(56, y - 6, 100, 11)
+      ctx.fillRect(196, y - 6, 28, 11)
+      ctx.fillStyle = 'rgba(30, 30, 30, 0.3)'
+      ctx.fillRect(30, y + 14, 190, 5)
+      ctx.fillRect(30, y + 24, 150, 5)
+    }
+    ctx.fillStyle = 'rgba(30, 30, 30, 0.35)'
+    ctx.fillRect(26, 318, 200, 4)
+  })
+}
+
+/**
+ * The binder's cover, its top up: navy, stitched round, a big ball across
+ * it (red over white, the black band and the button).
+ */
+function binderTexture() {
+  const W = 330
+  const H = 430
+  return canvasTexture(W, H, (ctx) => {
+    ctx.fillStyle = '#1f2c5c'
+    ctx.fillRect(0, 0, W, H)
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'
+    ctx.setLineDash([8, 6])
+    ctx.lineWidth = 3
+    ctx.strokeRect(14, 14, W - 28, H - 28)
+    ctx.setLineDash([])
+    const [x, y, r] = [W / 2, H * 0.52, 112]
+    ctx.fillStyle = '#f4f2ee'
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#e3350d'
+    ctx.beginPath()
+    ctx.arc(x, y, r, Math.PI, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#16161a'
+    ctx.fillRect(x - r, y - 9, r * 2, 18)
+    ctx.beginPath()
+    ctx.arc(x, y, 34, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#f4f2ee'
+    ctx.beginPath()
+    ctx.arc(x, y, 21, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.lineWidth = 6
+    ctx.strokeStyle = '#16161a'
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.stroke()
+  })
 }
 
 /**
@@ -472,10 +785,21 @@ function vinylTexture() {
 export type TextureKey =
   | 'floor'
   | 'mat'
+  | 'worktop'
   | 'laptop'
   | 'notebook'
   | 'vinyl'
   | `record${number}`
+  | `deck${number}`
+  | 'painting'
+  | `game${number}`
+  | 'grassSide'
+  | 'grassTop'
+  | 'dofus'
+  | 'gameboyScreen'
+  | 'binder'
+  | `pokecard${number}`
+  | `spine${number}`
   | `can${number}`
 
 const cache = new Map<string, THREE.Texture>()
@@ -487,16 +811,37 @@ export function sceneTexture(key: TextureKey, palette: Palette): THREE.Texture {
     id = `floor:${palette.floor}:${palette.floorSeam}`
     make = () => floorTexture(palette.floor, palette.floorSeam)
   } else if (key === 'mat') {
-    id = `mat:${palette.mat}:${palette.matLogo}`
-    make = () => matTexture(palette.mat, palette.matLogo)
+    make = () => imageTexture('/mat.webp', palette.mat)
+  } else if (key === 'worktop') {
+    make = () => imageTexture('/worktop.webp', palette.worktop)
   } else if (key === 'laptop') {
     make = laptopTexture
   } else if (key === 'notebook') {
     make = notebookTexture
   } else if (key === 'vinyl') {
     make = vinylTexture
+  } else if (key === 'painting') {
+    make = paintingTexture
+  } else if (key === 'grassSide') {
+    make = grassSideTexture
+  } else if (key === 'grassTop') {
+    make = grassTopTexture
+  } else if (key === 'dofus') {
+    make = dofusTexture
+  } else if (key === 'gameboyScreen') {
+    make = gameboyScreenTexture
+  } else if (key === 'binder') {
+    make = binderTexture
+  } else if (key.startsWith('pokecard')) {
+    make = () => cardTexture(CARDS[Number(key.slice(8))])
   } else if (key.startsWith('record')) {
     make = () => coverTexture(RECORDS[Number(key.slice(6))])
+  } else if (key.startsWith('game')) {
+    make = () => gameCoverTexture(GAMES[Number(key.slice(4))])
+  } else if (key.startsWith('spine')) {
+    make = () => gameSpineTexture(GAMES[Number(key.slice(5))])
+  } else if (key.startsWith('deck')) {
+    make = () => deckTexture(DECKS[Number(key.slice(4))])
   } else {
     make = () => canTexture(CANS[Number(key.slice(3))])
   }

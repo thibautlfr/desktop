@@ -1,6 +1,7 @@
 import { BACK, DESK } from './dims'
 import { Model } from './Model'
 import { Part } from './Part'
+import { CANS } from './textures'
 
 /**
  * Objects of the real desk set aside for now, to leave room for the record
@@ -99,3 +100,33 @@ export function IPad({ x, z }: { x: number; z: number }) {
 
 /** Where the iPad stood, right of the mat. */
 export const IPAD_SPOT = { x: DESK.centerX + 0.5, z: BACK + 0.17 }
+
+/**
+ * The eight QDOL Pokémon cans, stacked two rows of four. Their shelf on
+ * the desk wall gave its place to the uncle's painting, now the skate
+ * decks' (SkateDecks.tsx).
+ */
+export function Cans() {
+  const r = 0.033
+  const h = 0.115
+  return (
+    <group>
+      {CANS.map((_, i) => {
+        const row = Math.floor(i / 4)
+        const col = i % 4
+        return (
+          // The figure is printed on the far side of the texture: turn it
+          // to face the room.
+          <group
+            key={i}
+            position={[-0.105 + col * 0.07, h / 2 + row * (h + 0.003), 0.01]}
+            rotation={[0, Math.PI - 0.3, 0]}
+          >
+            <Part shape={{ cylinder: [r, r, h, 24] }} tint="#ffffff" map={`can${i}`} />
+            <Part shape={{ cylinder: [r * 0.82, r, 0.006, 24] }} position={[0, h / 2 + 0.003, 0]} tint="chrome" />
+          </group>
+        )
+      })}
+    </group>
+  )
+}

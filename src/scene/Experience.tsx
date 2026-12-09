@@ -12,7 +12,10 @@ import { DeskSetup } from './DeskSetup'
 import { BACK, CRATE, DESK, MONITOR, RIGHT } from './dims'
 import { Lamps, VARMBLIXT } from './Lamps'
 import { RightWall } from './RightWall'
+import { SkateDecks } from './SkateDecks'
+import { CABINET, GameCabinet } from './GameCabinet'
 import { Room } from './Room'
+import { Painting } from './Painting'
 import { Shelves } from './Shelves'
 import { useView, type Focus } from './view'
 import { Vinyls } from './Vinyls'
@@ -154,6 +157,13 @@ const SIT_SECONDS = 2.2
 const CRATE_TARGET = new THREE.Vector3(CRATE.x - 0.03, DESK.top + 0.08, CRATE.z)
 const CRATE_DISTANCE = 1.5
 const STAND_SECONDS = 1.8
+/**
+ * In front of the game cabinet, a little from the desk's side and above:
+ * its niche and the objects on top fill the screen. Aimed low, so the
+ * cabinet sits above the label.
+ */
+const CABINET_TARGET = new THREE.Vector3(CABINET.front + 0.06, CABINET.shelf + 0.07, CABINET.z)
+const CABINET_DISTANCE = 1.45
 
 /** Distance that fits the room in the viewport at ROOM_FOV. */
 function roomDistance(aspect: number) {
@@ -172,6 +182,13 @@ function seatFov(aspect: number) {
 function crateFov(aspect: number) {
   const vertical = 2 * Math.atan(0.8 / 2 / CRATE_DISTANCE)
   const horizontal = 2 * Math.atan(0.66 / 2 / CRATE_DISTANCE)
+  return THREE.MathUtils.radToDeg(Math.max(vertical, 2 * Math.atan(Math.tan(horizontal / 2) / aspect)))
+}
+
+/** Vertical field of view that fits the cabinet, the objects on top included. */
+function cabinetFov(aspect: number) {
+  const vertical = 2 * Math.atan(0.62 / 2 / CABINET_DISTANCE)
+  const horizontal = 2 * Math.atan(0.84 / 2 / CABINET_DISTANCE)
   return THREE.MathUtils.radToDeg(Math.max(vertical, 2 * Math.atan(Math.tan(horizontal / 2) / aspect)))
 }
 
@@ -291,7 +308,15 @@ function CameraRig() {
     const closeShot: Shot =
       away.current === 'desk'
         ? { target: SCREEN, azimuth: 0, elevation: 0, distance: SEAT_DISTANCE, fov: seatFov(aspect) }
-        : { target: CRATE_TARGET, azimuth: -0.95, elevation: 0.5, distance: CRATE_DISTANCE, fov: crateFov(aspect) }
+        : away.current === 'crate'
+          ? { target: CRATE_TARGET, azimuth: -0.95, elevation: 0.5, distance: CRATE_DISTANCE, fov: crateFov(aspect) }
+          : {
+              target: CABINET_TARGET,
+              azimuth: -1.22,
+              elevation: 0.32,
+              distance: CABINET_DISTANCE,
+              fov: cabinetFov(aspect),
+            }
     const t = Math.min(1, (performance.now() - m.start) / (m.seconds * 1000))
     progress.current = m.from + (m.to - m.from) * easeInOut(t)
     frame(camera, roomShot, closeShot, progress.current)
@@ -335,8 +360,11 @@ export function Experience() {
       <Desk />
       <DeskSetup />
       <Shelves />
+      <SkateDecks />
+      <Painting />
       <Chair />
       <RightWall />
+      <GameCabinet />
       <Vinyls />
       <Lamps />
       <Effects />

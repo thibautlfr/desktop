@@ -35,6 +35,10 @@ function Alex({ x }: { x: number }) {
   )
 }
 
+/**
+ * The IKEA walnut-effect worktop wears its real print (public/worktop.webp),
+ * made from a swatch by scripts/worktop.mjs, the grain along its length.
+ */
 export function Desk() {
   return (
     <group>
@@ -45,6 +49,7 @@ export function Desk() {
         }}
         position={[DESK.centerX, DESK.top - DESK.thickness / 2, DESK.centerZ]}
         tint="worktop"
+        map="worktop"
       />
       <Alex x={DESK.left + 0.2} />
       <Alex x={DESK.right - 0.2} />

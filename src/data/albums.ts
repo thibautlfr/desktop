@@ -1,16 +1,16 @@
 /**
- * Albums, by their Deezer ids. The covers are not in the repository: the
- * page loads them from Deezer's image CDN, which allows it (CORS).
+ * Albums, by their Deezer ids. Their covers are in public/covers, fetched
+ * from Deezer's image CDN by `pnpm images`.
  */
 export interface Album {
   artist: string
   title: string
   /** Deezer album id: https://www.deezer.com/album/<id> */
   deezer: number
-  /** Deezer image id of the cover. */
+  /** Deezer image id of the cover, for `pnpm images`. */
   cover: string
 }
 
-export function coverUrl(album: Album, size = 500) {
-  return `https://cdn-images.dzcdn.net/images/cover/${album.cover}/${size}x${size}-000000-80-0-0.jpg`
+export function coverUrl(album: Album) {
+  return `/covers/${album.deezer}.jpg`
 }

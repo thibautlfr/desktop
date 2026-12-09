@@ -1,6 +1,7 @@
 {
   "name": "desktop",
   "private": true,
+  "license": "MIT",
   "version": "0.0.0",
   "type": "module",
   "scripts": {
@@ -10,6 +11,7 @@
     "preview": "vite preview",
     "bake": "node scripts/bake.mjs",
     "model": "node scripts/model.mjs",
+    "images": "node scripts/images.mjs",
     "og": "node scripts/og.mjs",
     "snapshot": "node scripts/snapshot.mjs"
   },

@@ -6,9 +6,9 @@ The scene follows the real room: when the setup changes in real life, it changes
 
 ## V0
 
-The desk wall and the right wall of the room, seen in isometric view: the desk and everything on it, the floating shelves, the chair, the radiator, three framed album covers and the cat tree with the cat on top. Every object is a smooth low-poly volume built in code with React Three Fiber.
+The desk wall and the right wall of the room, seen in isometric view: the desk and everything on it, a canvas painted by his uncle, the floating shelves, the chair, the radiator, three framed album covers and the cat tree with the cat on top. Every object is a smooth low-poly volume built in code with React Three Fiber.
 
-The room is a colourful cartoon; the interface around it is paper labels held on the scene by masking tape. The default is the Shader palette with the baked light. In development (or with `?settings`), the panel at the bottom right switches palettes and finishes, as do `?palette=tomate|shader|framboise|sapin` and `?finish=baked|soft`.
+The room is a colourful cartoon; the interface around it is paper labels held on the scene by masking tape. The default is the Shader palette with the baked light. In development (or with `?settings`), the panel at the bottom right switches palettes and finishes (its × hides it, the S key shows or hides it again), as do `?palette=tomate|shader|framboise|sapin` and `?finish=baked|soft`.
 
 ## Run it
 
@@ -32,6 +32,18 @@ pnpm og
 ```
 
 It starts Vite, opens the default view (Shader palette, baked light) in headless Chrome, hides the settings panel and writes the screenshot, scaled down with macOS `sips`. Run it again when the room changes visibly. `CHROME` points elsewhere; `OG_WAIT` (ms, default 10000) gives the portfolio on the monitor more time to load.
+
+## Album covers, deck graphics and game covers
+
+The covers of the records in the crate (`public/covers`), the graphics of the skate decks (`public/decks`) and the covers of the game boxes in the cabinet (`public/games`) are fetched from their sources, noted in `src/data/records.ts`, `src/data/decks.ts` and `src/data/games.ts`, so the room does not depend on other sites:
+
+```bash
+pnpm images
+```
+
+Covers come from Deezer's image CDN; each deck graphic is cropped from the maker's flat render, each game cover from a scan of the real box, French or European when there is one (with `ffmpeg`). Run it again after adding an album, a deck or a game. It rewrites the existing files too: keep only the new ones.
+
+These images belong to their owners and are not covered by the licence: see `LICENSE`.
 
 ## Baked light
 
@@ -72,10 +84,15 @@ Vite, React, TypeScript, [React Three Fiber](https://r3f.docs.pmnd.rs/) and [dre
 | `src/scene/Part.tsx`     | One piece of the room, dressed by the current style                   |
 | `src/scene/dims.ts`      | The room's measurements, in metres                                    |
 | `src/scene/*.tsx`        | The room, the desk, the setup, the shelves, the chair, the right wall |
-| `src/scene/textures.ts`  | Canvas textures drawn at load (the mat, the prints, the cans)         |
+| `src/scene/textures.ts`  | Canvas textures drawn at load (the mat, the prints, the game boxes); image files for the covers, decks and painting         |
 | `src/scene/Model.tsx`    | An object modelled in Blender, dressed like a part                    |
 | `src/scene/SetAside.tsx` | Real objects not drawn for now (headset, 3DS, notebook, controller)   |
 | `src/bake/`              | The export to Blender and the baked room                              |
 | `scripts/bake.mjs`       | `pnpm bake`: export from the browser, then Blender                    |
 | `scripts/bake.py`        | The Blender side: unwrap, light, bake, denoise, export                |
 | `scripts/models/`        | `pnpm model <name>`: the objects modelled in Blender                  |
+| `scripts/images.mjs`     | `pnpm images`: the album covers, deck graphics and game covers        |
+
+## Licence
+
+The code is under the MIT licence (`LICENSE`). The album covers, deck graphics and game covers the room displays belong to their owners and are excluded from it.

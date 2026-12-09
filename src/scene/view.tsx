@@ -2,10 +2,10 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 
 /**
  * Where the visitor is: looking at the room, seated at the desk with the
- * portfolio on the monitor under the mouse, or, on a touch screen, close
- * to the record crate to flip through it.
+ * portfolio on the monitor under the mouse, on a touch screen close to
+ * the record crate to flip through it, or in front of the game cabinet.
  */
-export type Focus = 'room' | 'desk' | 'crate'
+export type Focus = 'room' | 'desk' | 'crate' | 'cabinet'
 
 interface ViewState {
   focus: Focus
@@ -16,6 +16,8 @@ interface ViewState {
   sit: () => void
   /** Close to the record crate (touch screens). */
   browse: () => void
+  /** In front of the game cabinet, to go through its boxes. */
+  browseGames: () => void
   stand: () => void
 }
 
@@ -56,6 +58,7 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       progress,
       sit: () => setFocus('desk'),
       browse: () => setFocus('crate'),
+      browseGames: () => setFocus('cabinet'),
       stand: () => setFocus('room'),
     }),
     [focus, seated],

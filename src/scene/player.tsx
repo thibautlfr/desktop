@@ -31,6 +31,9 @@ interface PlayerState {
 
 const PlayerContext = createContext<PlayerState | null>(null)
 
+/** Deezer's previews last 30 s: a record Deezer gave no sound for turns as long. */
+const PREVIEW_SECONDS = 30
+
 /** A short silent WAV, played within the click so Safari lets the preview play later. */
 function silence() {
   const samples = 800
@@ -66,6 +69,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const chosenRef = useRef<number | null>(null)
   /** The last track drawn on each record, not to draw it twice in a row. */
   const last = useRef(new Map<number, number>())
+  /** The record Deezer gave no sound for. */
+  const failed = useRef<number | null>(null)
+  /** That record, once its stylus is down: it turns in silence. */
+  const [mute, setMute] = useState<number | null>(null)
 
   const element = useCallback(() => {
     if (!audio.current) {
@@ -76,16 +83,29 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return audio.current
   }, [])
 
-  /** Starts the preview when both the stylus is down and Deezer has answered. */
+  /**
+   * Starts the preview when both the stylus is down and Deezer has answered.
+   * Without Deezer, the record turns as long as a preview anyway, silent.
+   */
   const start = useCallback(() => {
     const index = chosenRef.current
-    if (index === null || down.current !== index || preview.current?.index !== index) return
+    if (index === null || down.current !== index) return
+    if (failed.current === index) {
+      setMute(index)
+      return
+    }
+    if (preview.current?.index !== index) return
     const player = element()
     player.src = preview.current.url
     player.currentTime = 0
     player.play().then(
       () => chosenRef.current === index && setStatus('playing'),
-      () => chosenRef.current === index && setStatus('error'),
+      () => {
+        if (chosenRef.current !== index) return
+        failed.current = index
+        setStatus('error')
+        setMute(index)
+      },
     )
   }, [element])
 
@@ -95,6 +115,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       player.pause()
       chosenRef.current = index
       preview.current = null
+      failed.current = null
+      setMute(null)
       setChosen(index)
       if (index === null) {
         setTrack(null)
@@ -117,11 +139,23 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           preview.current = { index, url }
           start()
         },
-        () => chosenRef.current === index && setStatus('error'),
+        () => {
+          if (chosenRef.current !== index) return
+          failed.current = index
+          setStatus('error')
+          start()
+        },
       )
     },
     [element, start],
   )
+
+  // A silent record goes back to the crate after a preview's length.
+  useEffect(() => {
+    if (mute === null) return
+    const timer = window.setTimeout(() => choose(null), PREVIEW_SECONDS * 1000)
+    return () => window.clearTimeout(timer)
+  }, [mute, choose])
 
   const stylus = useCallback(
     (index: number | null) => {
