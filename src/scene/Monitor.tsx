@@ -6,6 +6,7 @@ import { MONITOR } from './dims'
 import { useFlatScreen } from './flatScreen'
 import { Hint, useHintTarget } from './hints'
 import { Part } from './Part'
+import { usePortfolioFrame } from './portfolioFrame'
 import { PORTFOLIO_ORIGIN, useView } from './view'
 
 /**
@@ -84,6 +85,7 @@ export function Monitor() {
   // keeps its snapshot.
   const flat = useFlatScreen()
   const screen = usePortfolioScreen(seated && !flat)
+  const frame = usePortfolioFrame(seated)
   const hint = useHintTarget('monitor')
 
   return (
@@ -117,6 +119,7 @@ export function Monitor() {
           material={<primitive object={screen} attach="material" />}
         >
           <iframe
+            {...frame}
             className="screen__frame"
             src={PORTFOLIO_ORIGIN}
             title="Thibaut Lefrançois’s portfolio"

@@ -34,6 +34,16 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@thibautlfr" />
 
+    <!-- Cookieless analytics (src/analytics.ts). The site is the portfolio's,
+         shared: the hostname tells them apart. Only the production domain
+         counts, so the dev server and previews send nothing. -->
+    <script
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id="7e27fc9c-1c38-428e-9878-c4279e8f4173"
+      data-domains="desktop.thibaut-lefrancois.com"
+    ></script>
+
     <!-- The baked room (src/bake/BakedRoom.tsx), fetched while the script
          still downloads instead of after it has run. crossorigin matches the
          way three's loaders ask for them, or the browser fetches them twice.

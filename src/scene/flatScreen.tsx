@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { usePortfolioFrame } from './portfolioFrame'
 import { PORTFOLIO_ORIGIN, useView } from './view'
 
 /**
@@ -31,10 +32,12 @@ export function useFlatScreen() {
 export function FlatScreen() {
   const flat = useFlatScreen()
   const { seated } = useView()
+  const frame = usePortfolioFrame(seated)
   if (!flat) return null
   return (
     <div className={seated ? 'flatscreen flatscreen--open' : 'flatscreen'} aria-hidden={!seated}>
       <iframe
+        {...frame}
         className="flatscreen__frame"
         src={PORTFOLIO_ORIGIN}
         title="Thibaut Lefrançois’s portfolio"
