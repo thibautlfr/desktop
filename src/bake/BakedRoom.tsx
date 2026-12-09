@@ -13,7 +13,10 @@ import { sceneTexture, type TextureKey } from '../scene/textures'
 const ROOM = '/bake/room.glb'
 /** The Draco decoder, served from public/draco (copied from three). */
 const DRACO = '/draco/'
-/** The light layers of the bake (scripts/bake.py). */
+/**
+ * The light layers of the bake (scripts/bake.py). index.html preloads
+ * them, the room and the Draco decoder: keep its list in step.
+ */
 const MAPS = ['sun', 'desk', 'lightbar', 'lamp'].map((layer) => `/bake/light-${layer}.webp`)
 
 /** The bake stores light divided by this, to fit brighter than white in 8 bits. */
