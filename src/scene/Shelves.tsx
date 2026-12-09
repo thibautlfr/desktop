@@ -1,3 +1,4 @@
+import { Badge } from './Badge'
 import { BACK, DESK } from './dims'
 import { Model } from './Model'
 import { Part } from './Part'
@@ -146,15 +147,15 @@ function Rose({ lean, height }: { lean: number; height: number }) {
   )
 }
 
-/** LEGO roses in a smoky Coca-Cola glass, the pink can, Tiplouf. */
-function RosesCanTiplouf() {
+/**
+ * LEGO roses in a smoky Coca-Cola glass and Tiplouf, kept to the left:
+ * the badge's lanyard lies on the right end.
+ */
+function RosesTiplouf() {
   return (
     <group>
-      {/* Tall pink can. */}
-      <Part shape={{ cylinder: [0.033, 0.033, 0.168, 20] }} position={[-0.17, 0.084, 0.01]} tint="pinkCan" />
-      <Part shape={{ cylinder: [0.027, 0.033, 0.008, 20] }} position={[-0.17, 0.172, 0.01]} tint="chrome" />
       {/* The contour glass. */}
-      <group position={[-0.07, 0, 0]}>
+      <group position={[-0.12, 0, 0]}>
         <Part shape={{ cylinder: [0.03, 0.032, 0.02, 20] }} position={[0, 0.01, 0]} tint="#7a6f8c" />
         <Part shape={{ cylinder: [0.04, 0.022, 0.15, 20] }} position={[0, 0.095, 0]} tint="#7a6f8c" />
         <group position={[0, 0.06, 0]}>
@@ -163,7 +164,7 @@ function RosesCanTiplouf() {
         </group>
       </group>
       {/* Tiplouf in crochet, made by his girlfriend (scripts/models/tiplouf.py). */}
-      <Model name="tiplouf" position={[0.105, 0, 0.005]} rotation={[0, -0.55, 0]} />
+      <Model name="tiplouf" position={[0.01, 0, 0.005]} rotation={[0, -0.55, 0]} />
     </group>
   )
 }
@@ -176,7 +177,9 @@ export function Shelves() {
         <Porsche />
       </Shelf>
       <Shelf x={c + 0.72} y={1.72} length={0.44}>
-        <RosesCanTiplouf />
+        <RosesTiplouf />
+        {/* The Three.js Conf badge, its lanyard laid over the board right of Tiplouf. */}
+        <Badge x={0.15} depth={DEPTH} thick={THICK} />
       </Shelf>
     </group>
   )
