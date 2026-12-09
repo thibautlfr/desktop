@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { SHELF_ORDER } from '../data/games'
 import { useView } from './view'
 
@@ -19,9 +19,11 @@ export function ShelfProvider({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState<string | null>(null)
   const { focus } = useView()
   // Back in the room, every box goes back in its row.
-  useEffect(() => {
+  const [lastFocus, setLastFocus] = useState(focus)
+  if (focus !== lastFocus) {
+    setLastFocus(focus)
     if (focus !== 'cabinet') setShown(null)
-  }, [focus])
+  }
   const step = useCallback((direction: 1 | -1) => {
     setShown((current) => {
       const index = current === null ? -1 : SHELF_ORDER.indexOf(current)

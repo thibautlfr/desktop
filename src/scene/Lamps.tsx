@@ -2,23 +2,8 @@ import { useMemo } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useLight } from '../light/LightContext'
 import type { Switches } from '../light/light'
-import { BACK, DESK, RIGHT } from './dims'
+import { BACK, DESK, RIGHT, VARMBLIXT } from './dims'
 import { Live, Part } from './Part'
-
-/**
- * IKEA VARMBLIXT (Sabine Marcelis), table lamp or wall light: a fat
- * donut of mouth-blown orange glass, Ø 30 cm, 11 cm deep, lit from
- * inside by an integrated LED (85 lm). Its back is flat on a powder-coated
- * steel plate; its hole is a shallow dimple, not a hole through.
- * Source: ikea.com/fr/fr/p/varmblixt-lampe-de-table-applique-led-orange-verre-rond-80499199
- */
-export const VARMBLIXT = {
-  diameter: 0.3,
-  depth: 0.11,
-  /** On the right wall, between the radiator and the cat tree. */
-  y: 1.5,
-  z: 0.42,
-}
 
 /** The glass's profile, [radius, distance from the wall], back to dimple. */
 function donutProfile(): [number, number][] {
@@ -63,7 +48,7 @@ export function useSwitch(lamp: keyof Switches) {
  * is baked in its own layer (scripts/bake.py). A click switches it.
  */
 function Varmblixt() {
-  const profile = useMemo(donutProfile, [])
+  const profile = useMemo(() => donutProfile(), [])
   const { mix, switches } = useLight()
   const handlers = useSwitch('lamp')
   const glow = switches.lamp ? (mix.night ? 0.93 : 0.22) : 0
