@@ -27,8 +27,8 @@ export function Overlay() {
       </header>
       {away ? (
         <button type="button" className="back" onClick={stand}>
-          Revenir à la pièce
-          <kbd className="back__key">Échap</kbd>
+          Back to the room
+          <kbd className="back__key">Esc</kbd>
         </button>
       ) : (
         settingsShown && <Settings onHide={() => setSettingsShown(false)} />

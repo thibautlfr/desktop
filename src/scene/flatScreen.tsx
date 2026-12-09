@@ -37,7 +37,7 @@ export function FlatScreen() {
       <iframe
         className="flatscreen__frame"
         src={PORTFOLIO_ORIGIN}
-        title="Portfolio de Thibaut Lefrançois"
+        title="Thibaut Lefrançois’s portfolio"
         loading="eager"
         tabIndex={seated ? 0 : -1}
       />

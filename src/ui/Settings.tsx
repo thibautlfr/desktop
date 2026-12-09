@@ -31,12 +31,12 @@ export function useSettingsShown() {
 export function Settings({ onHide }: { onHide: () => void }) {
   const { theme, setPalette, setFinish } = useTheme()
   return (
-    <section className="settings" aria-label="Réglages de la scène">
+    <section className="settings" aria-label="Scene settings">
       <button
         type="button"
         className="settings__hide"
-        aria-label="Masquer les réglages (S pour les rouvrir)"
-        title="Masquer les réglages (S pour les rouvrir)"
+        aria-label="Hide the settings (S shows them again)"
+        title="Hide the settings (S shows them again)"
         onClick={onHide}
       >
         ×
@@ -67,7 +67,7 @@ export function Settings({ onHide }: { onHide: () => void }) {
       </div>
       <div className="settings__row">
         <span className="settings__label" id="finish-label">
-          Rendu
+          Render
         </span>
         <div className="switch" role="group" aria-labelledby="finish-label">
           {(Object.keys(finishes) as Finish[]).map((name) => (
