@@ -100,15 +100,15 @@ const FADE = 0.35
 
 /** Eases the shared uniforms toward the mix every frame. */
 function useLayerFade(mix: LightMix) {
-  const target = useRef({ sun: new THREE.Color(), weights: new THREE.Vector3() })
-  target.current.sun.copy(mix.sun)
-  target.current.weights.set(mix.desk, mix.lightbar, mix.lamp)
+  const target = useMemo(() => ({ sun: new THREE.Color(), weights: new THREE.Vector3() }), [])
   const started = useRef(false)
   useFrame((_, delta) => {
+    target.sun.copy(mix.sun)
+    target.weights.set(mix.desk, mix.lightbar, mix.lamp)
     const t = started.current ? 1 - Math.exp(-delta / (FADE / 3)) : 1
     started.current = true
-    layers.sunTint.value.lerp(target.current.sun, t)
-    layers.weights.value.lerp(target.current.weights, t)
+    layers.sunTint.value.lerp(target.sun, t)
+    layers.weights.value.lerp(target.weights, t)
   })
 }
 

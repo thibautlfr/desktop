@@ -41,7 +41,7 @@ function eggProfile(): [number, number][] {
  * a small black ring.
  */
 function DofusEgg() {
-  const profile = useMemo(eggProfile, [])
+  const profile = useMemo(() => eggProfile(), [])
   return (
     <group rotation={[0, 0.35, 0]}>
       <Part

@@ -2,8 +2,7 @@ import { Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
 import { useLight } from '../light/LightContext'
 import { useTheme } from '../theme/ThemeContext'
-import { BACK, DESK, RIGHT } from './dims'
-import { VARMBLIXT } from './Lamps'
+import { BACK, DESK, RIGHT, VARMBLIXT } from './dims'
 
 /** The live lights: they light what moves over the bake, and the whole room in the soft render. */
 export function Lights() {

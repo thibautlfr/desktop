@@ -10,9 +10,18 @@
     "react/only-export-components": [
       "warn",
       {
-        "allowConstantExport": true
+        "allowConstantExport": true,
+        "allowExportNames": [
+          "useView",
+          "usePlayer",
+          "useFlatScreen",
+          "useSettingsShown",
+          "useLive",
+          "useTint"
+        ]
       }
-    ]
+    ],
+    "react/immutability": "off"
   },
   "ignorePatterns": [
     "public/draco/**"

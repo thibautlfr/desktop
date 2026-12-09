@@ -1,4 +1,4 @@
-import { BACK, DESK } from './dims'
+import { DESK } from './dims'
 import { Model } from './Model'
 import { Part } from './Part'
 import { CANS } from './textures/setAside'
@@ -97,9 +97,6 @@ export function IPad({ x, z }: { x: number; z: number }) {
     </group>
   )
 }
-
-/** Where the iPad stood, right of the mat. */
-export const IPAD_SPOT = { x: DESK.centerX + 0.5, z: BACK + 0.17 }
 
 /**
  * The eight QDOL Pokémon cans, stacked two rows of four. Their shelf on
