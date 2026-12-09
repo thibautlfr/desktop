@@ -1,7 +1,7 @@
 import { BACK, DESK } from './dims'
 import { Model } from './Model'
 import { Part } from './Part'
-import { CANS } from './textures'
+import { CANS } from './textures/setAside'
 
 /**
  * Objects of the real desk set aside for now, to leave room for the record
