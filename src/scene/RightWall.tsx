@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import * as THREE from 'three'
 import { BACK, DEPTH, RIGHT } from './dims'
-import { Live, Part } from './Part'
+import { EXPORTING, Live, Part } from './Part'
 
 /** Cast-iron radiator: a row of columns between two rails, a valve. */
 function Radiator() {
@@ -75,7 +75,9 @@ function Cat() {
   const ear = useRef<THREE.Group>(null)
 
   useFrame(({ clock }) => {
-    const t = clock.elapsedTime
+    // Exported for the bake in one pose, eyes open, so the same room
+    // gives the same bake.
+    const t = EXPORTING ? 1 : clock.elapsedTime
     if (body.current) body.current.scale.set(1 + Math.sin(t * 1.7) * 0.012, 1 + Math.sin(t * 1.7) * 0.02, 1)
     if (head.current) {
       // Long looks, quick turns: a cat watching something.

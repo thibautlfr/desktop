@@ -50,8 +50,11 @@ BIG_SCALE = 0.5
 ISLAND_MARGIN = 0.0015
 
 
+STARTED = time.time()
+
+
 def log(*parts):
-    print("[bake]", *parts, flush=True)
+    print(f"[bake] {time.time() - STARTED:5.0f}s", *parts, flush=True)
 
 
 def three_to_blender(v):
