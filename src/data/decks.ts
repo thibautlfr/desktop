@@ -43,5 +43,5 @@ export const DECKS: Deck[] = [
 ]
 
 export function deckGraphicUrl(deck: Deck) {
-  return `/decks/${deck.model}.jpg`
+  return `/decks/${deck.model}.webp`
 }
