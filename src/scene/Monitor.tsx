@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { MONITOR } from './dims'
 import { useFlatScreen } from './flatScreen'
+import { Hint, useHintTarget } from './hints'
 import { Part } from './Part'
 import { PORTFOLIO_ORIGIN, useView } from './view'
 
@@ -83,15 +84,22 @@ export function Monitor() {
   // keeps its snapshot.
   const flat = useFlatScreen()
   const screen = usePortfolioScreen(seated && !flat)
+  const hint = useHintTarget('monitor')
 
   return (
     <group position={[x, y, z]}>
-      {/* Panel. */}
-      <Part shape={{ box: [w, h, 0.018], radius: 0.006 }} tint="black" />
-      {/* Back housing. */}
-      <Part shape={{ box: [w * 0.6, h * 0.6, 0.035], radius: 0.012 }} position={[0, -0.02, -0.022]} tint="black" />
-      {/* The page. Blending lets the scene in front occlude it. */}
-      <Part shape={{ plane: [panelWidth, h - 0.024] }} position={[0, 0.004, 0.0095]} tint="screenOff" glow />
+      <Hint id="monitor">
+        {/* Panel. */}
+        <Part shape={{ box: [w, h, 0.018], radius: 0.006 }} tint="black" />
+        {/* Back housing. */}
+        <Part
+          shape={{ box: [w * 0.6, h * 0.6, 0.035], radius: 0.012 }}
+          position={[0, -0.02, -0.022]}
+          tint="black"
+        />
+        {/* The page. Blending lets the scene in front occlude it. */}
+        <Part shape={{ plane: [panelWidth, h - 0.024] }} position={[0, 0.004, 0.0095]} tint="screenOff" glow />
+      </Hint>
       {connected && !flat && (
         <Html
           transform
@@ -136,10 +144,17 @@ export function Monitor() {
           onClick={(event) => {
             event.stopPropagation()
             document.body.style.cursor = ''
+            hint.used()
             sit()
           }}
-          onPointerOver={() => (document.body.style.cursor = 'pointer')}
-          onPointerOut={() => (document.body.style.cursor = '')}
+          onPointerOver={(event) => {
+            hint.over(event)
+            document.body.style.cursor = 'pointer'
+          }}
+          onPointerOut={() => {
+            hint.out()
+            document.body.style.cursor = ''
+          }}
         >
           <planeGeometry args={[w, h]} />
           <meshBasicMaterial visible={false} />

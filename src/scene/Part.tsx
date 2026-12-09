@@ -7,6 +7,7 @@ import { EXPORTING } from '../params'
 import { useTheme } from '../theme/ThemeContext'
 import { tintColor, type Tint } from '../theme/themes'
 import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
+import { noRaycast, useHintOverlay } from './hints'
 import { roundedBox } from './roundedBox'
 import { sceneTexture, type TextureKey } from './textures'
 
@@ -233,17 +234,23 @@ export const Part = forwardRef<THREE.Mesh, PartProps>(function Part(
   const color = glow && !EXPORTING ? glowColor(tint, tinted, mix) : tinted
   // Baked: the room is drawn from the bake file, only what moves stays.
   const hidden = theme.finish === 'baked' && !live
-  const geometry = useMemo(() => (hidden ? null : geometryFor(shape)), [hidden, shape])
+  // An object that answers the pointer is drawn over with its hint, baked or not.
+  const overlay = useHintOverlay()
+  const geometry = useMemo(() => (hidden && !overlay ? null : geometryFor(shape)), [hidden, overlay, shape])
   // Asked for even when hidden: the bake draws the same textures, and the
   // loader counts their images from here.
   const texture = map ? sceneTexture(map, theme.palette) : null
   const bake: BakeInfo = { tint, map, glow, live, cull }
 
   if (!geometry) return null
+  // Baked, the part itself is in the bake: only its hint is drawn here.
+  const hint = overlay && <mesh geometry={geometry} material={overlay} raycast={noRaycast} renderOrder={2} />
+  if (hidden) return <group {...(props as ThreeElements['group'])}>{hint}</group>
 
   return (
     <mesh ref={ref} geometry={geometry} castShadow={!glow} receiveShadow userData={{ bake }} {...props}>
       <Surface color={color} map={texture} glow={glow} emissive={emissive} />
+      {hint}
       {children}
     </mesh>
   )

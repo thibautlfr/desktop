@@ -3,6 +3,7 @@ import type { ThreeEvent } from '@react-three/fiber'
 import { useLight } from '../light/LightContext'
 import type { Switches } from '../light/light'
 import { BACK, DESK, RIGHT, VARMBLIXT } from './dims'
+import { Hint, useHintTarget } from './hints'
 import { Live, Part } from './Part'
 
 /** The glass's profile, [radius, distance from the wall], back to dimple. */
@@ -29,16 +30,22 @@ function donutProfile(): [number, number][] {
 // eslint-disable-next-line react-refresh/only-export-components
 export function useSwitch(lamp: keyof Switches) {
   const { toggle } = useLight()
+  const hint = useHintTarget(lamp)
   return {
     onClick: (event: ThreeEvent<MouseEvent>) => {
       event.stopPropagation()
+      hint.used()
       toggle(lamp)
     },
     onPointerOver: (event: ThreeEvent<PointerEvent>) => {
       event.stopPropagation()
+      hint.over(event)
       document.body.style.cursor = 'pointer'
     },
-    onPointerOut: () => (document.body.style.cursor = ''),
+    onPointerOut: () => {
+      hint.out()
+      document.body.style.cursor = ''
+    },
   }
 }
 
@@ -56,15 +63,17 @@ function Varmblixt() {
     // The lamp's axis (the lathe's y) points out of the wall, toward -x.
     <group position={[RIGHT, VARMBLIXT.y, VARMBLIXT.z]} rotation={[0, 0, Math.PI / 2]}>
       <Part shape={{ cylinder: [0.07, 0.07, 0.008, 32] }} position={[0, 0.004, 0]} tint="metal" />
-      <Live>
-        <Part
-          shape={{ lathe: profile, segments: 56 }}
-          position={[0, 0.006, 0]}
-          tint="lampGlow"
-          emissive={glow}
-          {...handlers}
-        />
-      </Live>
+      <Hint id="lamp">
+        <Live>
+          <Part
+            shape={{ lathe: profile, segments: 56 }}
+            position={[0, 0.006, 0]}
+            tint="lampGlow"
+            emissive={glow}
+            {...handlers}
+          />
+        </Live>
+      </Hint>
     </group>
   )
 }
