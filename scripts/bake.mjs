@@ -6,14 +6,19 @@
  * 2. Runs scripts/bake.py in Blender, which writes public/bake/room.glb
  *    and the light layers, public/bake/light-{sun,desk,lightbar,lamp}.webp.
  *
- * Run it now and then, once several objects have changed. Env: BLENDER,
+ * Bake once a change is decided, never to show a proposal: proposals are
+ * looked at in the soft render (?finish=soft), which updates at once.
+ * Blender is skipped when the exported room, bake.py and the quality are
+ * the same as at the last bake (--force bakes anyway). Env: BLENDER,
  * CHROME, BAKE_SIZE (lightmap px, default 4096), BAKE_SAMPLES (default 512).
  *
  *   pnpm bake            # full quality, before publishing
- *   pnpm bake --draft    # 2048 px at 128 samples, to check while working
+ *   pnpm bake --draft    # 2048 px at 128 samples, to look at closely
+ *   pnpm bake --quick    # 1024 px at 32 samples, to check a change
  */
 import { spawn } from 'node:child_process'
-import { mkdtempSync, rmSync, statSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'vite'
@@ -21,12 +26,20 @@ import { createServer } from 'vite'
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender'
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const SCENE = 'bake/scene.glb'
+const OUT = 'public/bake'
+const OUTPUTS = ['room.glb', ...['sun', 'desk', 'lightbar', 'lamp'].map((layer) => `light-${layer}.webp`)]
+// What the last bake was made from: local only, like the exported room.
+const STAMP = 'bake/stamp.json'
 const PORT = 5199
 
-if (process.argv.includes('--draft')) {
-  process.env.BAKE_SIZE ??= '2048'
-  process.env.BAKE_SAMPLES ??= '128'
+const QUALITIES = {
+  quick: { size: '1024', samples: '32' },
+  draft: { size: '2048', samples: '128' },
+  full: { size: '4096', samples: '512' },
 }
+const quality = process.argv.includes('--quick') ? 'quick' : process.argv.includes('--draft') ? 'draft' : 'full'
+process.env.BAKE_SIZE ??= QUALITIES[quality].size
+process.env.BAKE_SAMPLES ??= QUALITIES[quality].samples
 
 function mtime(path) {
   try {
@@ -72,11 +85,35 @@ async function exportScene() {
   console.log(`Exported ${SCENE} (${Math.round(statSync(SCENE).size / 1024)} KB)`)
 }
 
+/** The room, the bake script and the quality: the same three, the same bake. */
+function fingerprint() {
+  const hash = createHash('sha256')
+  hash.update(readFileSync(SCENE))
+  hash.update(readFileSync('scripts/bake.py'))
+  hash.update(`${process.env.BAKE_SIZE}x${process.env.BAKE_SAMPLES}`)
+  return hash.digest('hex')
+}
+
+/** What the last bake wrote: restored or replaced by git, they bake again. */
+function outputs() {
+  const hash = createHash('sha256')
+  for (const file of OUTPUTS) hash.update(readFileSync(join(OUT, file)))
+  return hash.digest('hex')
+}
+
+function lastBake() {
+  try {
+    return JSON.parse(readFileSync(STAMP, 'utf8'))
+  } catch {
+    return null
+  }
+}
+
 function bake() {
   return new Promise((resolve, reject) => {
     const blender = spawn(
       BLENDER,
-      ['-b', '--factory-startup', '-P', 'scripts/bake.py', '--', SCENE, 'public/bake'],
+      ['-b', '--factory-startup', '-P', 'scripts/bake.py', '--', SCENE, OUT],
       // Metal crashes Blender 5.1 when it caches its compiled kernels.
       { stdio: ['ignore', 'pipe', 'inherit'], env: { CYCLES_METAL_DISABLE_BINARY_ARCHIVES: '1', ...process.env } },
     )
@@ -90,5 +127,16 @@ function bake() {
   })
 }
 
+const started = Date.now()
 if (!process.argv.includes('--skip-export')) await exportScene()
-await bake()
+const print = fingerprint()
+const last = lastBake()
+const done = OUTPUTS.every((file) => existsSync(join(OUT, file)))
+if (!process.argv.includes('--force') && done && last?.fingerprint === print && last.outputs === outputs()) {
+  console.log(`Nothing changed since the last bake (${last.quality}, ${last.date}): Blender skipped. --force to bake anyway.`)
+} else {
+  await bake()
+  writeFileSync(STAMP, JSON.stringify({ fingerprint: print, outputs: outputs(), quality, date: new Date().toISOString() }, null, 2))
+  console.log(`Baked in ${Math.round((Date.now() - started) / 1000)} s (${quality}).`)
+}
+if (quality !== 'full') console.log('Not full quality: run pnpm bake before publishing.')

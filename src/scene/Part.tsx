@@ -156,7 +156,8 @@ function geometryFor(shape: Shape): THREE.BufferGeometry {
  */
 const LiveContext = createContext(false)
 
-const EXPORTING = new URLSearchParams(window.location.search).get('bake') === 'export'
+/** `pnpm bake` is exporting the room: everything holds still. */
+export const EXPORTING = new URLSearchParams(window.location.search).get('bake') === 'export'
 
 export function Live({ children }: { children: ReactNode }) {
   return <LiveContext.Provider value>{children}</LiveContext.Provider>
