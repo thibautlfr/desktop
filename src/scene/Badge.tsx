@@ -1,6 +1,7 @@
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useRef, useState } from 'react'
 import * as THREE from 'three'
+import { Hint, useHintTarget } from './hints'
 import { Live, Part } from './Part'
 
 /**
@@ -25,13 +26,15 @@ const RING = { radius: 0.009, tube: 0.0011 }
 
 /**
  * The lanyard laid over a shelf, its loop on the board, the badge hanging
- * from the front edge, swaying a little. A click turns it round.
+ * from the front edge, swaying a little. A click turns it round. The card
+ * glints like the room's other objects that answer a click (hints.tsx).
  * Placed in the shelf's frame: y = 0 on the board, z = 0 down its middle.
  */
 export function Badge({ x, depth, thick }: { x: number; depth: number; thick: number }) {
   const swing = useRef<THREE.Group>(null)
   const card = useRef<THREE.Group>(null)
   const [turned, setTurned] = useState(false)
+  const hint = useHintTarget('badge')
 
   useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime
@@ -48,6 +51,7 @@ export function Badge({ x, depth, thick }: { x: number; depth: number; thick: nu
 
   const onClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation()
+    hint.used()
     setTurned((was) => !was)
   }
 
@@ -126,25 +130,29 @@ export function Badge({ x, depth, thick }: { x: number; depth: number; thick: nu
               onClick={onClick}
               onPointerOver={(event) => {
                 event.stopPropagation()
+                hint.over(event)
                 document.body.style.cursor = 'pointer'
               }}
               onPointerOut={() => {
+                hint.out()
                 document.body.style.cursor = ''
               }}
             >
-              <Part
-                shape={{ card: [CARD.width, CARD.height, CARD.radius] }}
-                position={[0, 0, CARD.gap / 2]}
-                tint="#ffffff"
-                map="badgeFront"
-              />
-              <Part
-                shape={{ card: [CARD.width, CARD.height, CARD.radius] }}
-                rotation={[0, Math.PI, 0]}
-                position={[0, 0, -CARD.gap / 2]}
-                tint="#ffffff"
-                map="badgeBack"
-              />
+              <Hint id="badge">
+                <Part
+                  shape={{ card: [CARD.width, CARD.height, CARD.radius] }}
+                  position={[0, 0, CARD.gap / 2]}
+                  tint="#ffffff"
+                  map="badgeFront"
+                />
+                <Part
+                  shape={{ card: [CARD.width, CARD.height, CARD.radius] }}
+                  rotation={[0, Math.PI, 0]}
+                  position={[0, 0, -CARD.gap / 2]}
+                  tint="#ffffff"
+                  map="badgeBack"
+                />
+              </Hint>
             </group>
           </group>
         </group>

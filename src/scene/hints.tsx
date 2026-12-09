@@ -15,10 +15,10 @@ import { useView } from './view'
  * glinting, remembered in localStorage. Chosen by Thibaut on 2026-12-09,
  * over small taped dots by the objects.
  */
-export type HintId = 'monitor' | 'records' | 'cabinet' | 'lamp' | 'lightbar'
+export type HintId = 'monitor' | 'records' | 'cabinet' | 'lamp' | 'lightbar' | 'badge'
 
 /** The order they greet the visitor in. */
-const IDS: HintId[] = ['monitor', 'records', 'cabinet', 'lamp', 'lightbar']
+const IDS: HintId[] = ['monitor', 'records', 'cabinet', 'lamp', 'lightbar', 'badge']
 
 /** Where the objects already used are remembered. ?hints-reset forgets them. */
 const TRIED = 'desktop:tried'

@@ -15,3 +15,6 @@ dist-ssr
 # Bake: the room exported for Blender (public/bake/ holds the result)
 /bake/
 __pycache__/
+
+# Claude Code: session worktrees and local launch configs
+.claude/

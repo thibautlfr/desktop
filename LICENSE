@@ -22,13 +22,15 @@ SOFTWARE.
 
 ---
 
-The MIT License covers the code and the room's own assets. It does not cover
-the third-party images the room displays, which belong to their owners and are
-used only to show what is on the real desk:
+The MIT License covers the code and the room's own models and textures. It
+does not cover the third-party images the room displays, which belong to their
+owners and are used only to show what is in the real room:
 
 - public/covers: album covers, (c) their artists and labels;
 - public/decks: skateboard graphics, (c) Element and Supraw;
 - public/games: video game covers, (c) their publishers;
+- public/paintings/krooked.webp: a canvas painted by the author's uncle,
+  photographed, (c) the painter;
 - public/mat.webp: the Gentle Mates mouse mat print, (c) Gentle Mates and Razer;
 - public/flag.webp: the Gentle Mates Worlds 2025 flag, (c) Gentle Mates;
 - public/badge-front.webp, public/badge-back.webp: the Three.js Conf (Paris
@@ -37,3 +39,8 @@ used only to show what is on the real desk:
 
 Their sources are noted in src/data/records.ts, src/data/decks.ts and
 src/data/games.ts. To have one removed, open an issue.
+
+The names and characters the room evokes (Pokémon and Piplup, Zelda, Minecraft,
+Dofus, LEGO, Krooked, Gentle Mates, IKEA, the products on the desk...) are
+trademarks of their owners. The room is a personal, non-commercial homage and
+is not affiliated with or endorsed by any of them.
