@@ -62,7 +62,7 @@ function roundedFootprint(outline: [number, number][], fillet = 0.004) {
     const toPrevious = previous.clone().sub(point).normalize()
     const toNext = next.clone().sub(point).normalize()
     const turn = toPrevious.x * toNext.y - toPrevious.y * toNext.x
-    const outward = clockwise ? turn > 0 : turn < 0
+    const outward = fillet > 0 && (clockwise ? turn > 0 : turn < 0)
     const start = outward ? point.clone().addScaledVector(toPrevious, fillet) : point
     if (i === 0) footprint.moveTo(start.x, start.y)
     else footprint.lineTo(start.x, start.y)
@@ -104,7 +104,7 @@ function geometryFor(shape: Shape): THREE.BufferGeometry {
     const { outline, height, radius, fillet } = shape
     geometry = new THREE.ExtrudeGeometry(roundedFootprint(outline, fillet), {
       depth: Math.max(height - 2 * radius, 0.0005),
-      bevelEnabled: true,
+      bevelEnabled: radius > 0,
       bevelThickness: radius,
       bevelSize: radius,
       bevelSegments: 12,
