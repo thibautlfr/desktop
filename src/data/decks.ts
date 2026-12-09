@@ -1,6 +1,6 @@
 /**
- * The skate decks on the right wall, above the radiator, from the corner
- * out. Their graphics are in public/decks: `pnpm images` crops each
+ * The skate decks on the desk wall, above the PC tower, from left to
+ * right. Their graphics are in public/decks: `pnpm images` crops each
  * maker's flat render of the deck to the deck. Each deck is modelled
  * after the real one (scripts/models/deck-*.py), its graphic side laid
  * out for this crop.

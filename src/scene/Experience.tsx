@@ -12,6 +12,7 @@ import { DeskSetup } from './DeskSetup'
 import { BACK, CRATE, DESK, MONITOR, RIGHT } from './dims'
 import { Lamps, VARMBLIXT } from './Lamps'
 import { RightWall } from './RightWall'
+import { SkateDecks } from './SkateDecks'
 import { CABINET, GameCabinet } from './GameCabinet'
 import { Room } from './Room'
 import { Painting } from './Painting'
@@ -359,6 +360,7 @@ export function Experience() {
       <Desk />
       <DeskSetup />
       <Shelves />
+      <SkateDecks />
       <Painting />
       <Chair />
       <RightWall />
