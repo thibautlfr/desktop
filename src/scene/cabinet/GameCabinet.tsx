@@ -1,6 +1,7 @@
 import type { ThreeEvent } from '@react-three/fiber'
 import { SHELF_ORDER } from '../../data/games'
 import { useLight } from '../../light/LightContext'
+import { Hint, useHintTarget } from '../hints'
 import { Live, Part } from '../Part'
 import { useShelf } from '../shelf'
 import { useView } from '../view'
@@ -110,6 +111,7 @@ function Cabinet() {
 export function GameCabinet() {
   const { focus, browseGames } = useView()
   const { show } = useShelf()
+  const hint = useHintTarget('cabinet')
   // The box under the pointer, from where the ray crosses the niche's opening.
   const aim = (event: ThreeEvent<PointerEvent | MouseEvent>) => {
     const { origin, direction } = event.ray
@@ -121,23 +123,27 @@ export function GameCabinet() {
   const above = 0.17
   return (
     <group>
-      <Cabinet />
+      <Hint id="cabinet">
+        <Cabinet />
+        {/* Small and close up: drawn live, sharp, though their shadows are baked. */}
+        <Live>
+          <OnTop />
+        </Live>
+        {/* The boxes move: drawn live over the bake. */}
+        <Live>
+          <Niche />
+        </Live>
+      </Hint>
       <NicheLight />
-      {/* Small and close up: drawn live, sharp, though their shadows are baked. */}
-      <Live>
-        <OnTop />
-      </Live>
-      {/* The boxes move: drawn live over the bake. */}
-      <Live>
-        <Niche />
-      </Live>
       <mesh
         position={[CABINET.front + depth / 2 - PULL / 2, (height + above) / 2, CABINET.z]}
         onPointerOver={(event) => {
           event.stopPropagation()
+          hint.over(event)
           document.body.style.cursor = 'pointer'
         }}
         onPointerOut={() => {
+          hint.out()
           document.body.style.cursor = ''
         }}
         onPointerMove={(event) => {
@@ -148,6 +154,7 @@ export function GameCabinet() {
         }}
         onClick={(event) => {
           event.stopPropagation()
+          hint.used()
           const id = aim(event)
           if (focus === 'cabinet') {
             if (id) show(id)
