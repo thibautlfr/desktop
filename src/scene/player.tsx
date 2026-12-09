@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { TurntableSound } from '../audio/turntable'
 import { previewUrl } from '../data/deezer'
 import { RECORDS, type Track } from '../data/records'
 
@@ -62,6 +63,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [hovered, setHovered] = useState<number | null>(null)
   const [status, setStatus] = useState<Status>('idle')
   const audio = useRef<HTMLAudioElement | null>(null)
+  /** The record player the preview sounds through, and its noises. */
+  const sound = useRef<TurntableSound | null>(null)
+  /** The preview waiting for the lead-in groove. */
+  const pending = useRef<number | undefined>(undefined)
   const silent = useRef<string | null>(null)
   /** The preview of the chosen record, once Deezer has signed it. */
   const preview = useRef<{ index: number; url: string } | null>(null)
@@ -78,7 +83,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!audio.current) {
       audio.current = new Audio()
       audio.current.preload = 'auto'
-      audio.current.volume = 0.8
+      sound.current = new TurntableSound(audio.current)
     }
     return audio.current
   }, [])
@@ -95,8 +100,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       return
     }
     if (preview.current?.index !== index) return
+    const url = preview.current.url
+    // The stylus has just landed: the lead-in groove crackles a moment first.
+    const wait = sound.current?.leadIn() ?? 0
+    if (wait > 0) {
+      window.clearTimeout(pending.current)
+      pending.current = window.setTimeout(start, wait * 1000)
+      return
+    }
     const player = element()
-    player.src = preview.current.url
+    player.src = url
     player.currentTime = 0
     player.play().then(
       () => chosenRef.current === index && setStatus('playing'),
@@ -113,6 +126,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     (index: number | null) => {
       const player = element()
       player.pause()
+      window.clearTimeout(pending.current)
       chosenRef.current = index
       preview.current = null
       failed.current = null
@@ -121,8 +135,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (index === null) {
         setTrack(null)
         setStatus('idle')
+        sound.current?.rest()
         return
       }
+      // Within the click: browsers only let the sound start there.
+      sound.current?.wake()
       const { tracks } = RECORDS[index]
       const fresh = tracks.length > 1 ? tracks.filter((t) => t.id !== last.current.get(index)) : tracks
       const drawn = fresh[Math.floor(Math.random() * fresh.length)]
@@ -160,6 +177,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const stylus = useCallback(
     (index: number | null) => {
       down.current = index
+      if (index === null) sound.current?.stylusUp()
+      else sound.current?.stylusDown()
       start()
     },
     [start],
@@ -172,7 +191,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (player.src !== silent.current) choose(null)
     }
     const hidden = () => {
-      if (document.hidden && chosenRef.current !== null) choose(null)
+      if (!document.hidden) return
+      sound.current?.sleep()
+      if (chosenRef.current !== null) choose(null)
     }
     player.addEventListener('ended', ended)
     document.addEventListener('visibilitychange', hidden)

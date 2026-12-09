@@ -492,6 +492,32 @@ body {
   outline-offset: 2px;
 }
 
+.settings__sliders {
+  display: grid;
+  padding: 6px 14px;
+}
+
+.settings__slider {
+  display: grid;
+  grid-template-columns: 56px 1fr 36px;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.settings__slider input {
+  width: 100%;
+  accent-color: var(--teal);
+}
+
+.settings__slider output {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
 .switch__swatch {
   display: inline-flex;
   box-shadow: 0 0 0 1px rgba(9, 18, 19, 0.25);
