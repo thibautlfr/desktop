@@ -2,7 +2,8 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import * as THREE from 'three'
 import { BACK, DEPTH, RIGHT } from './dims'
-import { EXPORTING, Live, Part } from './Part'
+import { EXPORTING } from '../params'
+import { Live, Part } from './Part'
 
 /** Cast-iron radiator: a row of columns between two rails, a valve. */
 function Radiator() {
