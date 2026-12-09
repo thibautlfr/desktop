@@ -231,12 +231,15 @@ export const Part = forwardRef<THREE.Mesh, PartProps>(function Part(
   const tinted = useTint(tint)
   // The export hands Blender the lamps at full: it bakes them lit.
   const color = glow && !EXPORTING ? glowColor(tint, tinted, mix) : tinted
-  const geometry = useMemo(() => geometryFor(shape), [shape])
+  // Baked: the room is drawn from the bake file, only what moves stays.
+  const hidden = theme.finish === 'baked' && !live
+  const geometry = useMemo(() => (hidden ? null : geometryFor(shape)), [hidden, shape])
+  // Asked for even when hidden: the bake draws the same textures, and the
+  // loader counts their images from here.
   const texture = map ? sceneTexture(map, theme.palette) : null
   const bake: BakeInfo = { tint, map, glow, live, cull }
 
-  // Baked: the room is drawn from the bake file, only what moves stays.
-  if (theme.finish === 'baked' && !live) return null
+  if (!geometry) return null
 
   return (
     <mesh ref={ref} geometry={geometry} castShadow={!glow} receiveShadow userData={{ bake }} {...props}>
