@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { CRATE, DESK, MONITOR } from './dims'
 import { CABINET } from './cabinet/dims'
 import { clampTarget, freedomAt, ontoPlane, roomOutline } from './roam'
+import { DOUBLE_TAP_MS, Taps } from './taps'
 import { useView, type Focus } from './view'
 
 const BASE_AZIMUTH = -Math.PI / 4
@@ -24,9 +25,6 @@ const CLOSEST_VIEW = 0.9
 const DRAG_MOVES_BELOW = 0.9
 /** Back to the room shot after a double tap or double click. */
 const RESET_SECONDS = 0.7
-/** Two taps this close in time and place make a double tap. */
-const DOUBLE_TAP_MS = 320
-const DOUBLE_TAP_PX = 40
 /** Seated: eyes 55 cm from the panel, square to it. */
 const SCREEN = new THREE.Vector3(MONITOR.x, MONITOR.y + 0.004, MONITOR.z + 0.01)
 const SEAT_DISTANCE = 0.55
@@ -200,43 +198,33 @@ export function CameraRig() {
     controls.current?.update()
   }, [camera, fit, aspect, progress])
 
-  // A double tap or a double click: back to the room shot. A drag or a
-  // pinch that ends on an object does not click it.
+  // A double tap or a double click: back to the room shot. A drag, a pinch
+  // or a double tap that ends on an object does not click it.
   useEffect(() => {
     const element = surface
-    const down = new Map<number, { x: number; y: number; time: number }>()
-    let pointers = 0
-    let pinched = false
-    let dragged = false
-    let last: { x: number; y: number; time: number } | null = null
+    const taps = new Taps()
+    const press = (event: PointerEvent) => ({
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      time: event.timeStamp,
+    })
     const onDown = (event: PointerEvent) => {
-      pointers++
-      if (pointers === 1) pinched = false
-      // A pinch is no tap.
-      if (pointers > 1) {
-        pinched = true
-        last = null
+      if (!element.contains(event.target as Node)) return
+      // A press left behind by a gesture that never ended: the controls may
+      // hold it too, and would take the next finger for a second one.
+      if (taps.down({ ...press(event), primary: event.isPrimary })) {
+        orbit.disconnect()
+        orbit.connect(element)
       }
-      down.set(event.pointerId, { x: event.clientX, y: event.clientY, time: event.timeStamp })
     }
+    // Heard anywhere: a press released over a label still ends.
     const onUp = (event: PointerEvent) => {
-      pointers = Math.max(0, pointers - 1)
-      const start = down.get(event.pointerId)
-      down.delete(event.pointerId)
-      if (!start) return
-      const still = Math.hypot(event.clientX - start.x, event.clientY - start.y) < 10
-      dragged = !still || pinched
-      if (dragged || event.timeStamp - start.time > 300) {
-        last = null
+      if (taps.up(press(event)) !== 'double') return
+      if (!inRoom.current || move.current || !controls.current) {
+        taps.swallow = false
         return
       }
-      const tap = { x: event.clientX, y: event.clientY, time: event.timeStamp }
-      const twice =
-        last &&
-        tap.time - last.time < DOUBLE_TAP_MS &&
-        Math.hypot(tap.x - last.x, tap.y - last.y) < DOUBLE_TAP_PX
-      last = twice ? null : tap
-      if (!twice || !inRoom.current || move.current || !controls.current) return
       reset.current = {
         target: controls.current.target.clone(),
         direction: camera.position.clone().sub(controls.current.target).normalize(),
@@ -245,28 +233,40 @@ export function CameraRig() {
       }
       controls.current.enabled = false
     }
-    const onCancel = (event: PointerEvent) => {
-      pointers = Math.max(0, pointers - 1)
-      down.delete(event.pointerId)
-      last = null
-    }
+    const onCancel = (event: PointerEvent) => taps.cancel(event.pointerId)
     // Caught before the scene's own handlers see it.
     const onClick = (event: MouseEvent) => {
-      if (!dragged) return
-      dragged = false
+      if (!taps.swallow) return
+      taps.swallow = false
       event.stopImmediatePropagation()
     }
-    element.addEventListener('pointerdown', onDown)
-    element.addEventListener('pointerup', onUp)
-    element.addEventListener('pointercancel', onCancel)
-    element.addEventListener('click', onClick, true)
-    return () => {
-      element.removeEventListener('pointerdown', onDown)
-      element.removeEventListener('pointerup', onUp)
-      element.removeEventListener('pointercancel', onCancel)
-      element.removeEventListener('click', onClick, true)
+    // Safari on iOS may still zoom the page on a double tap, touch-action or
+    // not: the page then stays zoomed, and the scene, which keeps the pinch
+    // for itself, cannot zoom it back out.
+    let lastTouch = -Infinity
+    const onTouchEnd = (event: TouchEvent) => {
+      if (event.touches.length > 0 || event.changedTouches.length !== 1) {
+        lastTouch = -Infinity
+        return
+      }
+      if (event.timeStamp - lastTouch < DOUBLE_TAP_MS) {
+        event.preventDefault()
+        lastTouch = -Infinity
+      } else lastTouch = event.timeStamp
     }
-  }, [surface, camera])
+    window.addEventListener('pointerdown', onDown, true)
+    window.addEventListener('pointerup', onUp, true)
+    window.addEventListener('pointercancel', onCancel, true)
+    element.addEventListener('click', onClick, true)
+    element.addEventListener('touchend', onTouchEnd, { passive: false })
+    return () => {
+      window.removeEventListener('pointerdown', onDown, true)
+      window.removeEventListener('pointerup', onUp, true)
+      window.removeEventListener('pointercancel', onCancel, true)
+      element.removeEventListener('click', onClick, true)
+      element.removeEventListener('touchend', onTouchEnd)
+    }
+  }, [surface, camera, orbit])
 
   useEffect(() => {
     // Already in the room: nothing to play.

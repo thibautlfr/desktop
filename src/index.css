@@ -42,6 +42,12 @@ body,
   overflow: hidden;
 }
 
+/* No double tap zooms the page, not even on a label tapped twice: on a
+   phone the page would stay zoomed, out of reach of the scene's pinch. */
+html {
+  touch-action: manipulation;
+}
+
 body {
   background: var(--scene-background);
   color: var(--ink);
