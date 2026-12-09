@@ -103,7 +103,8 @@ export const IPAD_SPOT = { x: DESK.centerX + 0.5, z: BACK + 0.17 }
 
 /**
  * The eight QDOL Pokémon cans, stacked two rows of four. Their shelf on
- * the desk wall gave its place to the uncle's painting (Painting.tsx).
+ * the desk wall gave its place to the uncle's painting, now the skate
+ * decks' (SkateDecks.tsx).
  */
 export function Cans() {
   const r = 0.033

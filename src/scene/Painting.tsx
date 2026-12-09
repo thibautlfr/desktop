@@ -1,6 +1,6 @@
 import { useLight } from '../light/LightContext'
 import { useTheme } from '../theme/ThemeContext'
-import { BACK, DESK } from './dims'
+import { BACK, RIGHT } from './dims'
 import { Part } from './Part'
 
 /**
@@ -8,15 +8,17 @@ import { Part } from './Part'
  * piece, a bearded skater in white sunglasses kicking his board up.
  * Stretched canvas, 50 × 61 cm, the paint wrapped round its dark edges.
  * The image is the real canvas, cropped and set straight from a photo
- * (public/paintings/krooked.jpg). It took the place of the cans' shelf.
+ * (public/paintings/krooked.jpg). It hangs on the right wall over the
+ * radiator, where the skate decks were before they moved to the desk wall.
  */
 const PAINTING = {
   width: 0.5,
   height: 0.61,
   /** The stretcher's depth. */
   depth: 0.02,
-  x: DESK.centerX - 0.95,
-  y: 1.62,
+  /** Over the radiator, centred on it. */
+  z: BACK + 0.24 + 0.86 / 2,
+  y: 1.55,
 }
 
 /** A slim black picture light over the canvas, its LED strip turned down onto the paint. */
@@ -78,7 +80,7 @@ function PictureLight() {
 export function Painting() {
   const { width, height, depth } = PAINTING
   return (
-    <group position={[PAINTING.x, PAINTING.y, BACK + depth / 2]}>
+    <group position={[RIGHT - depth / 2, PAINTING.y, PAINTING.z]} rotation={[0, -Math.PI / 2, 0]}>
       {/* The stretched canvas: the paint goes dark round its edges. */}
       <Part shape={{ box: [width, height, depth], radius: 0.003 }} tint="#2b241d" />
       <Part
