@@ -36,14 +36,17 @@
 
     <!-- The baked room (src/bake/BakedRoom.tsx), fetched while the script
          still downloads instead of after it has run. crossorigin matches the
-         way three's loaders ask for them, or the browser fetches them twice. -->
-    <link rel="preload" href="/bake/room.glb" as="fetch" crossorigin />
-    <link rel="preload" href="/draco/draco_wasm_wrapper.js" as="fetch" crossorigin />
-    <link rel="preload" href="/draco/draco_decoder.wasm" as="fetch" crossorigin />
-    <link rel="preload" href="/bake/light-sun.webp" as="image" crossorigin />
-    <link rel="preload" href="/bake/light-desk.webp" as="image" crossorigin />
-    <link rel="preload" href="/bake/light-lightbar.webp" as="image" crossorigin />
-    <link rel="preload" href="/bake/light-lamp.webp" as="image" crossorigin />
+         way three's loaders ask for them, or the browser fetches them twice.
+         High priority: the covers and game boxes the scene asks for next
+         would otherwise share the bandwidth with the room, whose Draco
+         decoding then waits for its last byte. -->
+    <link rel="preload" href="/bake/room.glb" as="fetch" crossorigin fetchpriority="high" />
+    <link rel="preload" href="/draco/draco_wasm_wrapper.js" as="fetch" crossorigin fetchpriority="high" />
+    <link rel="preload" href="/draco/draco_decoder.wasm" as="fetch" crossorigin fetchpriority="high" />
+    <link rel="preload" href="/bake/light-sun.webp" as="image" crossorigin fetchpriority="high" />
+    <link rel="preload" href="/bake/light-desk.webp" as="image" crossorigin fetchpriority="high" />
+    <link rel="preload" href="/bake/light-lightbar.webp" as="image" crossorigin fetchpriority="high" />
+    <link rel="preload" href="/bake/light-lamp.webp" as="image" crossorigin fetchpriority="high" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
