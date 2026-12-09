@@ -74,7 +74,7 @@ export const CASES: Record<Console, CaseFormat> = {
 }
 
 export interface Game {
-  /** The file name of its cover: public/games/<id>.jpg. */
+  /** The file name of its cover: public/games/<id>.webp. */
   id: string
   title: string
   console: Console
@@ -272,5 +272,5 @@ export const SHELF_ORDER = [
 ]
 
 export function gameCoverUrl(game: Game) {
-  return `/games/${game.id}.jpg`
+  return `/games/${game.id}.webp`
 }

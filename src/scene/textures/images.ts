@@ -48,7 +48,7 @@ export function deckTexture(deck: Deck) {
 
 /** The uncle's canvas, cropped and set straight from a photo (public/paintings). */
 export function paintingTexture() {
-  return imageTexture('/paintings/krooked.jpg', '#6b5a33')
+  return imageTexture('/paintings/krooked.webp', '#6b5a33')
 }
 
 /**

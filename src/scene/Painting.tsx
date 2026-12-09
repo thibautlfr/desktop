@@ -8,7 +8,7 @@ import { Part } from './Part'
  * piece, a bearded skater in white sunglasses kicking his board up.
  * Stretched canvas, 50 × 61 cm, the paint wrapped round its dark edges.
  * The image is the real canvas, cropped and set straight from a photo
- * (public/paintings/krooked.jpg). It hangs on the right wall over the
+ * (public/paintings/krooked.webp). It hangs on the right wall over the
  * radiator, where the skate decks were before they moved to the desk wall.
  */
 const PAINTING = {

@@ -60,7 +60,7 @@ The covers of the records in the crate (`public/covers`), the graphics of the sk
 pnpm images
 ```
 
-Covers come from Deezer's image CDN; each deck graphic is cropped from the maker's flat render, each game cover from a scan of the real box, French or European when there is one (with `ffmpeg`). Run it again after adding an album, a deck or a game. It rewrites the existing files too: keep only the new ones.
+Covers come from Deezer's image CDN; each deck graphic is cropped from the maker's flat render, each game cover from a scan of the real box, French or European when there is one (with `ffmpeg`), and all are saved as WebP at quality 80 (with `cwebp`: `brew install ffmpeg webp`). Run it again after adding an album, a deck or a game. It rewrites the existing files too: keep only the new ones.
 
 These images belong to their owners and are not covered by the licence: see `LICENSE`.
 

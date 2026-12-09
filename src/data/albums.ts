@@ -12,5 +12,5 @@ export interface Album {
 }
 
 export function coverUrl(album: Album) {
-  return `/covers/${album.deezer}.jpg`
+  return `/covers/${album.deezer}.webp`
 }
