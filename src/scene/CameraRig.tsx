@@ -132,7 +132,8 @@ function fitDepth(camera: THREE.PerspectiveCamera, distance: number) {
 /**
  * Nearly isometric camera on the room: the visitor may turn a little and
  * zoom in toward the pointer or the pinch; once zoomed in, a drag moves
- * the view across the room, never out of it (see roam.ts). A double tap
+ * the view across the room, never out of it (see roam.ts), and a drag
+ * with the right button still turns it. A double tap
  * or double click goes back to the room shot. A click on the monitor
  * carries the camera to the seat; the controls rest until it is back.
  */
@@ -146,6 +147,8 @@ export function CameraRig() {
     orbit.dampingFactor = 0.08
     orbit.rotateSpeed = 0.5
     orbit.zoomSpeed = 0.8
+    // The right button always turns the room, zoomed in or not.
+    orbit.mouseButtons.RIGHT = THREE.MOUSE.ROTATE
     orbit.minAzimuthAngle = BASE_AZIMUTH - 0.38
     orbit.maxAzimuthAngle = BASE_AZIMUTH + 0.38
     orbit.minPolarAngle = 0.78
