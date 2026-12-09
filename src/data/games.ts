@@ -89,11 +89,6 @@ export interface Game {
   spine: string
   /** The console's name on the label, when the case's own is too vague. */
   platform?: string
-  /**
-   * Why this game counts for Thibaut, in his words, on the label under
-   * the pointer. To come: he will write one per game.
-   */
-  note?: string
 }
 
 const TGDB = (id: number) => `https://cdn.thegamesdb.net/images/original/boxart/front/${id}-1.jpg`
