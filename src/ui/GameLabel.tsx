@@ -15,19 +15,19 @@ export function GameBrowser() {
   const platform = game.platform ?? CASES[game.console].name
   const favourite = FAVOURITES.includes(game.id)
   return (
-    <section className="record record--playing" aria-label="Le meuble de jeux">
+    <section className="record record--playing" aria-label="The game cabinet">
       <p className="record__label">
-        {favourite ? `Un favori · ${platform}` : platform} · {SHELF_ORDER.indexOf(game.id) + 1} / {SHELF_ORDER.length}
+        {favourite ? `A favourite · ${platform}` : platform} · {SHELF_ORDER.indexOf(game.id) + 1} / {SHELF_ORDER.length}
       </p>
       <div className="record__flip">
-        <button type="button" className="record__arrow" aria-label="Jeu précédent" onClick={() => step(-1)}>
+        <button type="button" className="record__arrow" aria-label="Previous game" onClick={() => step(-1)}>
           ‹
         </button>
         <div aria-live="polite">
           <p className="record__title">{game.title}</p>
           {game.note && <p className="record__line">{game.note}</p>}
         </div>
-        <button type="button" className="record__arrow" aria-label="Jeu suivant" onClick={() => step(1)}>
+        <button type="button" className="record__arrow" aria-label="Next game" onClick={() => step(1)}>
           ›
         </button>
       </div>

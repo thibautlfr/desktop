@@ -14,19 +14,19 @@ function CrateBrowser() {
   if (hovered === null) return null
   const record = RECORDS[hovered]
   return (
-    <section className="record record--playing" aria-label="Le bac de vinyles">
+    <section className="record record--playing" aria-label="The record crate">
       <p className="record__label">
-        Dans le bac · {hovered + 1} / {RECORDS.length}
+        In the crate · {hovered + 1} / {RECORDS.length}
       </p>
       <div className="record__flip">
-        <button type="button" className="record__arrow" aria-label="Disque précédent" onClick={() => flip(-1)}>
+        <button type="button" className="record__arrow" aria-label="Previous record" onClick={() => flip(-1)}>
           ‹
         </button>
         <div aria-live="polite">
           <p className="record__title">{record.title}</p>
           <p className="record__artist">{record.artist}</p>
         </div>
-        <button type="button" className="record__arrow" aria-label="Disque suivant" onClick={() => flip(1)}>
+        <button type="button" className="record__arrow" aria-label="Next record" onClick={() => flip(1)}>
           ›
         </button>
       </div>
@@ -38,7 +38,7 @@ function CrateBrowser() {
           stand()
         }}
       >
-        Le poser sur la platine
+        Put it on the turntable
       </button>
     </section>
   )
@@ -54,21 +54,21 @@ export function NowPlaying() {
   const record = RECORDS[index]
   const playing = chosen !== null
   const line = !playing
-    ? 'Clique pour l’écouter'
+    ? 'Click to listen'
     : status === 'error'
-      ? `${track?.title}, sans le son : Deezer ne répond pas`
+      ? `${track?.title}, no sound: Deezer isn’t answering`
       : status === 'loading'
-        ? 'Le diamant se pose…'
-        : `♪ ${track?.title}, extrait de 30 s`
+        ? 'The needle drops…'
+        : `♪ ${track?.title}, 30 s preview`
   return (
     <section className={playing ? 'record record--playing' : 'record'} aria-live="polite">
-      <p className="record__label">{playing ? 'Sur la platine' : 'Dans le bac'}</p>
+      <p className="record__label">{playing ? 'On the turntable' : 'In the crate'}</p>
       <p className="record__title">{record.title}</p>
       <p className="record__artist">{record.artist}</p>
       <p className="record__line">{line}</p>
       {playing && (
         <button type="button" className="record__stop" onClick={stop}>
-          Ranger le disque
+          Put the record away
         </button>
       )}
     </section>

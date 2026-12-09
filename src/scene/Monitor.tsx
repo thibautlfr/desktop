@@ -111,7 +111,7 @@ export function Monitor() {
           <iframe
             className="screen__frame"
             src={PORTFOLIO_ORIGIN}
-            title="Portfolio de Thibaut Lefrançois"
+            title="Thibaut Lefrançois’s portfolio"
             // A click in the page gives it the keyboard; leaving the panel
             // takes it back, for Escape.
             onMouseLeave={(event) => {

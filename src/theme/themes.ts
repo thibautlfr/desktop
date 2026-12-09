@@ -138,8 +138,8 @@ const base: Palette = {
 export const palettes: Record<PaletteName, PaletteOption> = {
   brique: {
     name: 'brique',
-    label: 'Brique',
-    note: 'Mur brique, mur sauge ; fond lichen le jour, vert très sombre la nuit.',
+    label: 'Brick',
+    note: 'Brick wall, sage wall; a lichen background by day, a very dark green at night.',
     palette: {
       ...base,
       background: '#b9c2b5',
@@ -159,8 +159,8 @@ export const palettes: Record<PaletteName, PaletteOption> = {
   },
   tomate: {
     name: 'tomate',
-    label: 'Tomate',
-    note: 'La première proposition : mur tomate, mur cobalt, fond moutarde.',
+    label: 'Tomato',
+    note: 'The first proposal: a tomato wall, a cobalt wall, a mustard background.',
     palette: base,
     sky: '#fff6e0',
     ground: '#ffb36b',
@@ -168,7 +168,7 @@ export const palettes: Record<PaletteName, PaletteOption> = {
   shader: {
     name: 'shader',
     label: 'Shader',
-    note: 'Les couleurs du shader de ton portfolio : corail, teal, ivoire sur l’encre.',
+    note: 'The colours of the portfolio’s shader: coral, teal, ivory on ink.',
     palette: {
       ...base,
       background: '#091213',
@@ -188,8 +188,8 @@ export const palettes: Record<PaletteName, PaletteOption> = {
   },
   framboise: {
     name: 'framboise',
-    label: 'Framboise',
-    note: 'Mur framboise, mur safran, sur un fond pêche.',
+    label: 'Raspberry',
+    note: 'A raspberry wall, a saffron wall, on a peach background.',
     palette: {
       ...base,
       background: '#ffe2c6',
@@ -206,8 +206,8 @@ export const palettes: Record<PaletteName, PaletteOption> = {
   },
   sapin: {
     name: 'sapin',
-    label: 'Sapin',
-    note: 'Un vert sapin et un jaune moutarde, plutôt années 70.',
+    label: 'Fir',
+    note: 'A fir green and a mustard yellow, rather 70s.',
     palette: {
       ...base,
       background: '#f3ecdf',
@@ -259,8 +259,8 @@ export const lighting: Record<Finish, Lighting> = {
 }
 
 export const finishes: Record<Finish, { label: string }> = {
-  baked: { label: 'Précalculé' },
-  soft: { label: 'Doux' },
+  baked: { label: 'Baked' },
+  soft: { label: 'Soft' },
 }
 
 export interface Theme {

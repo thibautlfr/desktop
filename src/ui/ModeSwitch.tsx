@@ -4,7 +4,7 @@ import { useLight } from '../light/LightContext'
 export function ModeSwitch() {
   const { mode, setMode } = useLight()
   return (
-    <div className="mode" role="group" aria-label="Lumière de la pièce">
+    <div className="mode" role="group" aria-label="Room light">
       {(['day', 'night'] as const).map((name) => (
         <button
           key={name}
@@ -14,7 +14,7 @@ export function ModeSwitch() {
           onClick={() => setMode(name)}
         >
           <span aria-hidden="true">{name === 'day' ? '☀' : '☾'}</span>
-          {name === 'day' ? 'Jour' : 'Nuit'}
+          {name === 'day' ? 'Day' : 'Night'}
         </button>
       ))}
     </div>
