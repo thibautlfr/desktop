@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { BACK, DESK, MONITOR } from './dims'
 import { Model } from './Model'
 import { useSwitch } from './Lamps'
+import { useFlatScreen } from './flatScreen'
 import { Part } from './Part'
 import { PORTFOLIO_ORIGIN, useView } from './view'
 
@@ -204,7 +205,10 @@ function Monitor() {
   // drei's <Html> builds its React root on the element events attach to.
   // Mounted before R3F connects them, it rebuilds the root and stays empty.
   const connected = useThree((state) => state.events.connected)
-  const screen = usePortfolioScreen(seated)
+  // Phones get the page flat over the scene (FlatScreen): the monitor
+  // keeps its snapshot.
+  const flat = useFlatScreen()
+  const screen = usePortfolioScreen(seated && !flat)
 
   return (
     <group position={[x, y, z]}>
@@ -214,7 +218,7 @@ function Monitor() {
       <Part shape={{ box: [w * 0.6, h * 0.6, 0.035], radius: 0.012 }} position={[0, -0.02, -0.022]} tint="black" />
       {/* The page. Blending lets the scene in front occlude it. */}
       <Part shape={{ plane: [panelWidth, h - 0.024] }} position={[0, 0.004, 0.0095]} tint="screenOff" glow />
-      {connected && (
+      {connected && !flat && (
         <Html
           transform
           occlude="blending"
@@ -246,7 +250,7 @@ function Monitor() {
           />
         </Html>
       )}
-      {!connected && (
+      {(!connected || flat) && (
         <mesh position={[0, 0.004, 0.0101]} material={screen}>
           <planeGeometry args={[panelWidth, h - 0.024]} />
         </mesh>

@@ -53,6 +53,8 @@ body {
 .stage {
   position: fixed;
   inset: 0;
+  /* Pinching the scene zooms the camera, never the page. */
+  touch-action: none;
 }
 
 /* The live portfolio on the monitor: under the mouse only when seated.
@@ -73,6 +75,45 @@ body {
 .screen__frame {
   display: block;
   border: 0;
+  background: #ffffff;
+}
+
+/* Phones and tablets: the portfolio flat over the scene, in the monitor's
+   black bezel, once the camera has reached the seat. Out at once. */
+.flatscreen {
+  position: fixed;
+  inset: calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right))
+    calc(96px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+  padding: 6px;
+  border-radius: 12px;
+  background: #121114;
+  box-shadow: var(--lift);
+  opacity: 0;
+  scale: 0.94;
+  visibility: hidden;
+  transition:
+    opacity 150ms ease-out,
+    scale 150ms ease-out,
+    visibility 0s 150ms;
+}
+
+.flatscreen--open {
+  opacity: 1;
+  scale: 1;
+  visibility: visible;
+  /* The camera takes 2.2 s to reach the seat. */
+  transition:
+    opacity 350ms 1.9s ease-out,
+    scale 450ms 1.9s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s 1.9s;
+}
+
+.flatscreen__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 7px;
   background: #ffffff;
 }
 
@@ -480,6 +521,12 @@ body {
     bottom: auto;
   }
 
+  /* Under the back label. */
+  .flatscreen {
+    inset: calc(84px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right))
+      calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+  }
+
   .record {
     left: 16px;
     bottom: 20px;
@@ -511,6 +558,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   body,
   .title,
+  .flatscreen,
   .back,
   .record,
   .switch__option {
