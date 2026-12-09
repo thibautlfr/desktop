@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { param } from '../params'
 import { useTheme } from '../theme/ThemeContext'
 import { isMode, mixFor, type LightMix, type Mode, type Switches } from './light'
 
@@ -26,7 +27,7 @@ function systemMode(): Mode {
  */
 export function LightProvider({ children }: { children: ReactNode }) {
   const [chosen, setChosen] = useState<Mode | null>(() => {
-    const value = new URLSearchParams(window.location.search).get('light')
+    const value = param('light')
     return isMode(value) ? value : null
   })
   const [system, setSystem] = useState<Mode>(systemMode)

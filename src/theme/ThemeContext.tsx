@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { param } from '../params'
 import { isFinish, isPaletteName, makeTheme, type Finish, type PaletteName, type Theme } from './themes'
 
 interface ThemeState {
@@ -10,7 +11,7 @@ interface ThemeState {
 const ThemeContext = createContext<ThemeState | null>(null)
 
 function readParam<T extends string>(name: string, check: (v: string | null) => v is T, fallback: T): T {
-  const value = new URLSearchParams(window.location.search).get(name)
+  const value = param(name)
   return check(value) ? value : fallback
 }
 

@@ -6,8 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { glowColor, type LightMix } from '../light/light'
 import { useLight } from '../light/LightContext'
 import { useTheme } from '../theme/ThemeContext'
-import type { Palette } from '../theme/themes'
-import type { Tint } from '../scene/Part'
+import { tintColor, type Tint } from '../theme/themes'
 import { sceneTexture, type TextureKey } from '../scene/textures'
 
 const ROOM = '/bake/room.glb'
@@ -31,10 +30,6 @@ interface Extras {
 interface Batch {
   extras: Extras
   geometry: THREE.BufferGeometry
-}
-
-function colorOf(tint: Tint, palette: Palette) {
-  return tint.startsWith('#') ? tint : (palette[tint as keyof Palette] as string)
 }
 
 /**
@@ -149,7 +144,7 @@ export function BakedRoom() {
     <group>
       {batches.map(({ extras, geometry }, i) => {
         const map = extras.map ? sceneTexture(extras.map, theme.palette) : null
-        const base = map ? '#ffffff' : colorOf(extras.tint, theme.palette)
+        const base = map ? '#ffffff' : tintColor(extras.tint, theme.palette)
         const color = extras.glow ? glowColor(extras.tint, base, mix) : base
         return (
           <mesh key={i} geometry={geometry}>

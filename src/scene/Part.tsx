@@ -3,8 +3,9 @@ import * as THREE from 'three'
 import type { ThreeElements } from '@react-three/fiber'
 import { glowColor } from '../light/light'
 import { useLight } from '../light/LightContext'
+import { EXPORTING } from '../params'
 import { useTheme } from '../theme/ThemeContext'
-import type { Palette } from '../theme/themes'
+import { tintColor, type Tint } from '../theme/themes'
 import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { roundedBox } from './roundedBox'
 import { sceneTexture, type TextureKey } from './textures'
@@ -40,8 +41,7 @@ export type Shape =
   /** A flat rounded rectangle facing +z, its UVs spread 0 to 1: the mat's print. */
   | { card: [width: number, height: number, radius: number] }
 
-/** A palette role, or a raw colour for the few one-off cases. */
-export type Tint = keyof Palette | `#${string}`
+export type { Tint }
 
 const geometryCache = new Map<string, THREE.BufferGeometry>()
 
@@ -156,8 +156,6 @@ function geometryFor(shape: Shape): THREE.BufferGeometry {
  */
 const LiveContext = createContext(false)
 
-/** `pnpm bake` is exporting the room: everything holds still. */
-export const EXPORTING = new URLSearchParams(window.location.search).get('bake') === 'export'
 
 export function Live({ children }: { children: ReactNode }) {
   return <LiveContext.Provider value>{children}</LiveContext.Provider>
@@ -180,7 +178,7 @@ export interface BakeInfo {
 
 export function useTint(tint: Tint): string {
   const { theme } = useTheme()
-  return tint.startsWith('#') ? tint : (theme.palette[tint as keyof Palette] as string)
+  return tintColor(tint, theme.palette)
 }
 
 interface SurfaceProps {

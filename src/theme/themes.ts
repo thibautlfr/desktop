@@ -65,6 +65,14 @@ export interface Palette {
   paintingGlow: string
 }
 
+/** A palette role, or a raw colour for the few one-off cases. */
+export type Tint = keyof Palette | `#${string}`
+
+/** The colour a tint stands for in a palette. */
+export function tintColor(tint: Tint, palette: Palette): string {
+  return tint.startsWith('#') ? tint : palette[tint as keyof Palette]
+}
+
 export interface PaletteOption {
   name: PaletteName
   label: string
