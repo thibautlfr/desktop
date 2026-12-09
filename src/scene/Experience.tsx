@@ -7,6 +7,7 @@ import { DeskSetup } from './DeskSetup'
 import { Effects } from './Effects'
 import { Flag } from './Flag'
 import { GameCabinet } from './cabinet/GameCabinet'
+import { HintsDriver } from './hints'
 import { Lamps } from './Lamps'
 import { Lights } from './Lights'
 import { Painting } from './Painting'
@@ -36,6 +37,7 @@ export function Experience() {
       <GameCabinet />
       <Vinyls />
       <Lamps />
+      <HintsDriver />
       <Effects />
     </>
   )

@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { RECORDS } from '../data/records'
 import { BACK, CRATE, DESK, TURNTABLE } from './dims'
+import { Hint, useHintTarget } from './hints'
 import { Live, Part } from './Part'
 import { usePlayer } from './player'
 import { useView } from './view'
@@ -262,6 +263,7 @@ function byTouch(event: ThreeEvent<PointerEvent>) {
 function DigVolume() {
   const { toggle, hover, hovered, flip } = usePlayer()
   const { focus, browse, stand } = useView()
+  const hint = useHintTarget('records')
   // A mouse digs by hovering and plays on click. A finger has no hover: a
   // tap brings the camera to the crate, where the label's arrows flip
   // through it; a tap on the crate then plays the record shown.
@@ -282,15 +284,18 @@ function DigVolume() {
         if (byTouch(event) || focus !== 'room') return
         event.stopPropagation()
         hover(pick(event))
+        hint.over(event)
         document.body.style.cursor = 'pointer'
       }}
       onPointerOut={(event) => {
         if (byTouch(event) || focus !== 'room') return
         hover(null)
+        hint.out()
         document.body.style.cursor = ''
       }}
       onClick={(event) => {
         event.stopPropagation()
+        hint.used()
         if (focus === 'crate') {
           if (hovered !== null) toggle(hovered)
           stand()
@@ -483,19 +488,21 @@ export function Vinyls() {
   return (
     <group>
       <Turntable arm={arm} />
-      <Crate />
+      <Hint id="records">
+        <Crate />
+        <Live>
+          {RECORDS.map((_, i) => (
+            <Record
+              key={i}
+              index={i}
+              group={(node) => void (sleeves.current[i] = node)}
+              disc={(node) => void (discs.current[i] = node)}
+              spin={(node) => void (spins.current[i] = node)}
+            />
+          ))}
+        </Live>
+      </Hint>
       <DigVolume />
-      <Live>
-        {RECORDS.map((_, i) => (
-          <Record
-            key={i}
-            index={i}
-            group={(node) => void (sleeves.current[i] = node)}
-            disc={(node) => void (discs.current[i] = node)}
-            spin={(node) => void (spins.current[i] = node)}
-          />
-        ))}
-      </Live>
     </group>
   )
 }

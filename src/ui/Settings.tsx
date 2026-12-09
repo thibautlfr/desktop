@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { MIX_RANGE, getMix, onMix, setMix, type Mix } from '../audio/mix'
 import { SETTINGS_AVAILABLE } from '../params'
 import { useTheme } from '../theme/ThemeContext'
 import { finishes, palettes, type Finish, type PaletteName } from '../theme/themes'
@@ -26,6 +27,25 @@ export function useSettingsShown() {
     else localStorage.setItem(SETTINGS_HIDDEN, '1')
   }, [shown])
   return [SETTINGS_AVAILABLE && shown, setShown] as const
+}
+
+/** The turntable's mix, to try by ear while a record plays. */
+function MixSlider({ name, label }: { name: keyof Mix; label: string }) {
+  const mix = useSyncExternalStore(onMix, getMix)
+  const id = `mix-${name}`
+  return (
+    <label className="settings__slider" htmlFor={id}>
+      {label}
+      <input
+        id={id}
+        type="range"
+        {...MIX_RANGE[name]}
+        value={mix[name]}
+        onChange={(event) => setMix({ [name]: Number(event.target.value) })}
+      />
+      <output htmlFor={id}>{mix[name].toFixed(2)}</output>
+    </label>
+  )
 }
 
 export function Settings({ onHide }: { onHide: () => void }) {
@@ -81,6 +101,13 @@ export function Settings({ onHide }: { onHide: () => void }) {
               {finishes[name].label}
             </button>
           ))}
+        </div>
+      </div>
+      <div className="settings__row">
+        <span className="settings__label">Turntable</span>
+        <div className="settings__sliders">
+          <MixSlider name="volume" label="Volume" />
+          <MixSlider name="vintage" label="Vinyl" />
         </div>
       </div>
     </section>
