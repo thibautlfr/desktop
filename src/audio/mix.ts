@@ -2,15 +2,16 @@ import { SETTINGS_AVAILABLE } from '../params'
 
 /**
  * How the turntable sounds: its volume, and how much of a record it sounds
- * like (0: the preview as Deezer sends it, 1: the chosen effect, up to 1.5).
- * The settings panel changes it live, to try by ear; online, it is fixed.
+ * like (0: the preview as Deezer sends it, 1: the full effect, up to 1.5).
+ * The settings panel changes it live, to try by ear; online, it is fixed:
+ * volume 0.3 and vinyl 0.8, chosen by Thibaut on 2026-12-09.
  */
 export interface Mix {
   volume: number
   vintage: number
 }
 
-export const DEFAULT_MIX: Mix = { volume: 0.3, vintage: 1 }
+export const DEFAULT_MIX: Mix = { volume: 0.3, vintage: 0.8 }
 
 export const MIX_RANGE = {
   volume: { min: 0, max: 1, step: 0.05 },
