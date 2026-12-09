@@ -1,9 +1,11 @@
-import { OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useRef, type ComponentRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+// three's own controls, not drei's (three-stdlib): only they zoom toward the pinch.
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { CRATE, DESK, MONITOR } from './dims'
 import { CABINET } from './cabinet/dims'
+import { clampTarget, freedomAt, ontoPlane, roomOutline } from './roam'
 import { useView, type Focus } from './view'
 
 const BASE_AZIMUTH = -Math.PI / 4
@@ -12,6 +14,19 @@ const TARGET = new THREE.Vector3(0.05, 0.98, -0.05)
 /** The room is seen from far through a long lens: nearly isometric. */
 const ROOM_FOV = 12
 const ROOM_DIRECTION = new THREE.Vector3(-6, 5.4, 6).sub(TARGET).normalize()
+/** The room's outline in the room shot: zoomed in, the frame stays inside it. */
+const OUTLINE = roomOutline(TARGET, ROOM_DIRECTION)
+/** Half the frame's height at a distance of 1, through the room's lens. */
+const HALF_HEIGHT = Math.tan(THREE.MathUtils.degToRad(ROOM_FOV / 2))
+/** Zoomed all the way in, the frame's short side still holds this much of the room. */
+const CLOSEST_VIEW = 0.9
+/** Below this share of the room shot's distance, a drag moves the view instead of turning it. */
+const DRAG_MOVES_BELOW = 0.9
+/** Back to the room shot after a double tap or double click. */
+const RESET_SECONDS = 0.7
+/** Two taps this close in time and place make a double tap. */
+const DOUBLE_TAP_MS = 320
+const DOUBLE_TAP_PX = 40
 /** Seated: eyes 55 cm from the panel, square to it. */
 const SCREEN = new THREE.Vector3(MONITOR.x, MONITOR.y + 0.004, MONITOR.z + 0.01)
 const SEAT_DISTANCE = 0.55
@@ -33,6 +48,11 @@ const CABINET_DISTANCE = 1.45
 function roomDistance(aspect: number) {
   const half = Math.tan(THREE.MathUtils.degToRad(ROOM_FOV / 2))
   return Math.max(4.6 / 2 / half, 5 / 2 / (half * aspect))
+}
+
+/** The closest the room's lens comes: CLOSEST_VIEW across the frame's short side. */
+function closestDistance(aspect: number) {
+  return CLOSEST_VIEW / 2 / (HALF_HEIGHT * Math.min(1, aspect))
 }
 
 /**
@@ -111,12 +131,28 @@ function fitDepth(camera: THREE.PerspectiveCamera, distance: number) {
 
 /**
  * Nearly isometric camera on the room: the visitor may turn a little and
- * zoom in, never pan or look behind a wall. A click on the monitor carries
- * the camera to the seat; the controls rest until it is back.
+ * zoom in toward the pointer or the pinch; once zoomed in, a drag moves
+ * the view across the room, never out of it (see roam.ts). A double tap
+ * or double click goes back to the room shot. A click on the monitor
+ * carries the camera to the seat; the controls rest until it is back.
  */
 export function CameraRig() {
-  const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera
+  const [orbit] = useState(() => {
+    const orbit = new OrbitControls(camera)
+    orbit.target.copy(TARGET)
+    orbit.zoomToCursor = true
+    orbit.enableDamping = true
+    orbit.dampingFactor = 0.08
+    orbit.rotateSpeed = 0.5
+    orbit.zoomSpeed = 0.8
+    orbit.minAzimuthAngle = BASE_AZIMUTH - 0.38
+    orbit.maxAzimuthAngle = BASE_AZIMUTH + 0.38
+    orbit.minPolarAngle = 0.78
+    orbit.maxPolarAngle = 1.18
+    return orbit
+  })
+  const controls = useRef(orbit)
   const size = useThree((state) => state.size)
   const { focus, progress } = useView()
   const aspect = size.width / size.height
@@ -126,11 +162,29 @@ export function CameraRig() {
   const move = useRef<{ from: number; to: number; start: number; seconds: number } | null>(null)
   // Where the camera went from the room, to come back from there.
   const away = useRef<Exclude<Focus, 'room'>>('desk')
+  // Back to the room shot, from where the double tap found the camera.
+  const reset = useRef<{
+    target: THREE.Vector3
+    direction: THREE.Vector3
+    distance: number
+    start: number
+  } | null>(null)
+  // Where the controls listen: the element the scene's events are connected to.
+  const surface = useThree((state) => (state.events.connected as HTMLElement | undefined) ?? state.gl.domElement)
+  useEffect(() => {
+    orbit.connect(surface)
+    return () => orbit.disconnect()
+  }, [orbit, surface])
+  useEffect(() => () => orbit.dispose(), [orbit])
+  const inRoom = useRef(true)
+  useEffect(() => {
+    inRoom.current = focus === 'room'
+  }, [focus])
 
   // Fit the room on load and on resize, keeping the visitor's angle.
   useEffect(() => {
     if (controls.current) {
-      controls.current.minDistance = fit * 0.32
+      controls.current.minDistance = Math.min(closestDistance(aspect), fit * 0.32)
       controls.current.maxDistance = fit * 1.15
     }
     if (progress.current > 0 || move.current) return
@@ -141,13 +195,86 @@ export function CameraRig() {
     camera.fov = ROOM_FOV
     camera.updateProjectionMatrix()
     controls.current?.update()
-  }, [camera, fit, progress])
+  }, [camera, fit, aspect, progress])
+
+  // A double tap or a double click: back to the room shot. A drag or a
+  // pinch that ends on an object does not click it.
+  useEffect(() => {
+    const element = surface
+    const down = new Map<number, { x: number; y: number; time: number }>()
+    let pointers = 0
+    let pinched = false
+    let dragged = false
+    let last: { x: number; y: number; time: number } | null = null
+    const onDown = (event: PointerEvent) => {
+      pointers++
+      if (pointers === 1) pinched = false
+      // A pinch is no tap.
+      if (pointers > 1) {
+        pinched = true
+        last = null
+      }
+      down.set(event.pointerId, { x: event.clientX, y: event.clientY, time: event.timeStamp })
+    }
+    const onUp = (event: PointerEvent) => {
+      pointers = Math.max(0, pointers - 1)
+      const start = down.get(event.pointerId)
+      down.delete(event.pointerId)
+      if (!start) return
+      const still = Math.hypot(event.clientX - start.x, event.clientY - start.y) < 10
+      dragged = !still || pinched
+      if (dragged || event.timeStamp - start.time > 300) {
+        last = null
+        return
+      }
+      const tap = { x: event.clientX, y: event.clientY, time: event.timeStamp }
+      const twice =
+        last &&
+        tap.time - last.time < DOUBLE_TAP_MS &&
+        Math.hypot(tap.x - last.x, tap.y - last.y) < DOUBLE_TAP_PX
+      last = twice ? null : tap
+      if (!twice || !inRoom.current || move.current || !controls.current) return
+      reset.current = {
+        target: controls.current.target.clone(),
+        direction: camera.position.clone().sub(controls.current.target).normalize(),
+        distance: camera.position.distanceTo(controls.current.target),
+        start: performance.now(),
+      }
+      controls.current.enabled = false
+    }
+    const onCancel = (event: PointerEvent) => {
+      pointers = Math.max(0, pointers - 1)
+      down.delete(event.pointerId)
+      last = null
+    }
+    // Caught before the scene's own handlers see it.
+    const onClick = (event: MouseEvent) => {
+      if (!dragged) return
+      dragged = false
+      event.stopImmediatePropagation()
+    }
+    element.addEventListener('pointerdown', onDown)
+    element.addEventListener('pointerup', onUp)
+    element.addEventListener('pointercancel', onCancel)
+    element.addEventListener('click', onClick, true)
+    return () => {
+      element.removeEventListener('pointerdown', onDown)
+      element.removeEventListener('pointerup', onUp)
+      element.removeEventListener('pointercancel', onCancel)
+      element.removeEventListener('click', onClick, true)
+    }
+  }, [surface, camera])
 
   useEffect(() => {
     // Already in the room: nothing to play.
     const going = focus !== 'room'
     if (!going && progress.current === 0 && !move.current) return
     if (going) away.current = focus
+    if (going && reset.current && controls.current) {
+      // Leaving mid-way back to the room shot: leave from where the camera is.
+      reset.current = null
+      controls.current.enabled = true
+    }
     if (going && progress.current === 0 && controls.current) room.current = shotOf(camera, controls.current.target)
     if (controls.current) controls.current.enabled = false
     move.current = {
@@ -160,8 +287,44 @@ export function CameraRig() {
 
   useFrame(() => {
     const m = move.current
+    const c = controls.current
+    if (c.enabled) c.update()
+    if (!m && reset.current && c) {
+      const r = reset.current
+      const t = Math.min(1, (performance.now() - r.start) / (RESET_SECONDS * 1000))
+      const e = easeInOut(t)
+      const direction = r.direction.clone().lerp(ROOM_DIRECTION, e).normalize()
+      c.target.copy(r.target).lerp(TARGET, e)
+      const distance = Math.exp(THREE.MathUtils.lerp(Math.log(r.distance), Math.log(fit), e))
+      camera.position.copy(c.target).addScaledVector(direction, distance)
+      camera.lookAt(c.target)
+      if (t === 1) {
+        reset.current = null
+        c.enabled = true
+        c.update()
+      }
+    }
     if (!m) {
-      fitDepth(camera, camera.position.distanceTo(controls.current?.target ?? TARGET))
+      if (c.enabled) {
+        // Once the controls have moved: keep the view on the room.
+        ontoPlane(c.target, camera.position, TARGET, ROOM_DIRECTION)
+        const moved = clampTarget(c.target, {
+          center: TARGET,
+          direction: ROOM_DIRECTION,
+          outline: OUTLINE,
+          distance: camera.position.distanceTo(c.target),
+          fit,
+          halfHeight: HALF_HEIGHT,
+          aspect,
+        })
+        camera.position.add(moved)
+        const distance = camera.position.distanceTo(c.target)
+        // Zoomed in, a drag moves the view; from the room shot, it turns it.
+        const drag = distance < fit * DRAG_MOVES_BELOW && freedomAt(distance, fit) > 0
+        c.touches.ONE = drag ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE
+        c.mouseButtons.LEFT = drag ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE
+      }
+      fitDepth(camera, camera.position.distanceTo(c.target))
       return
     }
     const roomShot = room.current ?? { ...shotOf(camera, TARGET), fov: ROOM_FOV, distance: fit }
@@ -191,19 +354,5 @@ export function CameraRig() {
     }
   })
 
-  return (
-    <OrbitControls
-      ref={controls}
-      target={TARGET}
-      enablePan={false}
-      enableDamping
-      dampingFactor={0.08}
-      rotateSpeed={0.5}
-      zoomSpeed={0.8}
-      minAzimuthAngle={BASE_AZIMUTH - 0.38}
-      maxAzimuthAngle={BASE_AZIMUTH + 0.38}
-      minPolarAngle={0.78}
-      maxPolarAngle={1.18}
-    />
-  )
+  return null
 }
