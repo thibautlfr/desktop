@@ -6,7 +6,7 @@ The scene follows the real room: when the setup changes in real life, it changes
 
 ## The room
 
-Two walls of the room, seen nearly isometric. On the brick-red desk wall: the desk and everything on it, two skate decks, the floating shelves, the chair, and at the end of the desk a turntable with a crate of my favourite albums. On the sage-green right wall: a canvas painted by my uncle above the radiator, the IKEA VARMBLIXT lamp, a cabinet of the game boxes that shaped me, and the cat tree with my cat on top. Most objects are smooth low-poly volumes built in code with React Three Fiber; the more curved ones are modelled in Blender.
+Two walls of the room, seen nearly isometric. On the brick-red desk wall: the desk and everything on it, two skate decks, the floating shelves, the chair, and at the end of the desk a turntable with a crate of my favourite albums, the IKEA VARMBLIXT lamp on the wall above it. On the sage-green right wall: a canvas painted by my uncle above the radiator, a Gentle Mates flag, a cabinet of the game boxes that shaped me, and the cat tree with my cat on top. Most objects are smooth low-poly volumes built in code with React Three Fiber; the more curved ones are modelled in Blender.
 
 What can be used:
 
@@ -68,7 +68,7 @@ These images belong to their owners and are not covered by the licence: see `LIC
 
 The room's light is computed in Blender (Cycles) and stored in lightmaps, as in [Three.js Journey](https://threejs-journey.com/): soft shadows, contact shadows, light bouncing off the coloured walls. The lightmaps hold light only, no colour, so the palettes still work on the baked room.
 
-The room is shown by day or at night: it follows the visitor's system theme (dark is night) until they pick one with the switch on the title; `?light=day` or `?light=night` forces one. The light is baked in four layers on the same UVs: the sun and the sky (`light-sun.webp`), the desk (`light-desk.webp`: the screen, the LED strips behind the desk, in the game cabinet and over the painting), the lightbar (`light-lightbar.webp`) and the VARMBLIXT on the right wall (`light-lamp.webp`). The page adds them up (`src/light/light.ts`): by day the sun at full and the lamps faint; at night a faint blue moonlight and the lamps strong. A click on the lightbar's knob or on the VARMBLIXT switches that lamp, its layer fading out or in.
+The room is shown by day or at night: it follows the visitor's system theme (dark is night) until they pick one with the switch on the title; `?light=day` or `?light=night` forces one. The light is baked in four layers on the same UVs: the sun and the sky (`light-sun.webp`), the desk (`light-desk.webp`: the screen, the LED strips behind the desk, in the game cabinet and over the painting), the lightbar (`light-lightbar.webp`) and the VARMBLIXT over the turntable (`light-lamp.webp`). The page adds them up (`src/light/light.ts`): by day the sun at full and the lamps faint; at night a faint blue moonlight and the lamps strong. A click on the lightbar's knob or on the VARMBLIXT switches that lamp, its layer fading out or in.
 
 ```bash
 pnpm bake

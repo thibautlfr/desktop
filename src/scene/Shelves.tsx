@@ -172,10 +172,10 @@ export function Shelves() {
   const c = DESK.centerX
   return (
     <group>
-      <Shelf x={c - 0.12} y={1.72} length={0.44}>
+      <Shelf x={c - 0.12} y={1.63} length={0.44}>
         <Porsche />
       </Shelf>
-      <Shelf x={c + 0.72} y={1.62} length={0.44}>
+      <Shelf x={c + 0.72} y={1.72} length={0.44}>
         <RosesCanTiplouf />
       </Shelf>
     </group>

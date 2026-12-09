@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { TurntableSound } from '../audio/turntable'
 import { previewUrl } from '../data/deezer'
 import { RECORDS, type Track } from '../data/records'
 
@@ -34,6 +35,10 @@ const PlayerContext = createContext<PlayerState | null>(null)
 /** Deezer's previews last 30 s: a record Deezer gave no sound for turns as long. */
 const PREVIEW_SECONDS = 30
 
+/** Seconds the music takes to fade when the record is put away, and at the end of the preview. */
+const FADE_STOP = 0.8
+const FADE_END = 3
+
 /** A short silent WAV, played within the click so Safari lets the preview play later. */
 function silence() {
   const samples = 800
@@ -62,6 +67,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [hovered, setHovered] = useState<number | null>(null)
   const [status, setStatus] = useState<Status>('idle')
   const audio = useRef<HTMLAudioElement | null>(null)
+  /** The record player the preview sounds through, and its noises. */
+  const sound = useRef<TurntableSound | null>(null)
+  /** The preview waiting for the lead-in groove. */
+  const pending = useRef<number | undefined>(undefined)
+  /** The preview fading out, paused once silent. */
+  const fading = useRef<number | undefined>(undefined)
   const silent = useRef<string | null>(null)
   /** The preview of the chosen record, once Deezer has signed it. */
   const preview = useRef<{ index: number; url: string } | null>(null)
@@ -78,10 +89,25 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!audio.current) {
       audio.current = new Audio()
       audio.current.preload = 'auto'
-      audio.current.volume = 0.8
+      sound.current = new TurntableSound(audio.current)
     }
     return audio.current
   }, [])
+
+  /** Fades the preview out, then pauses it, unless another one has started meanwhile. */
+  const fadeOut = useCallback(
+    (seconds: number) => {
+      const player = element()
+      const wait = sound.current?.fadeOut(seconds) ?? 0
+      window.clearTimeout(fading.current)
+      if (!wait) return player.pause()
+      const url = player.src
+      fading.current = window.setTimeout(() => {
+        if (player.src === url) player.pause()
+      }, wait * 1000)
+    },
+    [element],
+  )
 
   /**
    * Starts the preview when both the stylus is down and Deezer has answered.
@@ -95,9 +121,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       return
     }
     if (preview.current?.index !== index) return
+    const url = preview.current.url
+    // The stylus has just landed: the lead-in groove crackles a moment first.
+    const wait = sound.current?.leadIn() ?? 0
+    if (wait > 0) {
+      window.clearTimeout(pending.current)
+      pending.current = window.setTimeout(start, wait * 1000)
+      return
+    }
     const player = element()
-    player.src = preview.current.url
+    window.clearTimeout(fading.current)
+    player.src = url
     player.currentTime = 0
+    sound.current?.fadeIn()
     player.play().then(
       () => chosenRef.current === index && setStatus('playing'),
       () => {
@@ -112,7 +148,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const choose = useCallback(
     (index: number | null) => {
       const player = element()
-      player.pause()
+      // A preview playing fades out; the element, started in an earlier click, needs no new one.
+      const playing = !player.paused && player.src !== silent.current
+      if (playing) fadeOut(FADE_STOP)
+      else player.pause()
+      window.clearTimeout(pending.current)
       chosenRef.current = index
       preview.current = null
       failed.current = null
@@ -121,8 +161,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (index === null) {
         setTrack(null)
         setStatus('idle')
+        sound.current?.rest()
         return
       }
+      // Within the click: browsers only let the sound start there.
+      sound.current?.wake()
       const { tracks } = RECORDS[index]
       const fresh = tracks.length > 1 ? tracks.filter((t) => t.id !== last.current.get(index)) : tracks
       const drawn = fresh[Math.floor(Math.random() * fresh.length)]
@@ -130,9 +173,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setTrack(drawn)
       setStatus('loading')
       // Within the click: Safari only lets a page play sound it started there.
-      silent.current ??= silence()
-      player.src = silent.current
-      player.play().catch(() => {})
+      if (!playing) {
+        silent.current ??= silence()
+        player.src = silent.current
+        player.play().catch(() => {})
+      }
       previewUrl(drawn.id).then(
         (url) => {
           if (chosenRef.current !== index) return
@@ -147,7 +192,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         },
       )
     },
-    [element, start],
+    [element, start, fadeOut],
   )
 
   // A silent record goes back to the crate after a preview's length.
@@ -160,6 +205,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const stylus = useCallback(
     (index: number | null) => {
       down.current = index
+      if (index === null) sound.current?.stylusUp()
+      else sound.current?.stylusDown()
       start()
     },
     [start],
@@ -171,14 +218,31 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const ended = () => {
       if (player.src !== silent.current) choose(null)
     }
+    // The last seconds of the preview fade out, rather than stop dead.
+    let ending = false
+    const time = () => {
+      if (player.src === silent.current || player.paused) return
+      const left = player.duration - player.currentTime
+      if (!(left <= FADE_END)) {
+        ending = false
+        return
+      }
+      if (ending) return
+      ending = true
+      sound.current?.fadeOut(left)
+    }
+    player.addEventListener('timeupdate', time)
     const hidden = () => {
-      if (document.hidden && chosenRef.current !== null) choose(null)
+      if (!document.hidden) return
+      sound.current?.sleep()
+      if (chosenRef.current !== null) choose(null)
     }
     player.addEventListener('ended', ended)
     document.addEventListener('visibilitychange', hidden)
     window.addEventListener('pagehide', hidden)
     return () => {
       player.removeEventListener('ended', ended)
+      player.removeEventListener('timeupdate', time)
       document.removeEventListener('visibilitychange', hidden)
       window.removeEventListener('pagehide', hidden)
     }

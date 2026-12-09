@@ -7,6 +7,7 @@ import { SceneReady } from './loader/ready'
 import { EXPORTING } from './params'
 import { Experience } from './scene/Experience'
 import { FlatScreen } from './scene/flatScreen'
+import { HintsProvider } from './scene/hints'
 import { PlayerProvider } from './scene/player'
 import { ShelfProvider } from './scene/shelf'
 import { useView, ViewProvider } from './scene/view'
@@ -41,10 +42,12 @@ export default function App() {
         <ViewProvider>
           <PlayerProvider>
             <ShelfProvider>
-              <Stage />
-              <FlatScreen />
-              <Overlay />
-              <Loader />
+              <HintsProvider>
+                <Stage />
+                <FlatScreen />
+                <Overlay />
+                <Loader />
+              </HintsProvider>
             </ShelfProvider>
           </PlayerProvider>
         </ViewProvider>
