@@ -4,11 +4,20 @@ My home office, rebuilt in 3D for the browser. The name plays on both meanings o
 
 The scene follows the real room: when the setup changes in real life, it changes here.
 
-## V0
+## The room
 
-The desk wall and the right wall of the room, seen in isometric view: the desk and everything on it, a canvas painted by his uncle, the floating shelves, the chair, the radiator, three framed album covers and the cat tree with the cat on top. Every object is a smooth low-poly volume built in code with React Three Fiber.
+Two walls of the room, seen nearly isometric. On the brick-red desk wall: the desk and everything on it, two skate decks, the floating shelves, the chair, and at the end of the desk a turntable with a crate of my favourite albums. On the sage-green right wall: a canvas painted by my uncle above the radiator, the IKEA VARMBLIXT lamp, a cabinet of the game boxes that shaped me, and the cat tree with my cat on top. Most objects are smooth low-poly volumes built in code with React Three Fiber; the more curved ones are modelled in Blender.
 
-The room is a colourful cartoon; the interface around it is paper labels held on the scene by masking tape. The default is the Shader palette with the baked light. In development (or with `?settings`), the panel at the bottom right switches palettes and finishes (its × hides it, the S key shows or hides it again), as do `?palette=tomate|shader|framboise|sapin` and `?finish=baked|soft`.
+What can be used:
+
+- the monitor: a click sits you at the desk, in front of my portfolio, live;
+- the crate: hovering flips through the records, a click puts one on the turntable and plays a 30 s Deezer preview;
+- the game cabinet: a click brings the camera in front of it, the arrows go through the boxes;
+- the lightbar's knob and the VARMBLIXT switch their lamp; the switch on the title picks day or night.
+
+On a phone, the crate brings the camera close too, and once seated the portfolio opens flat over the scene.
+
+The room is a colourful cartoon; the interface around it is paper labels held on the scene by masking tape. The default is the Brique palette with the baked light. In development (or with `?settings`), the panel at the bottom right switches palettes and finishes (its × hides it, the S key shows or hides it again), as do `?palette=brique|tomate|shader|framboise|sapin` and `?finish=baked|soft`.
 
 ## Run it
 
@@ -16,6 +25,16 @@ The room is a colourful cartoon; the interface around it is paper labels held on
 pnpm install
 pnpm dev
 ```
+
+## Checks
+
+```bash
+pnpm lint   # oxlint
+pnpm test   # Vitest: the light mix, the game niche, every image of the collections in public/
+pnpm build  # tsc -b (strict), then vite build
+```
+
+`.github/workflows/ci.yml` runs all three on every pull request and every push to `develop`.
 
 ## Deploy
 
@@ -31,7 +50,7 @@ Work goes to `develop`. `main` only receives batches of changes, through a pull 
 pnpm og
 ```
 
-It starts Vite, opens the default view (Shader palette, baked light) in headless Chrome, hides the settings panel and writes the screenshot, scaled down with macOS `sips`. Run it again when the room changes visibly. `CHROME` points elsewhere; `OG_WAIT` (ms, default 10000) gives the portfolio on the monitor more time to load.
+It starts Vite, opens the default view (Brique palette, baked light) in headless Chrome, hides the settings panel and writes the screenshot, scaled down with macOS `sips`. Run it again when the room changes visibly. `CHROME` points elsewhere; `OG_WAIT` (ms, default 10000) gives the portfolio on the monitor more time to load.
 
 ## Album covers, deck graphics and game covers
 
@@ -49,15 +68,15 @@ These images belong to their owners and are not covered by the licence: see `LIC
 
 The room's light is computed in Blender (Cycles) and stored in lightmaps, as in [Three.js Journey](https://threejs-journey.com/): soft shadows, contact shadows, light bouncing off the coloured walls. The lightmaps hold light only, no colour, so the palettes still work on the baked room.
 
-The room is shown by day or at night: it follows the visitor's system theme (dark is night) until they pick one with the switch on the title; `?light=day` or `?light=night` forces one. The light is baked in four layers on the same UVs: the sun and the sky (`light-sun.webp`), the desk (`light-desk.webp`: the screen, the LED strip behind the desk), the lightbar (`light-lightbar.webp`) and the VARMBLIXT on the right wall (`light-lamp.webp`). The page adds them up (`src/light/light.ts`): by day the sun at full and the lamps faint; at night a faint blue moonlight and the lamps strong. A click on the lightbar's knob or on the VARMBLIXT switches that lamp, its layer fading out or in.
+The room is shown by day or at night: it follows the visitor's system theme (dark is night) until they pick one with the switch on the title; `?light=day` or `?light=night` forces one. The light is baked in four layers on the same UVs: the sun and the sky (`light-sun.webp`), the desk (`light-desk.webp`: the screen, the LED strips behind the desk, in the game cabinet and over the painting), the lightbar (`light-lightbar.webp`) and the VARMBLIXT on the right wall (`light-lamp.webp`). The page adds them up (`src/light/light.ts`): by day the sun at full and the lamps faint; at night a faint blue moonlight and the lamps strong. A click on the lightbar's knob or on the VARMBLIXT switches that lamp, its layer fading out or in.
 
 ```bash
 pnpm bake
 ```
 
 1. Vite and headless Chrome open the page with `?bake=export`, which sends every static part, with its transform applied and its role (tint, texture, glow…) as glTF extras, to `bake/scene.glb`.
-2. Blender runs `scripts/bake.py`: it drops the faces the camera can never see, unwraps a second UV set, sets the sun and the sky, then each lamp, bakes direct and indirect diffuse light once for each layer, denoises them and writes `public/bake/room.glb` (Draco) and the four `public/bake/light-*.webp`.
-3. The page draws the baked room from those files, merged by look into a few dozen meshes, and keeps live only what moves (the cat), the lamp's glass and the portfolio on the monitor.
+2. Blender runs `scripts/bake.py`: it drops the faces the camera can never see, unwraps a second UV set, sets the sun and the sky, then each lamp, bakes direct and indirect diffuse light once for each layer, denoises them and writes `public/bake/room.glb` (Draco, without normals: the page draws it unlit) and the four `public/bake/light-*.webp`.
+3. The page draws the baked room from those files, merged by look into a few dozen meshes, and keeps live only what moves (the cat, the records, the game boxes), the small objects on the cabinet, the lamp's glass and the portfolio on the monitor. `index.html` preloads these files, so they download while the script does.
 
 Bake once a change is decided, not to try one out: try it in the soft render (`?finish=soft`), which updates at once. On an M1 Pro, `pnpm bake --quick` bakes at 1024 px and 32 samples in about 30 s, enough to check a change in the room; `pnpm bake --draft` at 2048 px and 128 samples in about 2 min 20, to look closely; `pnpm bake` at full quality (4096 px, 512 samples, about four minutes) before publishing. Blender is skipped when the exported room, `scripts/bake.py`, the quality and the files it wrote are the same as at the last bake (`bake/stamp.json`; `--force` bakes anyway): the cat holds still during the export so the same room exports the same file. It bakes on the GPU only, so the Mac stays usable. It needs Blender 5.1 (`BLENDER` to point elsewhere) and Chrome (`CHROME`); `BAKE_SIZE` and `BAKE_SAMPLES` override the quality.
 
@@ -76,22 +95,32 @@ Each material is named after a palette role or a hex colour, so `<Model>` dresse
 
 ## Stack
 
-Vite, React, TypeScript, [React Three Fiber](https://r3f.docs.pmnd.rs/) and [drei](https://drei.docs.pmnd.rs/). An orthographic camera for the isometric view, a light rounded box of its own for the rounded corners, drei `<Html transform>` with an iframe for the live portfolio on the monitor.
+Vite, React, TypeScript, [React Three Fiber](https://r3f.docs.pmnd.rs/) and [drei](https://drei.docs.pmnd.rs/). A perspective camera with a long lens (12°) for the nearly isometric view, a light rounded box of its own for the rounded corners, drei `<Html transform>` with an iframe for the live portfolio on the monitor.
 
-| Path                     | What                                                                  |
-| ------------------------ | --------------------------------------------------------------------- |
-| `src/theme/themes.ts`    | The palettes (colour by role), the two finishes and their lighting    |
-| `src/scene/Part.tsx`     | One piece of the room, dressed by the current style                   |
-| `src/scene/dims.ts`      | The room's measurements, in metres                                    |
-| `src/scene/*.tsx`        | The room, the desk, the setup, the shelves, the chair, the right wall |
-| `src/scene/textures.ts`  | Canvas textures drawn at load (the mat, the prints, the game boxes); image files for the covers, decks and painting         |
-| `src/scene/Model.tsx`    | An object modelled in Blender, dressed like a part                    |
-| `src/scene/SetAside.tsx` | Real objects not drawn for now (headset, 3DS, notebook, controller)   |
-| `src/bake/`              | The export to Blender and the baked room                              |
-| `scripts/bake.mjs`       | `pnpm bake`: export from the browser, then Blender                    |
-| `scripts/bake.py`        | The Blender side: unwrap, light, bake, denoise, export                |
-| `scripts/models/`        | `pnpm model <name>`: the objects modelled in Blender                  |
-| `scripts/images.mjs`     | `pnpm images`: the album covers, deck graphics and game covers        |
+| Path                        | What                                                                       |
+| --------------------------- | -------------------------------------------------------------------------- |
+| `src/App.tsx`               | The canvas, the providers and the labels over it                           |
+| `src/params.ts`             | What the address asks for (`?palette=`, `?finish=`, `?light=`, `?settings`) |
+| `src/ui/`                   | The paper labels: the title and its day/night switch, the record and game labels, the settings |
+| `src/loader/`               | The loader: the title label taped on letter by letter                      |
+| `src/theme/themes.ts`       | The palettes (colour by role), the two finishes and their lighting         |
+| `src/light/`                | Day or night, the lamp switches, the weight of each baked layer            |
+| `src/data/`                 | The records, the games, the skate decks; Deezer previews                   |
+| `src/scene/Experience.tsx`  | The scene: the room, its objects, the lights, the camera                   |
+| `src/scene/CameraRig.tsx`   | The camera: the overview, seated at the desk, the crate, the cabinet       |
+| `src/scene/Part.tsx`        | One piece of the room, dressed by the current style                        |
+| `src/scene/dims.ts`         | The room's measurements, in metres                                         |
+| `src/scene/*.tsx`           | The room, the desk and its setup, the monitor, the shelves, the chair, the right wall |
+| `src/scene/cabinet/`        | The game cabinet: where each box sits, the niche, the objects on top       |
+| `src/scene/textures/`       | Canvas textures drawn at load (the laptop, the spines, the cabinet's objects); image files for the covers, decks, painting, mat and worktop |
+| `src/scene/Model.tsx`       | An object modelled in Blender, dressed like a part                         |
+| `src/scene/SetAside.tsx`    | Real objects not drawn for now (headset, 3DS, notebook, controller, cans)  |
+| `src/bake/`                 | The export to Blender and the baked room                                   |
+| `scripts/bake.mjs`          | `pnpm bake`: export from the browser, then Blender                         |
+| `scripts/bake.py`           | The Blender side: unwrap, light, bake, denoise, export                     |
+| `scripts/models/`           | `pnpm model <name>`: the objects modelled in Blender                       |
+| `scripts/images.mjs`        | `pnpm images`: the album covers, deck graphics and game covers             |
+| `scripts/og.mjs`            | `pnpm og`: the link preview image                                          |
 
 ## Licence
 
