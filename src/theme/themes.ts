@@ -30,7 +30,7 @@ export interface Palette {
   screenOff: string
   screenGlow: string
   lightbarGlow: string
-  /** The IKEA VARMBLIXT on the right wall: lit orange glass. */
+  /** The IKEA VARMBLIXT over the turntable: lit orange glass. */
   lampGlow: string
   /** The LED strip on the back edge of the desk. */
   ledGlow: string

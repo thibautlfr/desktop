@@ -5,6 +5,7 @@ import { Chair } from './Chair'
 import { Desk } from './Desk'
 import { DeskSetup } from './DeskSetup'
 import { Effects } from './Effects'
+import { Flag } from './Flag'
 import { GameCabinet } from './cabinet/GameCabinet'
 import { HintsDriver } from './hints'
 import { Lamps } from './Lamps'
@@ -30,6 +31,7 @@ export function Experience() {
       <Shelves />
       <SkateDecks />
       <Painting />
+      <Flag />
       <Chair />
       <RightWall />
       <GameCabinet />

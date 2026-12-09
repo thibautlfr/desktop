@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useLight } from '../light/LightContext'
 import type { Switches } from '../light/light'
-import { BACK, DESK, RIGHT, VARMBLIXT } from './dims'
+import { BACK, DESK, VARMBLIXT } from './dims'
 import { Hint, useHintTarget } from './hints'
 import { Live, Part } from './Part'
 
@@ -60,8 +60,8 @@ function Varmblixt() {
   const handlers = useSwitch('lamp')
   const glow = switches.lamp ? (mix.night ? 0.93 : 0.22) : 0
   return (
-    // The lamp's axis (the lathe's y) points out of the wall, toward -x.
-    <group position={[RIGHT, VARMBLIXT.y, VARMBLIXT.z]} rotation={[0, 0, Math.PI / 2]}>
+    // The lamp's axis (the lathe's y) points out of the desk wall, toward +z.
+    <group position={[VARMBLIXT.x, VARMBLIXT.y, BACK]} rotation={[Math.PI / 2, 0, 0]}>
       <Part shape={{ cylinder: [0.07, 0.07, 0.008, 32] }} position={[0, 0.004, 0]} tint="metal" />
       <Hint id="lamp">
         <Live>

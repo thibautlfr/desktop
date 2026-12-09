@@ -2,7 +2,7 @@ import { Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
 import { useLight } from '../light/LightContext'
 import { useTheme } from '../theme/ThemeContext'
-import { BACK, DESK, RIGHT, VARMBLIXT } from './dims'
+import { BACK, DESK, VARMBLIXT } from './dims'
 
 /** The live lights: they light what moves over the bake, and the whole room in the soft render. */
 export function Lights() {
@@ -51,7 +51,7 @@ export function Lights() {
         intensity={l.lamp * mix.lamp * mix.night}
         distance={2.4}
         decay={2}
-        position={[RIGHT - 0.25, VARMBLIXT.y, VARMBLIXT.z]}
+        position={[VARMBLIXT.x, VARMBLIXT.y, BACK + 0.25]}
       />
       {theme.finish === 'soft' && (
         <pointLight
