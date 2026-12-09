@@ -5,7 +5,7 @@ import { glowColor } from '../light/light'
 import { useLight } from '../light/LightContext'
 import { EXPORTING } from '../params'
 import { useTheme } from '../theme/ThemeContext'
-import type { Palette } from '../theme/themes'
+import { tintColor, type Tint } from '../theme/themes'
 import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { roundedBox } from './roundedBox'
 import { sceneTexture, type TextureKey } from './textures'
@@ -41,8 +41,7 @@ export type Shape =
   /** A flat rounded rectangle facing +z, its UVs spread 0 to 1: the mat's print. */
   | { card: [width: number, height: number, radius: number] }
 
-/** A palette role, or a raw colour for the few one-off cases. */
-export type Tint = keyof Palette | `#${string}`
+export type { Tint }
 
 const geometryCache = new Map<string, THREE.BufferGeometry>()
 
@@ -179,7 +178,7 @@ export interface BakeInfo {
 
 export function useTint(tint: Tint): string {
   const { theme } = useTheme()
-  return tint.startsWith('#') ? tint : (theme.palette[tint as keyof Palette] as string)
+  return tintColor(tint, theme.palette)
 }
 
 interface SurfaceProps {
