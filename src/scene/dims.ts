@@ -62,3 +62,18 @@ export const CRATE = {
   height: 0.17,
   wall: 0.012,
 }
+
+/**
+ * IKEA VARMBLIXT (Sabine Marcelis), table lamp or wall light: a fat
+ * donut of mouth-blown orange glass, Ø 30 cm, 11 cm deep, lit from
+ * inside by an integrated LED (85 lm). Its back is flat on a powder-coated
+ * steel plate; its hole is a shallow dimple, not a hole through.
+ * Source: ikea.com/fr/fr/p/varmblixt-lampe-de-table-applique-led-orange-verre-rond-80499199
+ */
+export const VARMBLIXT = {
+  diameter: 0.3,
+  depth: 0.11,
+  /** On the right wall, between the radiator and the cat tree. */
+  y: 1.5,
+  z: 0.42,
+}

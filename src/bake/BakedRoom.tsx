@@ -6,14 +6,16 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { glowColor, type LightMix } from '../light/light'
 import { useLight } from '../light/LightContext'
 import { useTheme } from '../theme/ThemeContext'
-import type { Palette } from '../theme/themes'
-import type { Tint } from '../scene/Part'
+import { tintColor, type Tint } from '../theme/themes'
 import { sceneTexture, type TextureKey } from '../scene/textures'
 
 const ROOM = '/bake/room.glb'
 /** The Draco decoder, served from public/draco (copied from three). */
 const DRACO = '/draco/'
-/** The light layers of the bake (scripts/bake.py). */
+/**
+ * The light layers of the bake (scripts/bake.py). index.html preloads
+ * them, the room and the Draco decoder: keep its list in step.
+ */
 const MAPS = ['sun', 'desk', 'lightbar', 'lamp'].map((layer) => `/bake/light-${layer}.webp`)
 
 /** The bake stores light divided by this, to fit brighter than white in 8 bits. */
@@ -28,10 +30,6 @@ interface Extras {
 interface Batch {
   extras: Extras
   geometry: THREE.BufferGeometry
-}
-
-function colorOf(tint: Tint, palette: Palette) {
-  return tint.startsWith('#') ? tint : (palette[tint as keyof Palette] as string)
 }
 
 /**
@@ -102,15 +100,15 @@ const FADE = 0.35
 
 /** Eases the shared uniforms toward the mix every frame. */
 function useLayerFade(mix: LightMix) {
-  const target = useRef({ sun: new THREE.Color(), weights: new THREE.Vector3() })
-  target.current.sun.copy(mix.sun)
-  target.current.weights.set(mix.desk, mix.lightbar, mix.lamp)
+  const target = useMemo(() => ({ sun: new THREE.Color(), weights: new THREE.Vector3() }), [])
   const started = useRef(false)
   useFrame((_, delta) => {
+    target.sun.copy(mix.sun)
+    target.weights.set(mix.desk, mix.lightbar, mix.lamp)
     const t = started.current ? 1 - Math.exp(-delta / (FADE / 3)) : 1
     started.current = true
-    layers.sunTint.value.lerp(target.current.sun, t)
-    layers.weights.value.lerp(target.current.weights, t)
+    layers.sunTint.value.lerp(target.sun, t)
+    layers.weights.value.lerp(target.weights, t)
   })
 }
 
@@ -146,7 +144,7 @@ export function BakedRoom() {
     <group>
       {batches.map(({ extras, geometry }, i) => {
         const map = extras.map ? sceneTexture(extras.map, theme.palette) : null
-        const base = map ? '#ffffff' : colorOf(extras.tint, theme.palette)
+        const base = map ? '#ffffff' : tintColor(extras.tint, theme.palette)
         const color = extras.glow ? glowColor(extras.tint, base, mix) : base
         return (
           <mesh key={i} geometry={geometry}>

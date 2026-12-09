@@ -3,8 +3,9 @@ import * as THREE from 'three'
 import type { ThreeElements } from '@react-three/fiber'
 import { glowColor } from '../light/light'
 import { useLight } from '../light/LightContext'
+import { EXPORTING } from '../params'
 import { useTheme } from '../theme/ThemeContext'
-import type { Palette } from '../theme/themes'
+import { tintColor, type Tint } from '../theme/themes'
 import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { roundedBox } from './roundedBox'
 import { sceneTexture, type TextureKey } from './textures'
@@ -40,8 +41,7 @@ export type Shape =
   /** A flat rounded rectangle facing +z, its UVs spread 0 to 1: the mat's print. */
   | { card: [width: number, height: number, radius: number] }
 
-/** A palette role, or a raw colour for the few one-off cases. */
-export type Tint = keyof Palette | `#${string}`
+export type { Tint }
 
 const geometryCache = new Map<string, THREE.BufferGeometry>()
 
@@ -156,8 +156,6 @@ function geometryFor(shape: Shape): THREE.BufferGeometry {
  */
 const LiveContext = createContext(false)
 
-/** `pnpm bake` is exporting the room: everything holds still. */
-export const EXPORTING = new URLSearchParams(window.location.search).get('bake') === 'export'
 
 export function Live({ children }: { children: ReactNode }) {
   return <LiveContext.Provider value>{children}</LiveContext.Provider>
@@ -180,7 +178,7 @@ export interface BakeInfo {
 
 export function useTint(tint: Tint): string {
   const { theme } = useTheme()
-  return tint.startsWith('#') ? tint : (theme.palette[tint as keyof Palette] as string)
+  return tintColor(tint, theme.palette)
 }
 
 interface SurfaceProps {
@@ -233,12 +231,15 @@ export const Part = forwardRef<THREE.Mesh, PartProps>(function Part(
   const tinted = useTint(tint)
   // The export hands Blender the lamps at full: it bakes them lit.
   const color = glow && !EXPORTING ? glowColor(tint, tinted, mix) : tinted
-  const geometry = useMemo(() => geometryFor(shape), [shape])
+  // Baked: the room is drawn from the bake file, only what moves stays.
+  const hidden = theme.finish === 'baked' && !live
+  const geometry = useMemo(() => (hidden ? null : geometryFor(shape)), [hidden, shape])
+  // Asked for even when hidden: the bake draws the same textures, and the
+  // loader counts their images from here.
   const texture = map ? sceneTexture(map, theme.palette) : null
   const bake: BakeInfo = { tint, map, glow, live, cull }
 
-  // Baked: the room is drawn from the bake file, only what moves stays.
-  if (theme.finish === 'baked' && !live) return null
+  if (!geometry) return null
 
   return (
     <mesh ref={ref} geometry={geometry} castShadow={!glow} receiveShadow userData={{ bake }} {...props}>

@@ -570,7 +570,9 @@ bpy.ops.export_scene.gltf(
     export_extras=True,
     export_materials="NONE",
     export_texcoords=True,
-    export_normals=True,
+    # No normals: the page draws the baked room unlit (BakedRoom.tsx), its
+    # light all in the lightmaps.
+    export_normals=False,
     export_yup=True,
     # Draco: a quarter of the size. 14 bits on UVs keeps each lightmap
     # coordinate within a fraction of a texel at 4096 px.

@@ -1,11 +1,14 @@
 // Fetches the few third-party images the room shows into public/, so the
 // page does not depend on other sites to dress it:
 //   - the album covers of the vinyl crate, from Deezer's image CDN
-//     (src/data/records.ts) → public/covers/<deezer album id>.jpg
+//     (src/data/records.ts) → public/covers/<deezer album id>.webp
 //   - the skate deck graphics, from each maker's flat render, cropped to
-//     the deck (src/data/decks.ts) → public/decks/<model>.jpg
+//     the deck (src/data/decks.ts) → public/decks/<model>.webp
 //   - the game box covers, from scans of the real boxes, cropped to the
-//     insert (src/data/games.ts) → public/games/<id>.jpg
+//     insert (src/data/games.ts) → public/games/<id>.webp
+// WebP at quality 80: a third lighter than the JPEGs they replaced, with no
+// difference to see in the room, even up close (compared on 2026-12-09).
+// Needs ffmpeg and cwebp (brew install ffmpeg webp).
 // Run it again after adding an album, a deck or a game: pnpm images
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
@@ -18,6 +21,11 @@ import { CASES, GAMES } from '../src/data/games.ts'
 const root = new URL('..', import.meta.url).pathname
 const scratch = mkdtempSync(join(tmpdir(), 'desktop-images-'))
 
+/** Encodes an image (JPEG or PNG) as the WebP the page loads. */
+function webp(input, output) {
+  execFileSync('cwebp', ['-quiet', '-q', '80', '-m', '6', '-sharp_yuv', '-metadata', 'none', input, '-o', output])
+}
+
 async function download(url) {
   const response = await fetch(url)
   if (!response.ok) throw new Error(`${url}: ${response.status}`)
@@ -27,7 +35,9 @@ async function download(url) {
 mkdirSync(join(root, 'public/covers'), { recursive: true })
 for (const record of RECORDS) {
   const url = `https://cdn-images.dzcdn.net/images/cover/${record.cover}/500x500-000000-80-0-0.jpg`
-  writeFileSync(join(root, 'public/covers', `${record.deezer}.jpg`), await download(url))
+  const source = join(scratch, `${record.deezer}.jpg`)
+  writeFileSync(source, await download(url))
+  webp(source, join(root, 'public/covers', `${record.deezer}.webp`))
   console.log(`cover  ${record.artist}, ${record.title}`)
 }
 
@@ -46,9 +56,9 @@ for (const deck of DECKS) {
   execFileSync('ffmpeg', [
     '-loglevel', 'error', '-y', '-i', source,
     '-vf', `crop=${crop},scale=512:2048:flags=lanczos`,
-    '-q:v', '3',
-    join(root, 'public/decks', `${deck.model}.jpg`),
+    `${source}.png`,
   ])
+  webp(`${source}.png`, join(root, 'public/decks', `${deck.model}.webp`))
   console.log(`deck   ${deck.maker}, ${deck.name}`)
 }
 
@@ -72,8 +82,8 @@ for (const game of GAMES) {
   execFileSync('ffmpeg', [
     '-loglevel', 'error', '-y', '-i', source,
     '-vf', filters.join(','),
-    '-q:v', '3',
-    join(root, 'public/games', `${game.id}.jpg`),
+    `${source}.png`,
   ])
+  webp(`${source}.png`, join(root, 'public/games', `${game.id}.webp`))
   console.log(`game   ${game.title}`)
 }

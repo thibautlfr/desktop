@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="fr" class="is-loading is-room-hidden">
+<html lang="en" class="is-loading is-room-hidden">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Le bureau de Thibaut Lefrançois recréé en 3D, son portfolio en direct à l'écran."
+      content="Thibaut Lefrançois’s home office rebuilt in 3D, his portfolio live on the monitor."
     />
     <title>desktop · Thibaut Lefrançois</title>
     <link rel="canonical" href="https://desktop.thibaut-lefrancois.com/" />
@@ -15,13 +15,13 @@
 
     <!-- Link previews: public/og.jpg is rendered from the scene by `pnpm og`. -->
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale" content="en_GB" />
     <meta property="og:site_name" content="Thibaut Lefrançois" />
     <meta property="og:url" content="https://desktop.thibaut-lefrancois.com/" />
     <meta property="og:title" content="desktop · Thibaut Lefrançois" />
     <meta
       property="og:description"
-      content="Le bureau de Thibaut Lefrançois recréé en 3D, son portfolio en direct à l'écran."
+      content="Thibaut Lefrançois’s home office rebuilt in 3D, his portfolio live on the monitor."
     />
     <meta property="og:image" content="https://desktop.thibaut-lefrancois.com/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -29,10 +29,24 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Une pièce en 3D vue du dessus, murs brique et vert sauge : un bureau avec ordinateur, écran et platine vinyle, une chaise blanche, un tableau de skate peint à la main, des étagères, un radiateur, deux planches de skate, un petit meuble corail rempli de boitiers de jeux vidéo, une lampe orange en forme de donut et un arbre à chat avec un chat noir."
+      content="A 3D room seen from above, with brick and sage green walls: a desk with a computer, a monitor and a record player, a white chair, a hand-painted skate canvas, shelves, a radiator, two skateboard decks, a small coral cabinet full of video game boxes, an orange donut-shaped lamp and a cat tree with a black cat."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@thibautlfr" />
+
+    <!-- The baked room (src/bake/BakedRoom.tsx), fetched while the script
+         still downloads instead of after it has run. crossorigin matches the
+         way three's loaders ask for them, or the browser fetches them twice.
+         High priority: the covers and game boxes the scene asks for next
+         would otherwise share the bandwidth with the room, whose Draco
+         decoding then waits for its last byte. -->
+    <link rel="preload" href="/bake/room.glb" as="fetch" crossorigin fetchpriority="high" />
+    <link rel="preload" href="/draco/draco_wasm_wrapper.js" as="fetch" crossorigin fetchpriority="high" />
+    <link rel="preload" href="/draco/draco_decoder.wasm" as="fetch" crossorigin fetchpriority="high" />
+    <link rel="preload" href="/bake/light-sun.webp" as="image" crossorigin fetchpriority="high" />
+    <link rel="preload" href="/bake/light-desk.webp" as="image" crossorigin fetchpriority="high" />
+    <link rel="preload" href="/bake/light-lightbar.webp" as="image" crossorigin fetchpriority="high" />
+    <link rel="preload" href="/bake/light-lamp.webp" as="image" crossorigin fetchpriority="high" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -97,7 +111,7 @@
       id="loader"
       class="title loader loader--loading"
       role="progressbar"
-      aria-label="Chargement de la pièce"
+      aria-label="Loading the room"
       aria-valuemin="0"
       aria-valuemax="100"
       aria-valuenow="0"
@@ -107,43 +121,43 @@
           ><span>d</span><span>e</span><span>s</span><span>k</span><span>t</span><span>o</span><span>p</span></span
         >
       </p>
-      <p class="loader__line" aria-hidden="true">on scotche… <span class="loader__pct">0</span>&nbsp;%</p>
+      <p class="loader__line" aria-hidden="true">taping… <span class="loader__pct">0</span>%</p>
     </div>
     <div id="root"></div>
     <section class="about" aria-labelledby="about-title">
-      <h2 id="about-title">desktop, le bureau de Thibaut Lefrançois en 3D</h2>
+      <h2 id="about-title">desktop, Thibaut Lefrançois’s office in 3D</h2>
       <p>
-        Thibaut Lefrançois est développeur full-stack freelance à La Rochelle. Il construit des
-        plateformes web qui tournent en production, et soigne ce que les gens voient : Java/Kotlin
-        côté serveur, TypeScript, Vue et React côté navigateur.
+        Thibaut Lefrançois is a freelance full-stack developer in La Rochelle, France. He builds web
+        platforms that run in production, and sweats the parts people see: Java/Kotlin on the
+        server, TypeScript, Vue and React in the browser.
       </p>
       <p>
-        desktop recrée son vrai bureau en 3D dans le navigateur, vu du dessus : le bureau et son
-        setup, deux planches de skate au mur (la Sand de Vincent Milou chez Element et Wilfried
-        de Supraw), les étagères, la chaise, le radiateur et au-dessus le tableau que son oncle a
-        peint pour lui (un skateur barbu, Krooked Skateboarding), un meuble de jeux vidéo, une lampe
-        orange et l'arbre à chat, avec son chat noir dessus. Dans le meuble, les boitiers des jeux
-        qui l'ont forgé, de la Wii à la Switch 2, de la DS à la Xbox et au PC : Zelda Twilight
-        Princess, Super Mario Galaxy, Need for Speed Carbon, Ocarina of Time, Pokémon Pokopia et
-        Légendes Z-A, Skate 3, Minecraft, Watch Dogs, Splinter Cell Blacklist, Cyberpunk 2077, Red
-        Dead Redemption II, Forza Horizon 6, Pokémon X, Blanche, Blanche 2 et Platine, Dofus et
-        Project Zomboid ; dessus, son Game Boy en LEGO, un classeur de cartes Pokémon, un bloc
-        d'herbe de Minecraft, une Triforce et le Dofus Émeraude. Un clic sur le meuble rapproche la caméra, et
-        des flèches passent d'un jeu à l'autre. Au bout du bureau, une platine et un bac de vinyles : ses
-        albums préférés, de Laylow, Luther, Josman, Tame Impala, Bigflo et Oli, Orelsan, Luidji, Rilès,
-        Columbine et Yvnnis. Un clic sur un disque le pose sur la platine et joue un extrait de
-        30 secondes depuis Deezer. De jour ou de nuit, au choix ; la nuit, la lightbar, l'écran et
-        les lampes éclairent la pièce, et on les allume ou les éteint d'un clic. Le nom joue sur les deux sens du mot : le meuble et l'écran
-        d'ordinateur, puisque l'écran de la scène affiche son vrai portfolio, en direct. Quand le
-        setup change dans la vraie vie, il change ici.
+        desktop rebuilds his real home office in 3D in the browser, seen from above: the desk and its
+        setup, two skateboard decks on the wall (Vincent Milou’s Sand by Element, and Wilfried by
+        Supraw), the shelves, the chair, the radiator and above it the canvas his uncle painted for
+        him (a bearded skater, Krooked Skateboarding), a video game cabinet, an orange lamp and the
+        cat tree, with his black cat on top. In the cabinet, the boxes of the games that shaped him,
+        from the Wii to the Switch 2, from the DS to the Xbox and the PC: Zelda Twilight Princess,
+        Super Mario Galaxy, Need for Speed Carbon, Ocarina of Time, Pokémon Pokopia and Legends Z-A,
+        Skate 3, Minecraft, Watch Dogs, Splinter Cell Blacklist, Cyberpunk 2077, Red Dead Redemption
+        II, Forza Horizon 6, Pokémon X, White, White 2 and Platinum, Dofus and Project Zomboid; on top,
+        his LEGO Game Boy, a binder of Pokémon cards, a Minecraft grass block, a Triforce and the
+        Emerald Dofus. A click on the cabinet brings the camera closer, and arrows go from one game to
+        the next. At the end of the desk, a turntable and a crate of records: his favourite albums,
+        by Laylow, Luther, Josman, Tame Impala, Bigflo et Oli, Orelsan, Luidji, Rilès, Columbine and
+        Yvnnis. A click on a record puts it on the turntable and plays a 30-second preview from
+        Deezer. Day or night, as you like; at night the lightbar, the monitor and the lamps light the
+        room, and a click switches them on or off. The name plays on both meanings of the word: the
+        piece of furniture and the computer screen, since the monitor in the scene shows his real
+        portfolio, live. When the setup changes in real life, it changes here.
       </p>
       <p>
-        La scène est construite avec React Three Fiber, son éclairage précalculé dans Blender.
+        The scene is built with React Three Fiber, its lighting baked in Blender.
       </p>
-      <noscript><p>La scène 3D demande JavaScript et WebGL.</p></noscript>
+      <noscript><p>The 3D scene needs JavaScript and WebGL.</p></noscript>
       <p>
-        <a href="https://thibaut-lefrancois.com">Le portfolio de Thibaut Lefrançois</a> ·
-        <a href="https://github.com/thibautlfr/desktop">Le code source sur GitHub</a>
+        <a href="https://thibaut-lefrancois.com">Thibaut Lefrançois’s portfolio</a> ·
+        <a href="https://github.com/thibautlfr/desktop">The source code on GitHub</a>
       </p>
     </section>
     <script type="module" src="/src/main.tsx"></script>
