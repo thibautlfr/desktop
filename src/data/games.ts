@@ -137,7 +137,7 @@ export const GAMES: Game[] = [
   },
   {
     id: 'legendes-pokemon-z-a',
-    title: 'Légendes Pokémon : Z-A',
+    title: 'Pokémon Legends: Z-A',
     console: 'switch2',
     cover:
       'https://zone-konsol.com/wp-content/uploads/2026/11/zone-konsol-legendes-pokemon-za-switch2-boite-1200-990x990.png',
@@ -203,7 +203,7 @@ export const GAMES: Game[] = [
   },
   {
     id: 'pokemon-blanche',
-    title: 'Pokémon Version Blanche',
+    title: 'Pokémon White Version',
     console: 'ds',
     cover: TGDB(114995),
     crop: [0.018, 0.02, 0.964, 0.96],
@@ -211,7 +211,7 @@ export const GAMES: Game[] = [
   },
   {
     id: 'pokemon-blanche-2',
-    title: 'Pokémon Version Blanche 2',
+    title: 'Pokémon White Version 2',
     console: 'ds',
     cover: TGDB(118012),
     crop: [0.013, 0.005, 0.975, 0.985],
@@ -219,7 +219,7 @@ export const GAMES: Game[] = [
   },
   {
     id: 'pokemon-platine',
-    title: 'Pokémon Version Platine',
+    title: 'Pokémon Platinum Version',
     console: 'ds',
     cover: 'https://cdn.pokemon-france.com/wp-content/uploads/2009/05/jaquette_platine-300x261.jpg',
     spine: '#ffffff',
