@@ -13,7 +13,7 @@ import { Live, Part } from './Part'
  */
 const CARD = { width: 0.105, height: 0.148, radius: 0.0035, gap: 0.0008 }
 /** The lilac lanyard, printed THREE.JS CONF · PARIS 2026 (textures/badge.ts). */
-const RIBBON = { width: 0.02, tint: '#ac9bef' }
+const RIBBON = { width: 0.02, tint: '#ac9bef' } as const
 /** Half the gap between the two strands where they leave the shelf, and where they meet. */
 const SPREAD = 0.013
 const JOIN = 0.004
