@@ -2,7 +2,8 @@
  * The game boxes in the cabinet on the right wall: games that made
  * Thibaut (listed by him on 2026-12-08), by console. Their front covers
  * are in public/games, fetched and cropped by `pnpm images`: scans of the
- * real box inserts, the French or European edition when one was found.
+ * real box inserts, the French or European edition when one was found,
+ * the English one where the title on the cover differs.
  * Each box is drawn at its real size, in its real plastic (CASES); its
  * spine is drawn by the page from its cover: the console's band, the
  * cover's colours, the title.
@@ -96,6 +97,8 @@ export interface Game {
 }
 
 const TGDB = (id: number) => `https://cdn.thegamesdb.net/images/original/boxart/front/${id}-1.jpg`
+/** GameTDB's scans by region: EN is the UK box, SE the Nordic one (English, PEGI). */
+const GAMETDB_DS = (region: string, id: string) => `https://art.gametdb.com/ds/coverHQ/${region}/${id}.jpg`
 
 /** Shelved by console, in the cabinet's order. */
 export const GAMES: Game[] = [
@@ -139,9 +142,8 @@ export const GAMES: Game[] = [
     id: 'legendes-pokemon-z-a',
     title: 'Pokémon Legends: Z-A',
     console: 'switch2',
-    cover:
-      'https://zone-konsol.com/wp-content/uploads/2026/11/zone-konsol-legendes-pokemon-za-switch2-boite-1200-990x990.png',
-    crop: [198 / 990, 14 / 990, 578 / 990, 962 / 990],
+    cover: 'https://media.johnlewiscontent.com/i/JohnLewis/114308262?fmt=jpg&wid=1600&hei=1600',
+    crop: [507 / 1600, 489 / 1600, 586 / 1600, 946 / 1600],
     spine: '#1e2140',
   },
   { id: 'skate-3', title: 'Skate 3', console: 'xbox360', cover: TGDB(8306), spine: '#ffffff' },
@@ -205,23 +207,22 @@ export const GAMES: Game[] = [
     id: 'pokemon-blanche',
     title: 'Pokémon White Version',
     console: 'ds',
-    cover: TGDB(114995),
-    crop: [0.018, 0.02, 0.964, 0.96],
+    cover: GAMETDB_DS('EN', 'IRAO'),
     spine: '#ffffff',
   },
   {
     id: 'pokemon-blanche-2',
     title: 'Pokémon White Version 2',
     console: 'ds',
-    cover: TGDB(118012),
-    crop: [0.013, 0.005, 0.975, 0.985],
+    // The UK scan on GameTDB is the American box (ESRB): the Nordic one is the same box with PEGI.
+    cover: GAMETDB_DS('SE', 'IRDO'),
     spine: '#ffffff',
   },
   {
     id: 'pokemon-platine',
     title: 'Pokémon Platinum Version',
     console: 'ds',
-    cover: 'https://cdn.pokemon-france.com/wp-content/uploads/2009/05/jaquette_platine-300x261.jpg',
+    cover: GAMETDB_DS('EN', 'CPUP'),
     spine: '#ffffff',
   },
   {
