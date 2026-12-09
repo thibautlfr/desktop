@@ -11,7 +11,7 @@ import { OnTop } from './OnTop'
 
 /**
  * A low cabinet of Thibaut's own design (2026-12-08), against the right
- * wall between the radiator and the cat tree, under the VARMBLIXT: an
+ * wall between the radiator and the cat tree, under the Gentle Mates flag: an
  * open niche of game boxes over two doors, lacquered coral, on black
  * legs. Nods to his games stand on top.
  */

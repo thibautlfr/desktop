@@ -2,7 +2,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { RECORDS } from '../data/records'
-import { BACK, CRATE, DESK } from './dims'
+import { BACK, CRATE, DESK, TURNTABLE } from './dims'
 import { Live, Part } from './Part'
 import { usePlayer } from './player'
 import { useView } from './view'
@@ -22,15 +22,15 @@ const TOP = DESK.top
 
 /** The turntable: its centre on the desk. */
 const DECK = {
-  x: DESK.right - 0.55,
-  z: BACK + 0.235,
+  x: TURNTABLE.x,
+  z: TURNTABLE.z,
   width: 0.42,
   depth: 0.34,
   /** Top of the plinth above the desk. */
   plinth: 0.09,
 }
 /** The platter's centre, from the turntable's centre. */
-const PLATTER = { x: -0.05, z: 0.005, radius: 0.152, height: 0.022 }
+const PLATTER = { x: TURNTABLE.platterX, z: 0.005, radius: 0.152, height: 0.022 }
 /** The arm's pivot, from the turntable's centre, and its swing. */
 const ARM = { x: 0.15, z: -0.1, height: 0.043, length: 0.205, play: -0.58 }
 
@@ -101,8 +101,12 @@ const LEANING: Pose = (() => {
   return { position: bottom.add(up), quaternion: axisAngle(X, tilt) }
 })()
 
+/**
+ * Over its spot, out in front of the VARMBLIXT that hangs above it: the
+ * sleeve comes down and back from there to lean on the wall.
+ */
 const ABOVE_WALL: Pose = {
-  position: LEANING.position.clone().add(new THREE.Vector3(0, 0.24, 0.05)),
+  position: LEANING.position.clone().add(new THREE.Vector3(0, 0.2, 0.26)),
   quaternion: new THREE.Quaternion(),
 }
 

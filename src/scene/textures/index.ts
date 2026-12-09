@@ -39,6 +39,7 @@ export type TextureKey =
   | `record${number}`
   | `deck${number}`
   | 'painting'
+  | 'flag'
   | `game${number}`
   | 'grassSide'
   | 'grassTop'
@@ -69,6 +70,8 @@ export function sceneTexture(key: TextureKey, palette: Palette): THREE.Texture {
     make = vinylTexture
   } else if (key === 'painting') {
     make = paintingTexture
+  } else if (key === 'flag') {
+    make = () => imageTexture('/flag.webp', '#e8e4de')
   } else if (key === 'grassSide') {
     make = grassSideTexture
   } else if (key === 'grassTop') {

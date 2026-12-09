@@ -53,6 +53,13 @@ export const CHAIR = {
   rotation: 0.5,
 }
 
+/** The turntable on the right end of the desk (Vinyls.tsx): its centre, and its platter's from it. */
+export const TURNTABLE = {
+  x: DESK.right - 0.55,
+  z: BACK + 0.235,
+  platterX: -0.05,
+}
+
 /** The record crate at the right end of the desk: its centre and size. */
 export const CRATE = {
   x: DESK.right - 0.015 - 0.132,
@@ -73,7 +80,11 @@ export const CRATE = {
 export const VARMBLIXT = {
   diameter: 0.3,
   depth: 0.11,
-  /** On the right wall, between the radiator and the cat tree. */
-  y: 1.5,
-  z: 0.42,
+  /**
+   * On the desk wall, over the turntable's platter: right above the sleeve
+   * of the record playing, which leans on the wall there (its top at
+   * 1.05 m), and under the shelf of roses (1.71 m), halfway between.
+   */
+  x: TURNTABLE.x + TURNTABLE.platterX,
+  y: 1.39,
 }
