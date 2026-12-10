@@ -129,7 +129,8 @@ body {
 .title::before,
 .back::before,
 .settings::before,
-.record::before {
+.record::before,
+.gestures::before {
   content: '';
   position: absolute;
   top: -11px;
@@ -259,6 +260,11 @@ body {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
+.back--top {
+  top: 28px;
+  bottom: auto;
+}
+
 .back__key {
   padding: 4px 7px;
   background: var(--ink);
@@ -374,6 +380,44 @@ body {
 .record__stop:focus-visible {
   outline: 3px solid var(--teal);
   outline-offset: 2px;
+}
+
+/* How to move about, once, on a touch screen: taped at the bottom, peeled off at the first zoom. */
+.gestures {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100vw - 56px);
+  margin: 0 auto;
+  padding: 14px 18px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--lift);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-align: center;
+  rotate: -1.5deg;
+  pointer-events: none;
+  animation: stick 520ms var(--ease-stick) backwards;
+  transition:
+    translate 320ms var(--ease-snap),
+    rotate 320ms var(--ease-snap),
+    opacity 320ms var(--ease-snap);
+}
+
+.gestures::before {
+  left: 50%;
+  width: 64px;
+  margin-left: -32px;
+  rotate: -3deg;
+}
+
+.gestures--peeling {
+  translate: 0 18px;
+  rotate: 4deg;
+  opacity: 0;
 }
 
 /* No Escape key on a touch screen. */
@@ -593,6 +637,7 @@ body {
   .flatscreen,
   .back,
   .record,
+  .gestures,
   .switch__option {
     animation: none;
     transition: none;

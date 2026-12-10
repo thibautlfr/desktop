@@ -17,9 +17,9 @@ What can be used:
 - **the game cabinet**: a click brings the camera in front of it, the arrows go through the boxes;
 - **the badge**: a click turns it round;
 - **the lamps**: the lightbar's knob and the VARMBLIXT switch their lamp; the switch on the title picks day or night;
-- **the camera**: pinch or scroll to zoom toward the finger or the pointer, drag to move around once zoomed in (or to turn the room from afar; right-drag turns it anywhere), double-click or double-tap to see the whole room again.
+- **the camera**: pinch or scroll to zoom toward the finger or the pointer, drag to move around once zoomed in (or to turn the room from afar; right-drag turns it anywhere), double-click or double-tap to zoom in, as on a map. Zoomed in, a "Whole room" label (or Escape) brings the whole room back, as does a double tap from the closest.
 
-There are no instructions on the page: the objects that answer a click glint now and then, until they have been used. On a phone, the crate brings the camera close too, and once seated the portfolio opens flat over the scene.
+There are no instructions on the page but one: on a first visit with a touch screen, a label says how to zoom and move about, and peels off at the first zoom. The objects that answer a click glint now and then, until they have been used. On a phone, the crate brings the camera close too, and once seated the portfolio opens flat over the scene.
 
 The room is a colourful cartoon; the interface around it is paper labels held on the scene by masking tape. The default is the Brique palette with the baked light. In development (or with `?settings`), the panel at the bottom right switches palettes and finishes (its × hides it, the S key shows or hides it again), as do `?palette=brique|tomate|shader|framboise|sapin` and `?finish=baked|soft`.
 
@@ -34,7 +34,7 @@ pnpm dev
 
 ```bash
 pnpm lint   # oxlint
-pnpm test   # Vitest: the light mix, the game niche, the camera's bounds, the record's noises, every image in public/
+pnpm test   # Vitest: the light mix, the game niche, the camera's bounds and its double tap, the record's noises, every image in public/
 pnpm build  # tsc -b (strict), then vite build
 ```
 

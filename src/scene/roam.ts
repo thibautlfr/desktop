@@ -193,3 +193,16 @@ export function clampTarget(
   target.copy(clamped)
   return moved
 }
+
+/** A double tap or a double click brings the camera this many times closer. */
+export const DOUBLE_TAP_ZOOM = 2.5
+
+/**
+ * Where a double tap takes the camera, as on a map: closer, toward the
+ * finger, down to the closest; from the closest already, or nearly, back
+ * to the room shot (null).
+ */
+export function doubleTapDistance(distance: number, closest: number): number | null {
+  if (distance <= closest * 1.2) return null
+  return Math.max(closest, distance / DOUBLE_TAP_ZOOM)
+}
