@@ -8,7 +8,7 @@ The name plays on both meanings of "desktop": the piece of furniture, and the co
 
 ## The room
 
-Two walls of the room, seen nearly isometric. On the brick-red desk wall: the desk and everything on it, two skate decks, the floating shelves with a LEGO Porsche, two LEGO roses, Piplup in crochet and my Three.js Conf badge, the chair, and at the end of the desk a turntable with a crate of my favourite albums, the IKEA VARMBLIXT lamp on the wall above it. On the sage-green right wall: a canvas painted by my uncle above the radiator, a Gentle Mates flag, a cabinet of the game boxes that shaped me, and the cat tree with my cat on top. Most objects are smooth low-poly volumes built in code with React Three Fiber; the more curved ones are modelled in Blender.
+Two walls of the room, seen nearly isometric. On the brick-red desk wall: the desk and everything on it, two skate decks, the floating shelves with a LEGO Porsche, all five Hunger Games books, two LEGO roses, Piplup in crochet and my Three.js Conf badge, the chair, and at the end of the desk a turntable with a crate of my favourite albums, the IKEA VARMBLIXT lamp on the wall above it. On the sage-green right wall: a canvas painted by my uncle above the radiator, a Gentle Mates flag, a cabinet of the game boxes that shaped me, and the cat tree with my cat on top. Most objects are smooth low-poly volumes built in code with React Three Fiber; the more curved ones are modelled in Blender.
 
 What can be used:
 

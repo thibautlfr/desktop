@@ -9,6 +9,7 @@ import { Experience } from './scene/Experience'
 import { FlatScreen } from './scene/flatScreen'
 import { HintsProvider } from './scene/hints'
 import { PlayerProvider } from './scene/player'
+import { BookshelfProvider } from './scene/bookshelf'
 import { ShelfProvider } from './scene/shelf'
 import { useView, ViewProvider } from './scene/view'
 import { ThemeProvider } from './theme/ThemeContext'
@@ -42,12 +43,14 @@ export default function App() {
         <ViewProvider>
           <PlayerProvider>
             <ShelfProvider>
-              <HintsProvider>
-                <Stage />
-                <FlatScreen />
-                <Overlay />
-                <Loader />
-              </HintsProvider>
+              <BookshelfProvider>
+                <HintsProvider>
+                  <Stage />
+                  <FlatScreen />
+                  <Overlay />
+                  <Loader />
+                </HintsProvider>
+              </BookshelfProvider>
             </ShelfProvider>
           </PlayerProvider>
         </ViewProvider>
