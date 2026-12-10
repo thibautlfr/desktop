@@ -1,7 +1,14 @@
+import { useFrame, type ThreeEvent } from '@react-three/fiber'
+import { useMemo, useRef, type ReactNode } from 'react'
+import type * as THREE from 'three'
+import { BOOK_SIZE, BOOKS, type Book } from '../data/books'
 import { Badge } from './Badge'
+import { useBookshelf } from './bookshelf'
 import { BACK, DESK } from './dims'
+import { Hint, useHintTarget } from './hints'
 import { Model } from './Model'
-import { Part } from './Part'
+import { Live, Part } from './Part'
+import { useView } from './view'
 
 const DEPTH = 0.15
 const THICK = 0.026
@@ -116,6 +123,172 @@ function Porsche() {
   )
 }
 
+/**
+ * A Hunger Games hardcover standing on its foot, the spine to the room:
+ * two boards in the jacket's colour, the cream page block between them,
+ * set back from the boards' edges, the spine wearing its drawn jacket.
+ * Its frame: the bottom of the spine's middle, x across the book.
+ */
+function HardcoverBook({ book, index }: { book: Book; index: number }) {
+  const { height: h, width: w } = BOOK_SIZE
+  const t = book.thickness
+  const board = 0.0025
+  const tint = book.colour as `#${string}`
+  return (
+    <group position={[0, 0, -w / 2]}>
+      {[-1, 1].map((side) => (
+        <Part
+          key={side}
+          shape={{ box: [board, h, w], radius: 0.001 }}
+          position={[side * (t / 2 - board / 2), h / 2, 0]}
+          tint={tint}
+        />
+      ))}
+      <Part shape={{ box: [t - 2 * board, h - 0.006, w - 0.006], radius: 0.001 }} position={[0, h / 2, -0.002]} tint="#ece2cc" />
+      <Part shape={{ box: [t, h, 0.004], radius: 0.0018 }} position={[0, h / 2, w / 2 - 0.002]} tint={tint} />
+      <Part
+        shape={{ plane: [t - 0.001, h - 0.001] }}
+        position={[0, h / 2, w / 2 + 0.0002]}
+        tint="#ffffff"
+        map={`bookSpine${index}`}
+      />
+    </group>
+  )
+}
+
+/** How far the first book leans on the second, in radians. */
+const LEAN = 0.12
+/** How far the book shown comes out toward the room. */
+const BOOK_PULL = 0.05
+
+/**
+ * Where each book stands, from the bookend's inner face leftward: its
+ * spine's middle (or, for the leaning first one, its pivot) and the span
+ * of shelf it covers, for the pointer.
+ */
+function bookSlots(x: number) {
+  let right = x
+  const slots = BOOKS.map(() => ({ at: 0, left: 0, right: 0 }))
+  for (let i = BOOKS.length - 1; i > 0; i--) {
+    const t = BOOKS[i].thickness
+    slots[i] = { at: right - t / 2, left: right - t, right }
+    right -= t
+  }
+  // The first book leans right, pivoting on its bottom right edge, its top
+  // right corner on its neighbour.
+  const pivot = right - BOOK_SIZE.height * Math.sin(LEAN)
+  slots[0] = { at: pivot, left: pivot - BOOKS[0].thickness, right }
+  return slots
+}
+
+/** A book of the row: the one shown slides out toward the room. */
+function Pulled({ out, children }: { out: boolean; children: ReactNode }) {
+  const group = useRef<THREE.Group>(null)
+  useFrame((_, delta) => {
+    if (!group.current) return
+    const target = out ? BOOK_PULL : 0
+    group.current.position.z += (target - group.current.position.z) * (1 - Math.exp(-delta * 12))
+  })
+  return <group ref={group}>{children}</group>
+}
+
+/**
+ * The five Hunger Games in reading order, held on the right by a black
+ * bookend; the first leans on its neighbour. x: the bookend's inner face.
+ * Under the mouse, or tapped, a book comes out of its row and the page's
+ * label names it; no camera move.
+ */
+function HungerGames({ x }: { x: number }) {
+  const front = DEPTH / 2 - 0.002
+  const slots = useMemo(() => bookSlots(x), [x])
+  const { shownBook, showBook } = useBookshelf()
+  const { focus } = useView()
+  const hint = useHintTarget('books')
+  const target = useRef<THREE.Mesh>(null)
+  /** Whether the last press on the books was a finger's. */
+  const touched = useRef(false)
+  // The book at the pointer, where the ray crosses the spines' plane at rest:
+  // the book out would hide its neighbours.
+  const aim = (event: ThreeEvent<PointerEvent | MouseEvent>) => {
+    const parent = target.current?.parent
+    if (!parent) return null
+    const origin = parent.worldToLocal(event.ray.origin.clone())
+    const along = parent.worldToLocal(event.ray.origin.clone().add(event.ray.direction)).sub(origin)
+    if (Math.abs(along.z) < 1e-6) return null
+    const t = (front - origin.z) / along.z
+    const at = origin.x + along.x * t
+    // Off the spines (on the first book's side, seen from the right), the nearest book.
+    const distance = (slot: (typeof slots)[number]) => Math.max(slot.left - at, at - slot.right, 0)
+    const nearest = slots.reduce((best, slot, i) => (distance(slot) < distance(slots[best]) ? i : best), 0)
+    return BOOKS[nearest].id
+  }
+  const left = slots[0].left
+  const width = x - left
+  return (
+    <group>
+      <Hint id="books">
+        <Live>
+          {BOOKS.map((book, index) => (
+            <Pulled key={book.id} out={shownBook === book.id}>
+              {index > 0 ? (
+                <group position={[slots[index].at, 0, front]}>
+                  <HardcoverBook book={book} index={index} />
+                </group>
+              ) : (
+                <group position={[slots[0].at, 0, front]} rotation={[0, 0, -LEAN]}>
+                  <group position={[-book.thickness / 2, 0, 0]}>
+                    <HardcoverBook book={book} index={index} />
+                  </group>
+                </group>
+              )}
+            </Pulled>
+          ))}
+        </Live>
+      </Hint>
+      {/* The bookend: an upright and its foot, black steel. */}
+      <group position={[x + 0.0015, 0, front - BOOK_SIZE.width / 2]}>
+        <Part shape={{ box: [0.003, 0.15, 0.12], radius: 0.001 }} position={[0, 0.075, 0]} tint="black" />
+        <Part shape={{ box: [0.04, 0.003, 0.12], radius: 0.001 }} position={[0.02, 0.0015, 0]} tint="black" />
+      </group>
+      {/* The pointer's target: the row of books, and the room a book comes out into. */}
+      <mesh
+        ref={target}
+        position={[left + width / 2, BOOK_SIZE.height / 2, front - BOOK_SIZE.width / 2 + BOOK_PULL / 2]}
+        onPointerOver={(event) => {
+          event.stopPropagation()
+          hint.over(event)
+        }}
+        onPointerMove={(event) => {
+          if (focus !== 'room' || event.pointerType === 'touch') return
+          event.stopPropagation()
+          const id = aim(event)
+          showBook(id)
+          if (id) hint.used()
+        }}
+        onPointerOut={(event) => {
+          hint.out()
+          if (event.pointerType !== 'touch') showBook(null)
+        }}
+        onPointerDown={(event) => void (touched.current = event.pointerType === 'touch')}
+        onClick={(event) => {
+          if (focus !== 'room') return
+          event.stopPropagation()
+          // The mouse already shows the book it is over. On a touch screen,
+          // a tap takes a book out, and a second puts it back.
+          if (!touched.current) return
+          const id = aim(event)
+          showBook(id === shownBook ? null : id)
+          if (id) hint.used()
+        }}
+        onPointerMissed={() => showBook(null)}
+      >
+        <boxGeometry args={[width, BOOK_SIZE.height, BOOK_SIZE.width + BOOK_PULL]} />
+        <meshBasicMaterial visible={false} />
+      </mesh>
+    </group>
+  )
+}
+
 /** One LEGO rose: a stem, three leaves, a red bloom of petals. */
 function Rose({ lean, height }: { lean: number; height: number }) {
   return (
@@ -173,8 +346,12 @@ export function Shelves() {
   const c = DESK.centerX
   return (
     <group>
-      <Shelf x={c - 0.12} y={1.63} length={0.44}>
-        <Porsche />
+      {/* Lengthened to the left on 2026-12-10 for the Hunger Games, its right end kept. */}
+      <Shelf x={c - 0.2} y={1.63} length={0.6}>
+        <group position={[-0.13, 0, 0]}>
+          <Porsche />
+        </group>
+        <HungerGames x={0.215} />
       </Shelf>
       <Shelf x={c + 0.72} y={1.72} length={0.44}>
         <RosesTiplouf />

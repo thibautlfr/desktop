@@ -1,4 +1,5 @@
 import type * as THREE from 'three'
+import { BOOKS } from '../../data/books'
 import { DECKS } from '../../data/decks'
 import { GAMES } from '../../data/games'
 import { RECORDS } from '../../data/records'
@@ -17,7 +18,7 @@ import { floorTexture } from './floor'
 import { coverTexture, deckTexture, gameCoverTexture, imageTexture, paintingTexture } from './images'
 import { laptopTexture } from './laptop'
 import { CANS, canTexture, notebookTexture } from './setAside'
-import { gameSpineTexture } from './spines'
+import { bookSpineTexture, gameSpineTexture } from './spines'
 import { vinylTexture } from './vinyl'
 
 /*
@@ -52,6 +53,7 @@ export type TextureKey =
   | 'binder'
   | `pokecard${number}`
   | `spine${number}`
+  | `bookSpine${number}`
   | `can${number}`
 
 const cache = new Map<string, THREE.Texture>()
@@ -98,6 +100,8 @@ export function sceneTexture(key: TextureKey, palette: Palette): THREE.Texture {
     make = () => coverTexture(RECORDS[Number(key.slice(6))])
   } else if (key.startsWith('game')) {
     make = () => gameCoverTexture(GAMES[Number(key.slice(4))])
+  } else if (key.startsWith('bookSpine')) {
+    make = () => bookSpineTexture(BOOKS[Number(key.slice(9))])
   } else if (key.startsWith('spine')) {
     make = () => gameSpineTexture(GAMES[Number(key.slice(5))])
   } else if (key.startsWith('deck')) {
