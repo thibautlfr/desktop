@@ -5,7 +5,8 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { CRATE, DESK, MONITOR } from './dims'
 import { CABINET } from './cabinet/dims'
-import { clampTarget, freedomAt, ontoPlane, roomOutline } from './roam'
+import { clampTarget, doubleTapDistance, freedomAt, ontoPlane, roomOutline } from './roam'
+import { DOUBLE_TAP_MS, Taps } from './taps'
 import { useView, type Focus } from './view'
 
 const BASE_AZIMUTH = -Math.PI / 4
@@ -22,11 +23,13 @@ const HALF_HEIGHT = Math.tan(THREE.MathUtils.degToRad(ROOM_FOV / 2))
 const CLOSEST_VIEW = 0.9
 /** Below this share of the room shot's distance, a drag moves the view instead of turning it. */
 const DRAG_MOVES_BELOW = 0.9
-/** Back to the room shot after a double tap or double click. */
+/** Back to the room shot: the double tap from the closest, or the whole room label. */
 const RESET_SECONDS = 0.7
-/** Two taps this close in time and place make a double tap. */
-const DOUBLE_TAP_MS = 320
-const DOUBLE_TAP_PX = 40
+/** Closer toward the finger, after a double tap or a double click. */
+const ZOOM_SECONDS = 0.45
+/** The whole room label shows below this share of the room shot's distance, and hides above the next. */
+const ZOOMED_BELOW = 0.9
+const UNZOOMED_ABOVE = 0.95
 /** Seated: eyes 55 cm from the panel, square to it. */
 const SCREEN = new THREE.Vector3(MONITOR.x, MONITOR.y + 0.004, MONITOR.z + 0.01)
 const SEAT_DISTANCE = 0.55
@@ -130,11 +133,26 @@ function fitDepth(camera: THREE.PerspectiveCamera, distance: number) {
 }
 
 /**
+ * A glide of the camera, the controls resting: back to the room shot, or
+ * closer toward a point (the pivot), which then stays under the finger.
+ */
+interface Glide {
+  target: THREE.Vector3
+  direction: THREE.Vector3
+  distance: number
+  to: { target: THREE.Vector3; direction: THREE.Vector3; distance: number }
+  pivot: THREE.Vector3 | null
+  start: number
+  seconds: number
+}
+
+/**
  * Nearly isometric camera on the room: the visitor may turn a little and
  * zoom in toward the pointer or the pinch; once zoomed in, a drag moves
  * the view across the room, never out of it (see roam.ts), and a drag
- * with the right button still turns it. A double tap
- * or double click goes back to the room shot. A click on the monitor
+ * with the right button still turns it. A double tap or a double click
+ * zooms in toward it, as on a map, and from the closest goes back to the
+ * room shot, as does the whole room label. A click on the monitor
  * carries the camera to the seat; the controls rest until it is back.
  */
 export function CameraRig() {
@@ -157,21 +175,23 @@ export function CameraRig() {
   })
   const controls = useRef(orbit)
   const size = useThree((state) => state.size)
-  const { focus, progress } = useView()
+  const { focus, progress, setZoomed, wholeRoomCalls } = useView()
   const aspect = size.width / size.height
   const fit = roomDistance(aspect)
+  // For the listeners, which outlive a render.
+  const fitRef = useRef(fit)
+  const aspectRef = useRef(aspect)
+  useEffect(() => {
+    fitRef.current = fit
+    aspectRef.current = aspect
+  }, [fit, aspect])
+  const zoomed = useRef(false)
   // The room shot the visitor left from, to come back to it.
   const room = useRef<Shot | null>(null)
   const move = useRef<{ from: number; to: number; start: number; seconds: number } | null>(null)
   // Where the camera went from the room, to come back from there.
   const away = useRef<Exclude<Focus, 'room'>>('desk')
-  // Back to the room shot, from where the double tap found the camera.
-  const reset = useRef<{
-    target: THREE.Vector3
-    direction: THREE.Vector3
-    distance: number
-    start: number
-  } | null>(null)
+  const glide = useRef<Glide | null>(null)
   // Where the controls listen: the element the scene's events are connected to.
   const surface = useThree((state) => (state.events.connected as HTMLElement | undefined) ?? state.gl.domElement)
   useEffect(() => {
@@ -200,82 +220,138 @@ export function CameraRig() {
     controls.current?.update()
   }, [camera, fit, aspect, progress])
 
-  // A double tap or a double click: back to the room shot. A drag or a
-  // pinch that ends on an object does not click it.
+  // From where the camera is: back to the room shot, or closer toward a
+  // point of the screen (in client pixels).
+  const startGlide = useRef((toward: { x: number; y: number } | null) => {
+    const c = controls.current
+    if (!inRoom.current || move.current || !c) return
+    const fit = fitRef.current
+    const from = {
+      target: c.target.clone(),
+      direction: camera.position.clone().sub(c.target).normalize(),
+      distance: camera.position.distanceTo(c.target),
+    }
+    const distance = toward ? doubleTapDistance(from.distance, c.minDistance) : null
+    let to = { target: TARGET.clone(), direction: ROOM_DIRECTION.clone(), distance: fit }
+    let pivot: THREE.Vector3 | null = null
+    if (toward && distance !== null) {
+      // The point under the finger, on the plane the target slides in.
+      const rect = (c.domElement ?? document.body).getBoundingClientRect()
+      const ndc = new THREE.Vector2(
+        ((toward.x - rect.left) / rect.width) * 2 - 1,
+        -((toward.y - rect.top) / rect.height) * 2 + 1,
+      )
+      const ray = new THREE.Raycaster()
+      ray.setFromCamera(ndc, camera)
+      const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(from.direction, from.target)
+      pivot = ray.ray.intersectPlane(plane, new THREE.Vector3())
+      if (pivot) {
+        const k = distance / from.distance
+        const target = pivot.clone().add(from.target.clone().sub(pivot).multiplyScalar(k))
+        clampTarget(target, {
+          center: TARGET,
+          direction: ROOM_DIRECTION,
+          outline: OUTLINE,
+          distance,
+          fit,
+          halfHeight: HALF_HEIGHT,
+          aspect: aspectRef.current,
+        })
+        to = { target, direction: from.direction.clone(), distance }
+      }
+    }
+    glide.current = {
+      ...from,
+      to,
+      pivot,
+      start: performance.now(),
+      seconds: pivot ? ZOOM_SECONDS : RESET_SECONDS,
+    }
+    c.enabled = false
+    if (!pivot) {
+      // On its way back: the way back to the whole room has done its job.
+      zoomed.current = false
+      setZoomed(false)
+    }
+  })
+
+  // The whole room label, or Escape.
+  useEffect(() => {
+    if (wholeRoomCalls > 0) startGlide.current(null)
+  }, [wholeRoomCalls])
+
+  // A double tap or a double click: closer, or back to the room shot. A
+  // drag, a pinch or a double tap that ends on an object does not click it.
   useEffect(() => {
     const element = surface
-    const down = new Map<number, { x: number; y: number; time: number }>()
-    let pointers = 0
-    let pinched = false
-    let dragged = false
-    let last: { x: number; y: number; time: number } | null = null
+    const taps = new Taps()
+    const press = (event: PointerEvent) => ({
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      time: event.timeStamp,
+    })
     const onDown = (event: PointerEvent) => {
-      pointers++
-      if (pointers === 1) pinched = false
-      // A pinch is no tap.
-      if (pointers > 1) {
-        pinched = true
-        last = null
+      if (!element.contains(event.target as Node)) return
+      // A press left behind by a gesture that never ended: the controls may
+      // hold it too, and would take the next finger for a second one.
+      if (taps.down({ ...press(event), primary: event.isPrimary })) {
+        orbit.disconnect()
+        orbit.connect(element)
       }
-      down.set(event.pointerId, { x: event.clientX, y: event.clientY, time: event.timeStamp })
     }
+    // Heard anywhere: a press released over a label still ends.
     const onUp = (event: PointerEvent) => {
-      pointers = Math.max(0, pointers - 1)
-      const start = down.get(event.pointerId)
-      down.delete(event.pointerId)
-      if (!start) return
-      const still = Math.hypot(event.clientX - start.x, event.clientY - start.y) < 10
-      dragged = !still || pinched
-      if (dragged || event.timeStamp - start.time > 300) {
-        last = null
+      if (taps.up(press(event)) !== 'double') return
+      if (!inRoom.current || move.current || glide.current) {
+        taps.swallow = false
         return
       }
-      const tap = { x: event.clientX, y: event.clientY, time: event.timeStamp }
-      const twice =
-        last &&
-        tap.time - last.time < DOUBLE_TAP_MS &&
-        Math.hypot(tap.x - last.x, tap.y - last.y) < DOUBLE_TAP_PX
-      last = twice ? null : tap
-      if (!twice || !inRoom.current || move.current || !controls.current) return
-      reset.current = {
-        target: controls.current.target.clone(),
-        direction: camera.position.clone().sub(controls.current.target).normalize(),
-        distance: camera.position.distanceTo(controls.current.target),
-        start: performance.now(),
-      }
-      controls.current.enabled = false
+      startGlide.current({ x: event.clientX, y: event.clientY })
     }
-    const onCancel = (event: PointerEvent) => {
-      pointers = Math.max(0, pointers - 1)
-      down.delete(event.pointerId)
-      last = null
-    }
+    const onCancel = (event: PointerEvent) => taps.cancel(event.pointerId)
     // Caught before the scene's own handlers see it.
     const onClick = (event: MouseEvent) => {
-      if (!dragged) return
-      dragged = false
+      if (!taps.swallow) return
+      taps.swallow = false
       event.stopImmediatePropagation()
     }
-    element.addEventListener('pointerdown', onDown)
-    element.addEventListener('pointerup', onUp)
-    element.addEventListener('pointercancel', onCancel)
-    element.addEventListener('click', onClick, true)
-    return () => {
-      element.removeEventListener('pointerdown', onDown)
-      element.removeEventListener('pointerup', onUp)
-      element.removeEventListener('pointercancel', onCancel)
-      element.removeEventListener('click', onClick, true)
+    // Safari on iOS may still zoom the page on a double tap, touch-action or
+    // not: the page then stays zoomed, and the scene, which keeps the pinch
+    // for itself, cannot zoom it back out.
+    let lastTouch = -Infinity
+    const onTouchEnd = (event: TouchEvent) => {
+      if (event.touches.length > 0 || event.changedTouches.length !== 1) {
+        lastTouch = -Infinity
+        return
+      }
+      if (event.timeStamp - lastTouch < DOUBLE_TAP_MS) {
+        event.preventDefault()
+        lastTouch = -Infinity
+      } else lastTouch = event.timeStamp
     }
-  }, [surface, camera])
+    window.addEventListener('pointerdown', onDown, true)
+    window.addEventListener('pointerup', onUp, true)
+    window.addEventListener('pointercancel', onCancel, true)
+    element.addEventListener('click', onClick, true)
+    element.addEventListener('touchend', onTouchEnd, { passive: false })
+    return () => {
+      window.removeEventListener('pointerdown', onDown, true)
+      window.removeEventListener('pointerup', onUp, true)
+      window.removeEventListener('pointercancel', onCancel, true)
+      element.removeEventListener('click', onClick, true)
+      element.removeEventListener('touchend', onTouchEnd)
+    }
+  }, [surface, orbit])
 
   useEffect(() => {
     // Already in the room: nothing to play.
     const going = focus !== 'room'
     if (!going && progress.current === 0 && !move.current) return
     if (going) away.current = focus
-    if (going && reset.current && controls.current) {
-      // Leaving mid-way back to the room shot: leave from where the camera is.
-      reset.current = null
+    if (going && glide.current && controls.current) {
+      // Leaving mid-glide: leave from where the camera is.
+      glide.current = null
       controls.current.enabled = true
     }
     if (going && progress.current === 0 && controls.current) room.current = shotOf(camera, controls.current.target)
@@ -292,17 +368,25 @@ export function CameraRig() {
     const m = move.current
     const c = controls.current
     if (c.enabled) c.update()
-    if (!m && reset.current && c) {
-      const r = reset.current
-      const t = Math.min(1, (performance.now() - r.start) / (RESET_SECONDS * 1000))
+    if (!m && glide.current && c) {
+      const g = glide.current
+      const t = Math.min(1, (performance.now() - g.start) / (g.seconds * 1000))
       const e = easeInOut(t)
-      const direction = r.direction.clone().lerp(ROOM_DIRECTION, e).normalize()
-      c.target.copy(r.target).lerp(TARGET, e)
-      const distance = Math.exp(THREE.MathUtils.lerp(Math.log(r.distance), Math.log(fit), e))
+      const direction = g.direction.clone().lerp(g.to.direction, e).normalize()
+      const distance = Math.exp(THREE.MathUtils.lerp(Math.log(g.distance), Math.log(g.to.distance), e))
+      if (g.pivot) {
+        // The point under the finger stays there, give or take what keeps the view on the room.
+        const k = distance / g.distance
+        const end = g.pivot.clone().add(g.target.clone().sub(g.pivot).multiplyScalar(g.to.distance / g.distance))
+        c.target
+          .copy(g.pivot)
+          .add(g.target.clone().sub(g.pivot).multiplyScalar(k))
+          .addScaledVector(g.to.target.clone().sub(end), e)
+      } else c.target.copy(g.target).lerp(g.to.target, e)
       camera.position.copy(c.target).addScaledVector(direction, distance)
       camera.lookAt(c.target)
       if (t === 1) {
-        reset.current = null
+        glide.current = null
         c.enabled = true
         c.update()
       }
@@ -326,6 +410,15 @@ export function CameraRig() {
         const drag = distance < fit * DRAG_MOVES_BELOW && freedomAt(distance, fit) > 0
         c.touches.ONE = drag ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE
         c.mouseButtons.LEFT = drag ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE
+      }
+      // Seen from the room, not from the seat, and not on the way back to the room shot.
+      if (inRoom.current && progress.current === 0 && (!glide.current || glide.current.pivot)) {
+        const distance = camera.position.distanceTo(c.target)
+        const now = zoomed.current ? distance < fit * UNZOOMED_ABOVE : distance < fit * ZOOMED_BELOW
+        if (now !== zoomed.current) {
+          zoomed.current = now
+          setZoomed(now)
+        }
       }
       fitDepth(camera, camera.position.distanceTo(c.target))
       return
