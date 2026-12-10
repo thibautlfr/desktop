@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import * as THREE from 'three'
 import { useLight } from '../light/LightContext'
 import { EXPORTING, param } from '../params'
+import { useRoomShown } from '../loader/ready'
 import { useView } from './view'
 
 /**
@@ -15,10 +16,10 @@ import { useView } from './view'
  * glinting, remembered in localStorage. Chosen by Thibaut on 2026-12-09,
  * over small taped dots by the objects.
  */
-export type HintId = 'monitor' | 'records' | 'cabinet' | 'lamp' | 'lightbar'
+export type HintId = 'monitor' | 'records' | 'cabinet' | 'lamp' | 'lightbar' | 'badge'
 
 /** The order they greet the visitor in. */
-const IDS: HintId[] = ['monitor', 'records', 'cabinet', 'lamp', 'lightbar']
+const IDS: HintId[] = ['monitor', 'records', 'cabinet', 'lamp', 'lightbar', 'badge']
 
 /** Where the objects already used are remembered. ?hints-reset forgets them. */
 const TRIED = 'desktop:tried'
@@ -127,21 +128,6 @@ interface HintsState {
 }
 
 const HintsContext = createContext<HintsState | null>(null)
-
-/** Whether the room is on screen: the loader has handed over. */
-function useRoomShown() {
-  const [shown, setShown] = useState(() => !document.documentElement.classList.contains('is-room-hidden'))
-  useEffect(() => {
-    if (shown) return
-    const root = document.documentElement
-    const observer = new MutationObserver(() => {
-      if (!root.classList.contains('is-room-hidden')) setShown(true)
-    })
-    observer.observe(root, { attributes: true, attributeFilter: ['class'] })
-    return () => observer.disconnect()
-  }, [shown])
-  return shown
-}
 
 export function HintsProvider({ children }: { children: ReactNode }) {
   const [tried, setTried] = useState(readTried)

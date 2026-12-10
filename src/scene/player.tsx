@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { track as trackEvent } from '../analytics'
 import { TurntableSound } from '../audio/turntable'
 import { previewUrl } from '../data/deezer'
 import { RECORDS, type Track } from '../data/records'
@@ -166,7 +167,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
       // Within the click: browsers only let the sound start there.
       sound.current?.wake()
-      const { tracks } = RECORDS[index]
+      const { title, tracks } = RECORDS[index]
+      trackEvent('desktop:record', { album: title })
       const fresh = tracks.length > 1 ? tracks.filter((t) => t.id !== last.current.get(index)) : tracks
       const drawn = fresh[Math.floor(Math.random() * fresh.length)]
       last.current.set(index, drawn.id)

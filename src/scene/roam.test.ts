@@ -1,6 +1,16 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { OVERSHOOT, SLANTED_OVERSHOOT, clampTarget, ontoPlane, roomOutline, shotAxes, slack } from './roam'
+import {
+  DOUBLE_TAP_ZOOM,
+  OVERSHOOT,
+  SLANTED_OVERSHOOT,
+  clampTarget,
+  doubleTapDistance,
+  ontoPlane,
+  roomOutline,
+  shotAxes,
+  slack,
+} from './roam'
 
 const center = new THREE.Vector3(0.05, 0.98, -0.05)
 const direction = new THREE.Vector3(-6, 5.4, 6).sub(center).normalize()
@@ -94,5 +104,33 @@ describe('ontoPlane', () => {
     ontoPlane(target, eye, center, direction)
     expect(target.clone().sub(center).dot(direction)).toBeCloseTo(0, 9)
     expect(target.clone().sub(eye).normalize().dot(sight)).toBeCloseTo(1, 9)
+  })
+})
+
+describe('doubleTapDistance', () => {
+  const closest = 4
+
+  it('zooms in from the room shot, as on a map', () => {
+    expect(doubleTapDistance(fit, closest)).toBeCloseTo(fit / DOUBLE_TAP_ZOOM)
+  })
+
+  it('stops at the closest', () => {
+    expect(doubleTapDistance(closest * 1.5, closest)).toBe(closest)
+  })
+
+  it('goes back to the room shot from the closest, or nearly', () => {
+    expect(doubleTapDistance(closest, closest)).toBeNull()
+    expect(doubleTapDistance(closest * 1.1, closest)).toBeNull()
+  })
+
+  it('reaches the closest in a few double taps, then the room shot', () => {
+    let distance: number | null = fit
+    const steps: (number | null)[] = []
+    while (distance !== null && steps.length < 10) {
+      distance = doubleTapDistance(distance, closest)
+      steps.push(distance)
+    }
+    expect(steps.at(-1)).toBeNull()
+    expect(steps.length).toBeLessThanOrEqual(4)
   })
 })

@@ -25,10 +25,9 @@ export function GameBrowser() {
         <button type="button" className="record__arrow" aria-label="Previous game" onClick={() => step(-1)}>
           ‹
         </button>
-        <div aria-live="polite">
-          <p className="record__title">{game.title}</p>
-          {game.note && <p className="record__line">{game.note}</p>}
-        </div>
+        <p className="record__title" aria-live="polite">
+          {game.title}
+        </p>
         <button type="button" className="record__arrow" aria-label="Next game" onClick={() => step(1)}>
           ›
         </button>

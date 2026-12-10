@@ -1,5 +1,6 @@
 import { useView } from '../scene/view'
 import { GameBrowser } from './GameLabel'
+import { GestureHint } from './GestureHint'
 import { ModeSwitch } from './ModeSwitch'
 import { NowPlaying } from './RecordLabel'
 import { Settings, useSettingsShown } from './Settings'
@@ -11,11 +12,12 @@ function Labels() {
 
 /**
  * The paper labels over the scene: the title with its day and night
- * switch, the way back to the room, the settings, and the label of what
- * is shown (a record, or a game in front of the cabinet).
+ * switch, the way back to the room (or, zoomed in, to the whole room),
+ * the settings, the label of what is shown (a record, or a game in front
+ * of the cabinet), and on a touch screen the gestures, once.
  */
 export function Overlay() {
-  const { focus, stand } = useView()
+  const { focus, stand, zoomed, wholeRoom } = useView()
   const away = focus !== 'room'
   const [settingsShown, setSettingsShown] = useSettingsShown()
   return (
@@ -31,8 +33,22 @@ export function Overlay() {
           <kbd className="back__key">Esc</kbd>
         </button>
       ) : (
-        settingsShown && <Settings onHide={() => setSettingsShown(false)} />
+        <>
+          {zoomed && (
+            // Over the settings' corner, the label goes to the top.
+            <button
+              type="button"
+              className={settingsShown ? 'back back--room back--top' : 'back back--room'}
+              onClick={wholeRoom}
+            >
+              Whole room
+              <kbd className="back__key">Esc</kbd>
+            </button>
+          )}
+          {settingsShown && <Settings onHide={() => setSettingsShown(false)} />}
+        </>
       )}
+      <GestureHint />
       {/* In front of the cabinet, the game shown takes the record's label. */}
       <Labels />
     </>

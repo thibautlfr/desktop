@@ -20,6 +20,13 @@ interface ViewState {
   /** In front of the game cabinet, to go through its boxes. */
   browseGames: () => void
   stand: () => void
+  /** In the room and zoomed in: the way back to the whole room shows. */
+  zoomed: boolean
+  setZoomed: (zoomed: boolean) => void
+  /** Back to the room shot, from wherever the visitor zoomed to. */
+  wholeRoom: () => void
+  /** How many times wholeRoom was asked for: the camera hears it change. */
+  wholeRoomCalls: number
 }
 
 const ViewContext = createContext<ViewState | null>(null)
@@ -32,12 +39,22 @@ export function ViewProvider({ children }: { children: ReactNode }) {
   const [focus, setFocus] = useState<Focus>('room')
   const seated = focus === 'desk'
   const progress = useRef(0)
+  const [zoomed, setZoomed] = useState(false)
+  const [wholeRoomCalls, setWholeRoomCalls] = useState(0)
 
   // Escape goes back to the room. Inside the portfolio's frame the keys
   // stay in the frame: the portfolio passes Escape on as a message, and the
   // monitor hands the keyboard back as soon as the mouse leaves the panel.
   useEffect(() => {
-    if (focus === 'room') return
+    if (focus === 'room') {
+      // Zoomed in, Escape goes back to the whole room.
+      if (!zoomed) return
+      const onKey = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') setWholeRoomCalls((calls) => calls + 1)
+      }
+      window.addEventListener('keydown', onKey)
+      return () => window.removeEventListener('keydown', onKey)
+    }
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setFocus('room')
     }
@@ -50,7 +67,7 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('message', onMessage)
     }
-  }, [focus])
+  }, [focus, zoomed])
 
   const value = useMemo(
     () => ({
@@ -62,10 +79,17 @@ export function ViewProvider({ children }: { children: ReactNode }) {
         track('desktop:screen')
       },
       browse: () => setFocus('crate'),
-      browseGames: () => setFocus('cabinet'),
+      browseGames: () => {
+        setFocus('cabinet')
+        track('desktop:cabinet')
+      },
       stand: () => setFocus('room'),
+      zoomed,
+      setZoomed,
+      wholeRoom: () => setWholeRoomCalls((calls) => calls + 1),
+      wholeRoomCalls,
     }),
-    [focus, seated],
+    [focus, seated, zoomed, wholeRoomCalls],
   )
   return <ViewContext.Provider value={value}>{children}</ViewContext.Provider>
 }
