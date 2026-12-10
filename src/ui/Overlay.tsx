@@ -11,6 +11,9 @@ function Labels() {
   const { focus } = useView()
   const { shownBook } = useBookshelf()
   if (focus === 'cabinet') return <GameBrowser />
+  // Seated, the portfolio has the screen: the record's label waits until
+  // the visitor stands up, while the record plays on.
+  if (focus === 'desk') return null
   // A Hunger Games book out of its row takes the record's label a moment.
   return shownBook ? <BookLabel /> : <NowPlaying />
 }
@@ -55,7 +58,7 @@ export function Overlay() {
         </>
       )}
       <GestureHint />
-      {/* In front of the cabinet, the game shown takes the record's label. */}
+      {/* One label at a time: the game or the book shown takes the record's place, and seated there is none. */}
       <Labels />
     </>
   )
