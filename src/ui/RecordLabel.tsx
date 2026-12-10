@@ -49,7 +49,7 @@ export function NowPlaying() {
   const { chosen, track, hovered, status, stop } = usePlayer()
   const { focus } = useView()
   if (focus === 'crate') return <CrateBrowser />
-  const index = chosen ?? (focus === 'desk' ? null : hovered)
+  const index = chosen ?? hovered
   if (index === null) return null
   const record = RECORDS[index]
   const playing = chosen !== null
