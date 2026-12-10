@@ -79,7 +79,10 @@ export function ViewProvider({ children }: { children: ReactNode }) {
         track('desktop:screen')
       },
       browse: () => setFocus('crate'),
-      browseGames: () => setFocus('cabinet'),
+      browseGames: () => {
+        setFocus('cabinet')
+        track('desktop:cabinet')
+      },
       stand: () => setFocus('room'),
       zoomed,
       setZoomed,
