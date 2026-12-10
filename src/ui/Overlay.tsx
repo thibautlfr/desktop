@@ -36,7 +36,11 @@ export function Overlay() {
         <>
           {zoomed && (
             // Over the settings' corner, the label goes to the top.
-            <button type="button" className={settingsShown ? 'back back--top' : 'back'} onClick={wholeRoom}>
+            <button
+              type="button"
+              className={settingsShown ? 'back back--room back--top' : 'back back--room'}
+              onClick={wholeRoom}
+            >
               Whole room
               <kbd className="back__key">Esc</kbd>
             </button>

@@ -260,6 +260,11 @@ body {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
+/* Zoomed in, the way back to the whole room sticks on at once: no camera move to wait for. */
+.back--room {
+  animation-delay: 0ms;
+}
+
 .back--top {
   top: 28px;
   bottom: auto;
