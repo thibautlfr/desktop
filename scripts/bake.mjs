@@ -10,7 +10,7 @@
  * looked at in the soft render (?finish=soft), which updates at once.
  * Blender is skipped when the exported room, bake.py and the quality are
  * the same as at the last bake (--force bakes anyway). Env: BLENDER,
- * CHROME, BAKE_SIZE (lightmap px, default 4096), BAKE_SAMPLES (default 512).
+ * CHROME, BAKE_SIZE (lightmap px, default 2048), BAKE_SAMPLES (default 512).
  *
  *   pnpm bake            # full quality, before publishing
  *   pnpm bake --draft    # 2048 px at 128 samples, to look at closely
@@ -35,7 +35,7 @@ const PORT = 5199
 const QUALITIES = {
   quick: { size: '1024', samples: '32' },
   draft: { size: '2048', samples: '128' },
-  full: { size: '4096', samples: '512' },
+  full: { size: '2048', samples: '512' },
 }
 const quality = process.argv.includes('--quick') ? 'quick' : process.argv.includes('--draft') ? 'draft' : 'full'
 process.env.BAKE_SIZE ??= QUALITIES[quality].size
