@@ -33,7 +33,7 @@ from mathutils import Vector
 
 ARGS = sys.argv[sys.argv.index("--") + 1 :]
 SOURCE, OUT = ARGS[0], ARGS[1]
-SIZE = int(os.environ.get("BAKE_SIZE", 4096))
+SIZE = int(os.environ.get("BAKE_SIZE", 2048))
 SAMPLES = int(os.environ.get("BAKE_SAMPLES", 512))
 
 # Light is stored divided by this (see LIGHT_RANGE in BakedRoom.tsx).
@@ -580,7 +580,7 @@ bpy.ops.export_scene.gltf(
     export_normals=False,
     export_yup=True,
     # Draco: a quarter of the size. 14 bits on UVs keeps each lightmap
-    # coordinate within a fraction of a texel at 4096 px.
+    # coordinate within an eighth of a texel at 2048 px.
     export_draco_mesh_compression_enable=True,
     export_draco_position_quantization=14,
     export_draco_texcoord_quantization=14,
