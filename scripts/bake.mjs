@@ -35,7 +35,8 @@ const OUT = XMAS ? 'public/bake/xmas' : 'public/bake'
 const OUTPUTS = ['room.glb', ...['sun', 'desk', 'lightbar', 'lamp'].map((layer) => `light-${layer}.webp`)]
 // What the last bake was made from: local only, like the exported room.
 const STAMP = XMAS ? 'bake/stamp-xmas.json' : 'bake/stamp.json'
-const PORT = 5199
+// BAKE_PORT if another dev server already holds 5199.
+const PORT = Number(process.env.BAKE_PORT ?? 5199)
 
 const QUALITIES = {
   quick: { size: '1024', samples: '32' },
