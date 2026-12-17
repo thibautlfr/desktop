@@ -134,7 +134,7 @@ try {
     for (const light of ['day', 'night']) {
       const png = await capture(port, {
         // hints-hold=-3: no glint caught halfway over an object.
-        url: `${base}/?palette=brique&finish=baked&light=${light}&hints-hold=-3`,
+        url: `${base}/?palette=brique&finish=baked&light=${light}&hints-hold=-3&season=off`,
         width: ROOM,
         height: ROOM,
         wait: WAIT,

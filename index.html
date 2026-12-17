@@ -49,14 +49,31 @@
          way three's loaders ask for them, or the browser fetches them twice.
          High priority: the covers and game boxes the scene asks for next
          would otherwise share the bandwidth with the room, whose Draco
-         decoding then waits for its last byte. -->
-    <link rel="preload" href="/bake/room.glb" as="fetch" crossorigin fetchpriority="high" />
+         decoding then waits for its last byte. The room and its light
+         depend on the season (Christmas has its own bake): the script
+         below picks them by the rule of src/season.ts, keep it in step. -->
     <link rel="preload" href="/draco/draco_wasm_wrapper.js" as="fetch" crossorigin fetchpriority="high" />
     <link rel="preload" href="/draco/draco_decoder.wasm" as="fetch" crossorigin fetchpriority="high" />
-    <link rel="preload" href="/bake/light-sun.webp" as="image" crossorigin fetchpriority="high" />
-    <link rel="preload" href="/bake/light-desk.webp" as="image" crossorigin fetchpriority="high" />
-    <link rel="preload" href="/bake/light-lightbar.webp" as="image" crossorigin fetchpriority="high" />
-    <link rel="preload" href="/bake/light-lamp.webp" as="image" crossorigin fetchpriority="high" />
+    <script>
+      ;(() => {
+        const forced = new URLSearchParams(location.search).get('season')
+        const now = new Date()
+        const christmas = now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6)
+        const xmas = forced === 'xmas' || (forced !== 'off' && christmas)
+        const bake = xmas ? '/bake/xmas' : '/bake'
+        const files = [[`${bake}/room.glb`, 'fetch']]
+        for (const layer of ['sun', 'desk', 'lightbar', 'lamp']) files.push([`${bake}/light-${layer}.webp`, 'image'])
+        for (const [href, as] of files) {
+          const link = document.createElement('link')
+          link.rel = 'preload'
+          link.href = href
+          link.as = as
+          link.crossOrigin = 'anonymous'
+          link.fetchPriority = 'high'
+          document.head.appendChild(link)
+        }
+      })()
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

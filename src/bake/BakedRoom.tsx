@@ -5,18 +5,21 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { glowColor, type LightMix } from '../light/light'
 import { useLight } from '../light/LightContext'
+import { XMAS } from '../season'
 import { useTheme } from '../theme/ThemeContext'
 import { tintColor, type Tint } from '../theme/themes'
 import { sceneTexture, type TextureKey } from '../scene/textures'
 
-const ROOM = '/bake/room.glb'
+/** At Christmas the room is wider, with its tree and garland: its own bake (pnpm bake --xmas). */
+const BAKE = XMAS ? '/bake/xmas' : '/bake'
+const ROOM = `${BAKE}/room.glb`
 /** The Draco decoder, served from public/draco (copied from three). */
 const DRACO = '/draco/'
 /**
  * The light layers of the bake (scripts/bake.py). index.html preloads
  * them, the room and the Draco decoder: keep its list in step.
  */
-const MAPS = ['sun', 'desk', 'lightbar', 'lamp'].map((layer) => `/bake/light-${layer}.webp`)
+const MAPS = ['sun', 'desk', 'lightbar', 'lamp'].map((layer) => `${BAKE}/light-${layer}.webp`)
 
 /** The bake stores light divided by this, to fit brighter than white in 8 bits. */
 const LIGHT_RANGE = 2

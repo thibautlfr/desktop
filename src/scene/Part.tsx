@@ -41,6 +41,8 @@ export type Shape =
   | { outline: [x: number, z: number][]; height: number; radius: number; fillet?: number }
   /** A flat rounded rectangle facing +z, its UVs spread 0 to 1: the mat's print. */
   | { card: [width: number, height: number, radius: number] }
+  /** A geometry built elsewhere, many small pieces merged in one: garlands, needles. Memoize it. */
+  | { geometry: THREE.BufferGeometry }
 
 export type { Tint }
 
@@ -77,6 +79,7 @@ function roundedFootprint(outline: [number, number][], fillet = 0.004) {
 }
 
 function geometryFor(shape: Shape): THREE.BufferGeometry {
+  if ('geometry' in shape) return shape.geometry
   const key = JSON.stringify(shape)
   const cached = geometryCache.get(key)
   if (cached) return cached
@@ -167,8 +170,22 @@ export function useLive() {
   return useContext(LiveContext)
 }
 
+export type Point = [number, number, number]
+
+/**
+ * Small lights a part carries, which light the room in the bake: the
+ * garland's bulbs, the tree's. Points in the part's own space, one colour.
+ */
+export interface Bulbs {
+  color: string
+  /** Watts of each Blender point light. */
+  energy: number
+  points: Point[]
+}
+
 /** What the bake needs to know about a part, kept on its mesh. */
 export interface BakeInfo {
+  lights?: Bulbs
   tint: Tint
   map?: TextureKey
   glow?: boolean
@@ -218,12 +235,14 @@ export interface PartProps extends MeshProps {
   /** See Surface: glass lit from inside, drawn live. */
   emissive?: number
   cull?: 'up'
+  /** Its bulbs' light, baked into the desk layer (scripts/bake.py). */
+  lights?: Bulbs
   children?: ReactNode
 }
 
 /** One smooth low-poly piece of the room, dressed by the current style. */
 export const Part = forwardRef<THREE.Mesh, PartProps>(function Part(
-  { shape, tint, map, glow, emissive, cull, children, ...props },
+  { shape, tint, map, glow, emissive, cull, lights, children, ...props },
   ref,
 ) {
   const { theme } = useTheme()
@@ -240,7 +259,7 @@ export const Part = forwardRef<THREE.Mesh, PartProps>(function Part(
   // Asked for even when hidden: the bake draws the same textures, and the
   // loader counts their images from here.
   const texture = map ? sceneTexture(map, theme.palette) : null
-  const bake: BakeInfo = { tint, map, glow, live, cull }
+  const bake: BakeInfo = { tint, map, glow, live, cull, lights }
 
   if (!geometry) return null
   // Baked, the part itself is in the bake: only its hint is drawn here.

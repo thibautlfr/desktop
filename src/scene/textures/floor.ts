@@ -1,4 +1,4 @@
-import { DEPTH, WIDTH } from '../dims'
+import { DEPTH, LEFT, WIDTH } from '../dims'
 import { floorBoards } from '../floor'
 import { canvasTexture, mix } from './canvas'
 
@@ -15,7 +15,7 @@ export function floorTexture(oak: string, seam: string) {
     ctx.fillRect(0, 0, width, height)
     const gap = 3
     for (const b of floorBoards()) {
-      const x = (b.x - b.width / 2 + WIDTH / 2) * px
+      const x = (b.x - b.width / 2 - LEFT) * px
       // Canvas rows run from the front of the room (z = DEPTH / 2) down to
       // the desk wall, as the texture is flipped onto the face.
       const y = (DEPTH / 2 - (b.z + b.length / 2)) * px

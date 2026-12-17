@@ -47,6 +47,13 @@ export function BakeExporter() {
           ...(bake.glow && { glow: 1 }),
           ...(bake.live && { live: 1 }),
           ...(bake.cull && { cull: bake.cull }),
+          // Blender reads extras as flat properties: the bulbs travel as JSON.
+          ...(bake.lights && {
+            lights: JSON.stringify({
+              ...bake.lights,
+              points: bake.lights.points.map((p) => new THREE.Vector3(...p).applyMatrix4(mesh.matrixWorld).toArray()),
+            }),
+          }),
         }
         room.add(part)
       })

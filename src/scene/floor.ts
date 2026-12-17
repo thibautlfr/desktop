@@ -1,4 +1,6 @@
-import { BACK, DEPTH, RIGHT, WIDTH } from './dims'
+import { BACK, CHRISTMAS_EXTRA, DEPTH, LEFT, RIGHT, WIDTH } from './dims'
+
+const USUAL_WIDTH = WIDTH - CHRISTMAS_EXTRA
 
 export const BOARD = 0.19
 
@@ -29,10 +31,15 @@ export function floorBoards(): Board[] {
   if (cached) return cached
   const random = seeded(7)
   const result: Board[] = []
-  const columns = Math.ceil(WIDTH / BOARD)
-  for (let c = 0; c < columns; c++) {
-    const x0 = -WIDTH / 2 + c * BOARD
-    const width = Math.min(BOARD, RIGHT - x0)
+  // The usual room's boards first, from its left end, then at Christmas
+  // the extra ones further left: the boards under the desk never move.
+  const usualLeft = RIGHT - USUAL_WIDTH
+  const starts: number[] = []
+  for (let x0 = usualLeft; x0 < RIGHT - 1e-6; x0 += BOARD) starts.push(x0)
+  for (let x0 = usualLeft - BOARD; x0 > LEFT - BOARD + 1e-6; x0 -= BOARD) starts.push(x0)
+  for (const start of starts) {
+    const x0 = Math.max(start, LEFT)
+    const width = Math.min(start + BOARD, RIGHT) - x0
     let z = BACK - random() * 0.9
     while (z < DEPTH / 2) {
       const length = 0.9 + random() * 0.7

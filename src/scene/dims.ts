@@ -1,16 +1,24 @@
+import { XMAS } from '../season'
+
 /**
- * The room in metres. Origin at the centre of the floor.
- * The desk wall is the back wall (inner face at z = -DEPTH / 2),
- * the right wall has its inner face at x = WIDTH / 2.
+ * The room in metres. Origin at the centre of the floor of the room as it
+ * is most of the year. The desk wall is the back wall (inner face at
+ * z = -DEPTH / 2), the right wall has its inner face at x = RIGHT.
  */
-export const WIDTH = 2.9
+/** At Christmas the room grows to the left, for the tree: everything else stays put. */
+export const CHRISTMAS_EXTRA = XMAS ? 0.8 : 0
+export const WIDTH = 2.9 + CHRISTMAS_EXTRA
 export const DEPTH = 2.7
 export const HEIGHT = 2.3
 export const WALL = 0.12
 export const SLAB = 0.16
 
 export const BACK = -DEPTH / 2
-export const RIGHT = WIDTH / 2
+export const RIGHT = 1.45
+/** The room's open left end. */
+export const LEFT = RIGHT - WIDTH
+/** The middle of the room across, 0 most of the year. */
+export const MIDDLE = (LEFT + RIGHT) / 2
 
 /** IKEA worktop on two Alex units. */
 export const DESK = {
