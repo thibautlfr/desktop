@@ -3,18 +3,20 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 // three's own controls, not drei's (three-stdlib): only they zoom toward the pinch.
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { CRATE, DESK, MONITOR } from './dims'
+import { CHRISTMAS_EXTRA, CRATE, DESK, MONITOR } from './dims'
 import { CABINET } from './cabinet/dims'
 import { clampTarget, doubleTapDistance, freedomAt, ontoPlane, roomOutline } from './roam'
 import { DOUBLE_TAP_MS, Taps } from './taps'
 import { useView, type Focus } from './view'
 
 const BASE_AZIMUTH = -Math.PI / 4
-const TARGET = new THREE.Vector3(0.05, 0.98, -0.05)
+/** The room's centre most of the year; at Christmas, half the extra width to the left. */
+const USUAL_TARGET = new THREE.Vector3(0.05, 0.98, -0.05)
+const TARGET = USUAL_TARGET.clone().add(new THREE.Vector3(-CHRISTMAS_EXTRA / 2, 0, 0))
 
 /** The room is seen from far through a long lens: nearly isometric. */
 const ROOM_FOV = 12
-const ROOM_DIRECTION = new THREE.Vector3(-6, 5.4, 6).sub(TARGET).normalize()
+const ROOM_DIRECTION = new THREE.Vector3(-6, 5.4, 6).sub(USUAL_TARGET).normalize()
 /** The room's outline in the room shot: zoomed in, the frame stays inside it. */
 const OUTLINE = roomOutline(TARGET, ROOM_DIRECTION)
 /** Half the frame's height at a distance of 1, through the room's lens. */
@@ -50,7 +52,10 @@ const CABINET_DISTANCE = 1.45
 /** Distance that fits the room in the viewport at ROOM_FOV. */
 function roomDistance(aspect: number) {
   const half = Math.tan(THREE.MathUtils.degToRad(ROOM_FOV / 2))
-  return Math.max(4.6 / 2 / half, 5 / 2 / (half * aspect))
+  // The extra width at Christmas, seen at 45° and from above.
+  const height = 4.6 + CHRISTMAS_EXTRA * 0.35
+  const width = 5 + CHRISTMAS_EXTRA * 0.75
+  return Math.max(height / 2 / half, width / 2 / (half * aspect))
 }
 
 /** The closest the room's lens comes: CLOSEST_VIEW across the frame's short side. */

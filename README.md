@@ -64,6 +64,10 @@ pnpm bake
 
 Bake once a change is decided, not to try one out: try it in the soft render (`?finish=soft`), which updates at once. On an M1 Pro, `pnpm bake --quick` bakes at 1024 px and 32 samples in about 30 s, enough to check a change in the room; `pnpm bake --draft` at 2048 px and 128 samples in about 2 min 20, to look closely; `pnpm bake` at full quality (2048 px, 512 samples, about 2 min 30) before publishing. 2048 px is enough: the light is soft, and at 4096 px nobody could tell the difference, while the four layers took 256 MB of GPU memory once decoded (64 MB at 2048, about 1 MB to download). Blender is skipped when the exported room, `scripts/bake.py`, the quality and the files it wrote are the same as at the last bake (`bake/stamp.json`; `--force` bakes anyway): the cat holds still during the export so the same room exports the same file. It bakes on the GPU only, so the Mac stays usable. It needs Blender 5.1 (`BLENDER` to point elsewhere) and Chrome (`CHROME`); `BAKE_SIZE` and `BAKE_SAMPLES` override the quality.
 
+### Christmas
+
+From 1 December to 6 January, by the visitor's calendar, the room dresses up for Christmas (`src/season.ts`; `?season=xmas` or `?season=off` forces it): it grows 80 cm to the left for a tree and its presents, and a wire of big retro bulbs hangs in swags along the top of both walls (`src/scene/christmas/`). Everything else stays where it was. The wider room has its own bake, `pnpm bake --xmas`, in `public/bake/xmas/` (`pnpm bake` alone always bakes the usual room, whatever the date), and `index.html` preloads the season's files by the same rule. Each bulb, on the garland and on the tree, is a small point light in the desk layer: at night they light the walls.
+
 ## Modelled objects
 
 Most of the room is built from rounded boxes, spheres and cylinders in code. Objects too curved for that are modelled in Blender, by script: a cage smoothed with a subdivision surface, details sat on the curved surface by casting onto it, or a profile turned on a lathe for round objects like the bottle.
@@ -110,6 +114,7 @@ Vite, React, TypeScript, [React Three Fiber](https://r3f.docs.pmnd.rs/) and [dre
 | --------------------------- | -------------------------------------------------------------------------- |
 | `src/App.tsx`               | The canvas, the providers and the labels over it                           |
 | `src/params.ts`             | What the address asks for (`?palette=`, `?finish=`, `?light=`, `?settings`) |
+| `src/season.ts`             | Christmas or not: by the date, or `?season=`                               |
 | `src/ui/`                   | The paper labels: the title and its day/night switch, the record and game labels, the settings |
 | `src/loader/`               | The loader: the title label taped on letter by letter                      |
 | `src/theme/themes.ts`       | The palettes (colour by role), the two finishes and their lighting         |
