@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { BACK, DEPTH, HEIGHT, LEFT, RIGHT, SLAB, WALL } from './dims'
+import { BACK, DEPTH, HEIGHT, RIGHT, SLAB, WALL, WIDTH } from './dims'
 
 /**
  * Where the visitor may look once zoomed in. The camera's target slides in
@@ -55,7 +55,7 @@ export function roomOutline(center: THREE.Vector3, direction: THREE.Vector3): Ba
   const { right, up } = shotAxes(direction)
   const corners: Point[] = []
   const corner = new THREE.Vector3()
-  for (const x of [LEFT, RIGHT + WALL])
+  for (const x of [-WIDTH / 2, RIGHT + WALL])
     for (const y of [-SLAB, HEIGHT])
       for (const z of [BACK - WALL, DEPTH / 2]) {
         corner.set(x, y, z).sub(center)
