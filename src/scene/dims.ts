@@ -11,6 +11,8 @@ export const SLAB = 0.16
 
 export const BACK = -DEPTH / 2
 export const RIGHT = WIDTH / 2
+/** The room's open left end. */
+export const LEFT = -WIDTH / 2
 
 /** IKEA worktop on two Alex units. */
 export const DESK = {

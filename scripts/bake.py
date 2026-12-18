@@ -4,7 +4,7 @@ Bakes the room's light in Blender (run by scripts/bake.mjs).
     Blender -b --factory-startup -P scripts/bake.py -- bake/scene.glb public/bake
 
 In: the room exported by the page, one mesh per part, each with its glTF
-extras (tint, albedo, glow, live, cull, map).
+extras (tint, albedo, glow, live, cull, map, lights).
 Out: room.glb (the parts with a second UV set, the lightmaps') and two
 lightmaps, light only with no colour (the page multiplies them with the
 palette, so palettes keep working on the baked room):
@@ -21,6 +21,7 @@ indirect light as they reach each surface, with the soft shadows, the
 contact shadows and the colour that bounces off the walls.
 """
 
+import json
 import math
 import os
 import sys
@@ -149,7 +150,8 @@ def material_for(o):
 for o in parts:
     o.data.materials.clear()
     o.data.materials.append(material_for(o))
-    if o.get("tint") in SEE_THROUGH:
+    # Bulbs hold their own light: their glass must not shade it.
+    if o.get("tint") in SEE_THROUGH or o.get("lights"):
         o.visible_shadow = False
 
 # --- Light -------------------------------------------------------------------
@@ -307,6 +309,21 @@ for o in (o for o in parts if o.get("tint") == "paintingGlow"):
     toward = Vector((0, 0.5, -1)) if along_x else Vector((0.5, 0, -1))
     obj.rotation_euler = toward.normalized().to_track_quat("-Z", "Y").to_euler()
     lamp_lights["desk"].append(obj)
+
+# The Christmas bulbs, on the garland and the tree (src/scene/christmas):
+# a small point light in each, in the desk layer, so they light the walls
+# with the other lamps at night. Their parts carry them as JSON.
+for o in (o for o in parts if o.get("lights")):
+    bulbs = json.loads(o["lights"])
+    for p in bulbs["points"]:
+        point = bpy.data.lights.new("Bulb", "POINT")
+        point.shadow_soft_size = 0.012
+        point.energy = bulbs["energy"]
+        point.color = linear(bulbs["color"])
+        obj = bpy.data.objects.new("Bulb", point)
+        scene.collection.objects.link(obj)
+        obj.location = three_to_blender(p)
+        lamp_lights["desk"].append(obj)
 
 # --- Which faces can ever be seen ----------------------------------------------
 # The camera only turns a little around the corner and always looks down:

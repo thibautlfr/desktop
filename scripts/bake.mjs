@@ -15,6 +15,10 @@
  *   pnpm bake            # full quality, before publishing
  *   pnpm bake --draft    # 2048 px at 128 samples, to look at closely
  *   pnpm bake --quick    # 1024 px at 32 samples, to check a change
+ *
+ * --xmas bakes the Christmas room (src/season.ts: wider, with its tree and
+ * garland) into public/bake/xmas; without it, the usual room, whatever
+ * the date.
  */
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -26,11 +30,13 @@ import { createServer } from 'vite'
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender'
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const SCENE = 'bake/scene.glb'
-const OUT = 'public/bake'
+const XMAS = process.argv.includes('--xmas')
+const OUT = XMAS ? 'public/bake/xmas' : 'public/bake'
 const OUTPUTS = ['room.glb', ...['sun', 'desk', 'lightbar', 'lamp'].map((layer) => `light-${layer}.webp`)]
 // What the last bake was made from: local only, like the exported room.
-const STAMP = 'bake/stamp.json'
-const PORT = 5199
+const STAMP = XMAS ? 'bake/stamp-xmas.json' : 'bake/stamp.json'
+// BAKE_PORT if another dev server already holds 5199.
+const PORT = Number(process.env.BAKE_PORT ?? 5199)
 
 const QUALITIES = {
   quick: { size: '1024', samples: '32' },
@@ -62,7 +68,7 @@ async function exportScene() {
       '--enable-unsafe-swiftshader',
       '--window-size=1280,860',
       `--user-data-dir=${profile}`,
-      `http://localhost:${PORT}/?bake=export&palette=brique&finish=soft`,
+      `http://localhost:${PORT}/?bake=export&palette=brique&finish=soft&season=${XMAS ? 'xmas' : 'off'}`,
     ],
     { stdio: 'ignore' },
   )

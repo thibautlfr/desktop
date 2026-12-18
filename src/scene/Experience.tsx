@@ -1,6 +1,8 @@
 import { BakedRoom } from '../bake/BakedRoom'
 import { useTheme } from '../theme/ThemeContext'
+import { XMAS } from '../season'
 import { CameraRig } from './CameraRig'
+import { Christmas } from './christmas/Christmas'
 import { Chair } from './Chair'
 import { Desk } from './Desk'
 import { DeskSetup } from './DeskSetup'
@@ -37,6 +39,7 @@ export function Experience() {
       <GameCabinet />
       <Vinyls />
       <Lamps />
+      {XMAS && <Christmas />}
       <HintsDriver />
       <Effects />
     </>
