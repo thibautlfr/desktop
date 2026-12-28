@@ -13,6 +13,7 @@ import { HintsDriver } from './hints'
 import { Lamps } from './Lamps'
 import { Lights } from './Lights'
 import { Painting } from './Painting'
+import { Posters } from './Posters'
 import { RightWall } from './RightWall'
 import { Room } from './Room'
 import { Shelves } from './Shelves'
@@ -34,6 +35,7 @@ export function Experience() {
       <SkateDecks />
       <Painting />
       <Flag />
+      <Posters />
       <Chair />
       <RightWall />
       <GameCabinet />

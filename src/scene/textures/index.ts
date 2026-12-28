@@ -24,7 +24,7 @@ import { vinylTexture } from './vinyl'
 /*
  * The scene's textures: canvas textures drawn at load (no image files to
  * ship, and each palette redraws them in its own colours), and the image
- * files of the covers, decks, painting, flag, badge, mat and worktop.
+ * files of the covers, decks, painting, flag, posters, badge, mat and worktop.
  */
 
 /**
@@ -42,6 +42,7 @@ export type TextureKey =
   | `deck${number}`
   | 'painting'
   | 'flag'
+  | `poster${number}`
   | 'badgeFront'
   | 'badgeBack'
   | 'lanyard'
@@ -78,6 +79,8 @@ export function sceneTexture(key: TextureKey, palette: Palette): THREE.Texture {
     make = paintingTexture
   } else if (key === 'flag') {
     make = () => imageTexture('/flag.webp', '#e8e4de')
+  } else if (key.startsWith('poster')) {
+    make = () => imageTexture(`/posters/${key.slice(6)}.webp`, '#c9c2b4')
   } else if (key === 'badgeFront') {
     make = () => imageTexture('/badge-front.webp', '#a99af0')
   } else if (key === 'badgeBack') {
