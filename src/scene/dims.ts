@@ -83,10 +83,11 @@ export const VARMBLIXT = {
   diameter: 0.3,
   depth: 0.11,
   /**
-   * On the desk wall, over the turntable's platter: right above the sleeve
+   * On the desk wall, a little left of the turntable's platter, to leave
+   * the posters room: right above the sleeve
    * of the record playing, which leans on the wall there (its top at
    * 1.05 m), and under the shelf of roses (1.71 m), halfway between.
    */
-  x: TURNTABLE.x + TURNTABLE.platterX,
+  x: TURNTABLE.x + TURNTABLE.platterX - 0.07,
   y: 1.39,
 }

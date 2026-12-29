@@ -353,7 +353,7 @@ export function Shelves() {
         </group>
         <HungerGames x={0.215} />
       </Shelf>
-      <Shelf x={c + 0.72} y={1.72} length={0.44}>
+      <Shelf x={c + 0.58} y={1.72} length={0.44}>
         <RosesTiplouf />
         {/* The Three.js Conf badge, its lanyard laid over the board right of Tiplouf. */}
         <Badge x={0.15} depth={DEPTH} thick={THICK} />

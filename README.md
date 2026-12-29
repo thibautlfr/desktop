@@ -8,7 +8,7 @@ The name plays on both meanings of "desktop": the piece of furniture, and the co
 
 ## The room
 
-Two walls of the room, seen nearly isometric. On the brick-red desk wall: the desk and everything on it, two skate decks, the floating shelves with a LEGO Porsche, all five Hunger Games books, two LEGO roses, Piplup in crochet and my Three.js Conf badge, the chair, and at the end of the desk a turntable with a crate of my favourite albums, the IKEA VARMBLIXT lamp on the wall above it. On the sage-green right wall: a canvas painted by my uncle above the radiator, a Gentle Mates flag, a cabinet of the game boxes that shaped me, and the cat tree with my cat on top. Most objects are smooth low-poly volumes built in code with React Three Fiber; the more curved ones are modelled in Blender.
+Two walls of the room, seen nearly isometric. On the brick-red desk wall: the desk and everything on it, two skate decks, the floating shelves with a LEGO Porsche, all five Hunger Games books, two LEGO roses, Piplup in crochet and my Three.js Conf badge, the chair, and at the end of the desk a turntable with a crate of my favourite albums, the IKEA VARMBLIXT lamp and three posters by [Special Studio](https://specialstudio.fr) on the wall above it. On the sage-green right wall: a canvas painted by my uncle above the radiator, a Gentle Mates flag, three more posters of the same set, a cabinet of the game boxes that shaped me, and the cat tree with my cat on top. Most objects are smooth low-poly volumes built in code with React Three Fiber; the more curved ones are modelled in Blender.
 
 What can be used:
 
@@ -91,7 +91,7 @@ pnpm images
 
 Covers come from Deezer's image CDN; each deck graphic is cropped from the maker's flat render, each game cover from a scan of the real box, French or European when there is one (with `ffmpeg`), and all are saved as WebP at quality 80 (with `cwebp`: `brew install ffmpeg webp`). Run it again after adding an album, a deck or a game. It rewrites the existing files too: keep only the new ones.
 
-The other images are made by hand from photos of the real objects and committed as they are: the mouse mat's print, the painting, the flag, both faces of the badge, and the worktop's walnut, built by `node scripts/worktop.mjs` from a swatch of the real laminate. `pnpm snapshot` photographs the portfolio as the monitor shows it while the live page is hidden, from afar and while the camera moves (`public/portfolio.jpg`).
+The other images are made by hand from photos of the real objects and committed as they are: the mouse mat's print, the painting, the flag, the six posters (`public/posters`, The Big 6 by Special Studio), both faces of the badge, and the worktop's walnut, built by `node scripts/worktop.mjs` from a swatch of the real laminate. `pnpm snapshot` photographs the portfolio as the monitor shows it while the live page is hidden, from afar and while the camera moves (`public/portfolio.jpg`).
 
 These images belong to their owners and are not covered by the licence: see `LICENSE`.
 
@@ -132,7 +132,7 @@ Vite, React, TypeScript, [React Three Fiber](https://r3f.docs.pmnd.rs/) and [dre
 | `src/scene/dims.ts`         | The room's measurements, in metres                                         |
 | `src/scene/*.tsx`           | The room, the desk and its setup, the monitor, the shelves, the badge, the chair, the right wall |
 | `src/scene/cabinet/`        | The game cabinet: where each box sits, the niche, the objects on top       |
-| `src/scene/textures/`       | Canvas textures drawn at load (the laptop, the spines, the lanyard, the cabinet's objects); image files for the covers, decks, painting, flag, badge, mat and worktop |
+| `src/scene/textures/`       | Canvas textures drawn at load (the laptop, the spines, the lanyard, the cabinet's objects); image files for the covers, decks, painting, flag, posters, badge, mat and worktop |
 | `src/scene/Model.tsx`       | An object modelled in Blender, dressed like a part                         |
 | `src/scene/SetAside.tsx`    | Real objects not drawn for now (headset, 3DS, notebook, controller, cans)  |
 | `src/bake/`                 | The export to Blender and the baked room                                   |
@@ -146,4 +146,4 @@ Vite, React, TypeScript, [React Three Fiber](https://r3f.docs.pmnd.rs/) and [dre
 
 ## Licence
 
-The code is under the MIT licence (`LICENSE`). The images the room displays (album covers, deck graphics, game covers, the painting, the flag, the badge…) and the marks it evokes belong to their owners and are excluded from it: see `LICENSE`.
+The code is under the MIT licence (`LICENSE`). The images the room displays (album covers, deck graphics, game covers, the painting, the flag, the posters, the badge…) and the marks it evokes belong to their owners and are excluded from it: see `LICENSE`.
