@@ -15,8 +15,8 @@ const PAINTING = {
   height: 0.61,
   /** The stretcher's depth. */
   depth: 0.02,
-  /** Over the radiator, centred on it. */
-  z: BACK + 0.24 + 0.86 / 2,
+  /** Over the radiator, toward the corner: it leaves room for the flag and the posters. */
+  z: BACK + 0.53,
   y: 1.55,
 }
 
